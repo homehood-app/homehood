@@ -28,12 +28,12 @@ As the owner or an organizer, I want to invite a person so that they can join th
 1. The invitation is made the same way. A child can be invited into a home like anybody else — a child of separated parents is invited into the second one.
 2. The system delivers it to the minor's guardian, not to the child, because the guardian is who answers it. See [[05-answer-an-invitation]].
 3. The actor sees who the guardian is. You cannot invite a child into your home without knowing which person agreed to it.
-4. How the actor identifies a minor account, which holds no email address of its own, is not specified yet — see [[accounts/overview]].
+4. How the actor identifies a minor account, which holds no email address of its own, is not specified yet — see [[modules/accounts/overview]].
 
 ### The household wants to add a child who has no account yet
 
 1. There is nothing to invite. Somebody makes the child a minor account first, and becomes its guardian.
-2. How a minor account is created is not specified yet — see [[accounts/overview]].
+2. How a minor account is created is not specified yet — see [[modules/accounts/overview]].
 
 ### The person is already a member
 
@@ -79,6 +79,6 @@ As the owner or an organizer, I want to invite a person so that they can join th
 
 ## Applied business rules
 
-- [[rules#the-owner-and-the-organizers-decide-who-belongs]] — a plain member cannot invite
-- [[rules#membership-starts-with-an-accepted-invitation]] — an invitation is the one door in, for every kind of account
-- [[rules#a-minors-memberships-are-their-guardians-to-decide]] — a minor can be invited anywhere, and the guardian is who answers
+- [[modules/household/rules#the-owner-and-the-organizers-decide-who-belongs]] — a plain member cannot invite
+- [[modules/household/rules#membership-starts-with-an-accepted-invitation]] — an invitation is the one door in, for every kind of account
+- [[modules/household/rules#a-minors-memberships-are-their-guardians-to-decide]] — a minor can be invited anywhere, and the guardian is who answers

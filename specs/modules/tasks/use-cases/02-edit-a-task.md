@@ -62,6 +62,6 @@ As a member who can see a task, I want to change what it says so that it describ
 
 ## Applied business rules
 
-- [[rules#a-task-is-visible-to-its-requester-its-executor-the-owner-and-every-organizer]] — you can only edit what you can see
-- [[rules#every-task-has-a-requester-and-an-executor]] — changing the executor replaces them, it does not add one
-- [[rules#an-organizer-cannot-act-on-the-owners-work]] — an organizer stops at the owner
+- [[modules/tasks/rules#a-task-is-visible-to-its-requester-its-executor-the-owner-and-every-organizer]] — you can only edit what you can see
+- [[modules/tasks/rules#every-task-has-a-requester-and-an-executor]] — changing the executor replaces them, it does not add one
+- [[modules/tasks/rules#an-organizer-cannot-act-on-the-owners-work]] — an organizer stops at the owner

@@ -11,7 +11,7 @@ This is the module the product exists for. A household with no tasks answers no 
 - [[users#member]] — asks for tasks, does tasks, and sees only the tasks that concern them
 - [[users#minor]] — a child who is a member of the household. A member here in every way: this module makes no distinction for a minor
 
-[[users#guardian]] is not an actor in this module. Guardianship is authority over an account, and it reaches no task — see [[accounts/rules#a-guardian-decides-the-account-not-the-household]].
+[[users#guardian]] is not an actor in this module. Guardianship is authority over an account, and it reaches no task — see [[modules/accounts/rules#a-guardian-decides-the-account-not-the-household]].
 
 ## Responsibilities
 
@@ -25,17 +25,17 @@ This is the module the product exists for. A household with no tasks answers no 
 
 ## Out of scope
 
-- Who belongs to the household. See [[household/overview]].
+- Who belongs to the household. See [[modules/household/overview]].
 - Recurrence. [[domain]] names *routine* as the recurring part of the household's work, but how a task repeats is not specified yet.
 
 ## Related modules
 
-- [[household/overview]] — a task exists inside one household, and its requester and executor are members of it
+- [[modules/household/overview]] — a task exists inside one household, and its requester and executor are members of it
 
 ## Use cases
 
-[[use-cases/index]]
+[[modules/tasks/use-cases/index]]
 
 ## Business rules
 
-[[rules]]
+[[modules/tasks/rules]]

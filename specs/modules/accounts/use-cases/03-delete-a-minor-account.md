@@ -50,7 +50,7 @@ As the guardian of a minor account, I want to delete it so that an account nobod
 ### The guardian wants to delete their own full account instead
 
 1. Out of scope. How a full account is deleted is not specified yet.
-2. What is settled is that a guardian cannot leave a minor account behind: every one they hold is handed on or deleted first. See [[rules#every-minor-account-has-exactly-one-guardian]].
+2. What is settled is that a guardian cannot leave a minor account behind: every one they hold is handed on or deleted first. See [[modules/accounts/rules#every-minor-account-has-exactly-one-guardian]].
 
 ## Post-conditions
 
@@ -73,7 +73,7 @@ As the guardian of a minor account, I want to delete it so that an account nobod
 
 ## Applied business rules
 
-- [[rules#only-the-guardian-ends-a-minor-account]] — deletion is the guardian's alone, and it is the only way the account ends
-- [[rules#a-guardian-decides-the-account-not-the-household]] — the guardian ends the memberships without seeing inside any of those households
-- [[household/rules#a-former-member-stays-on-what-they-left-behind]] — each household keeps the record of what the child did there
-- [[household/rules#an-active-task-of-a-former-member-waits-for-organizer-authority]] — the household settles the work, not the guardian
+- [[modules/accounts/rules#only-the-guardian-ends-a-minor-account]] — deletion is the guardian's alone, and it is the only way the account ends
+- [[modules/accounts/rules#a-guardian-decides-the-account-not-the-household]] — the guardian ends the memberships without seeing inside any of those households
+- [[modules/household/rules#a-former-member-stays-on-what-they-left-behind]] — each household keeps the record of what the child did there
+- [[modules/household/rules#an-active-task-of-a-former-member-waits-for-organizer-authority]] — the household settles the work, not the guardian

@@ -9,7 +9,7 @@
 
 **Organizer authority** is the shorthand for "an organizer or the owner". The owner does everything an organizer does, so a household always has at least one member with organizer authority.
 
-This rule is about acting on *people*. Asking another member for work is not acting on them — see [[tasks/rules#any-member-can-request-work-from-any-member]].
+This rule is about acting on *people*. Asking another member for work is not acting on them — see [[modules/tasks/rules#any-member-can-request-work-from-any-member]].
 
 ## A minor is a member and stays a member
 
@@ -18,7 +18,7 @@ Minor is what the account is, not what the person may do. See [[decisions/0006-a
 - A minor holds the member role in every household they belong to
 - A minor cannot be promoted to organizer
 - A minor cannot receive ownership of the household, and cannot create one
-- A minor's role never changes while the account is a minor account, and nothing about it depends on an age. A minor account becomes a full account only by its guardian's decision, outside this module — see [[accounts/rules#a-minor-account-becomes-a-full-account-once]]
+- A minor's role never changes while the account is a minor account, and nothing about it depends on an age. A minor account becomes a full account only by its guardian's decision, outside this module — see [[modules/accounts/rules#a-minor-account-becomes-a-full-account-once]]
 - Apart from the bullets above, this module makes no distinction: everything a member sees, a minor sees, and everything a member may do, a minor may do
 
 ## A minor's memberships are their guardian's to decide
@@ -28,7 +28,7 @@ A minor belongs where their guardian puts them, and leaves when the household or
 - A minor can be a member of any number of households, like anybody else. A child of separated parents belongs to both homes
 - A minor does not answer an invitation. Their guardian answers it for them — see [[use-cases/05-answer-an-invitation]]
 - A minor cannot leave a household. Two people can take them out: a member with organizer authority in that household, and the minor's guardian — see [[use-cases/08-remove-a-member]]
-- A minor account does not end when a membership does. It survives removal, and it survives the deletion of a household. Only its guardian ends it — see [[accounts/rules#only-the-guardian-ends-a-minor-account]]
+- A minor account does not end when a membership does. It survives removal, and it survives the deletion of a household. Only its guardian ends it — see [[modules/accounts/rules#only-the-guardian-ends-a-minor-account]]
 - A minor account can belong to no household at all and still exist. Its guardian holds it
 - A guardian who stops being a member of a household does not take their minor out of it. The two memberships are separate, and a guardian who wants the child out removes them
 - The record of what a minor did stays whole. **A former member stays on what they left behind** holds for a minor like anybody else
@@ -54,7 +54,7 @@ One door in, for every kind of account.
 - A full account is answered by its own holder. A minor account is answered by its guardian
 - A person is not a member while their invitation is `Pending`
 - A person is not a member if their invitation is `Declined` or `Revoked`
-- Whether making a minor account can also put it straight into a household, without an invitation, is part of how a minor account is created. That is not specified yet — see [[accounts/overview]]
+- Whether making a minor account can also put it straight into a household, without an invitation, is part of how a minor account is created. That is not specified yet — see [[modules/accounts/overview]]
 
 ## A household has exactly one owner, always
 

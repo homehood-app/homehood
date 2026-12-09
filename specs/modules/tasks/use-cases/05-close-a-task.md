@@ -59,6 +59,6 @@ None.
 
 ## Applied business rules
 
-- [[rules#the-executor-works-the-task]] — nobody closes another member's work
-- [[rules#a-task-moves-in-one-direction]] — work is begun before it is finished, so an `Open` task cannot be closed
-- [[rules#archiving-ends-a-task-that-was-started]] — a closed task is finished, so it is never archived
+- [[modules/tasks/rules#the-executor-works-the-task]] — nobody closes another member's work
+- [[modules/tasks/rules#a-task-moves-in-one-direction]] — work is begun before it is finished, so an `Open` task cannot be closed
+- [[modules/tasks/rules#archiving-ends-a-task-that-was-started]] — a closed task is finished, so it is never archived

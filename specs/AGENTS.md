@@ -1,8 +1,8 @@
 # Homehood Specs — Agent Instructions
 
-Read this file before you read or write anything else in this repository.
+Read this file before you read or write anything else in this folder.
 
-## What this repository is
+## What this folder is
 
 The single source of truth for the Homehood product. It captures what the product does, for whom, and the rules that govern its behavior — independent of how it is implemented.
 
@@ -73,7 +73,7 @@ Always copy the matching template when you create a file.
 - Keep each file focused. A `rules.md` that grows too large means the module should be split.
 - Write in English.
 
-## What never goes in this repository
+## What never goes in this folder
 
 - Implementation details: language, framework, database structure, design patterns
 - API contracts

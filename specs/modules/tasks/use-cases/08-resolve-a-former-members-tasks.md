@@ -87,7 +87,7 @@ As a member with organizer authority, I want to decide what happens to the activ
 
 ## Applied business rules
 
-- [[rules#an-unresolved-task-is-a-task-with-a-former-member-on-it]] — what is unresolved, and who resolves it
-- [[rules#a-minor-works-like-any-other-member]] — a minor is on the list exactly as a member is
-- [[rules#a-task-moves-in-one-direction]] — a started task is archived, an open one is deleted
-- [[rules#an-organizer-cannot-act-on-the-owners-work]] — an organizer stops at the owner
+- [[modules/tasks/rules#an-unresolved-task-is-a-task-with-a-former-member-on-it]] — what is unresolved, and who resolves it
+- [[modules/tasks/rules#a-minor-works-like-any-other-member]] — a minor is on the list exactly as a member is
+- [[modules/tasks/rules#a-task-moves-in-one-direction]] — a started task is archived, an open one is deleted
+- [[modules/tasks/rules#an-organizer-cannot-act-on-the-owners-work]] — an organizer stops at the owner

@@ -61,7 +61,7 @@ As the requester of a task nobody has begun, or as the owner or an organizer, I 
 
 ## Applied business rules
 
-- [[rules#who-can-end-a-task]] — the requester before it starts, the owner and organizers at any time
-- [[rules#a-minor-works-like-any-other-member]] — a minor deletes a task they requested while it is still `Open`, the same as any member
-- [[rules#archiving-ends-a-task-that-was-started]] — once started, the way out is archiving
-- [[rules#an-organizer-cannot-act-on-the-owners-work]] — an organizer stops at the owner
+- [[modules/tasks/rules#who-can-end-a-task]] — the requester before it starts, the owner and organizers at any time
+- [[modules/tasks/rules#a-minor-works-like-any-other-member]] — a minor deletes a task they requested while it is still `Open`, the same as any member
+- [[modules/tasks/rules#archiving-ends-a-task-that-was-started]] — once started, the way out is archiving
+- [[modules/tasks/rules#an-organizer-cannot-act-on-the-owners-work]] — an organizer stops at the owner

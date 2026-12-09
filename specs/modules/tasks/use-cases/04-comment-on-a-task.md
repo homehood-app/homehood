@@ -53,4 +53,4 @@ None.
 
 ## Applied business rules
 
-- [[rules#a-task-is-visible-to-its-requester-its-executor-the-owner-and-every-organizer]] — a comment is as visible as its task, and no more
+- [[modules/tasks/rules#a-task-is-visible-to-its-requester-its-executor-the-owner-and-every-organizer]] — a comment is as visible as its task, and no more

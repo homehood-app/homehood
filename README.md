@@ -103,7 +103,17 @@ A hosted cloud version is planned, sold as a subscription per household. The sub
 
 The product is spec-driven. The specs say what Homehood does, for whom, and the rules that govern it. They do not say how it is built.
 
-The specs live in the [specs](https://github.com/homehood-app/specs) repository. Read the relevant spec before you start work on a feature. If the code and the spec disagree, raise it. Do not change the spec to match the code.
+The specs live in the [`specs`](specs) folder, next to the code. Start here:
+
+- [Product overview](specs/overview.md): what Homehood is, and its business model
+- [Domain](specs/domain.md): the shared vocabulary. Use these words in the code too
+- [Users](specs/users.md): the roles and the authority each one holds
+- [Modules](specs/modules): household, tasks and accounts, each with its rules and use cases
+- [Decisions](specs/decisions/index.md): important product decisions, and why we made them
+
+Read the relevant spec before you start work on a feature. If the code and the spec disagree, raise it. Do not change the spec to match the code. AI agents start at [`specs/AGENTS.md`](specs/AGENTS.md).
+
+The specs link to each other with wikilinks. GitHub shows them as plain text, so open the `specs` folder as a vault in [Obsidian](https://obsidian.md) to follow the links.
 
 ## Development
 
@@ -147,6 +157,7 @@ The specs live in the [specs](https://github.com/homehood-app/specs) repository.
 ### Project structure
 
 ```
+specs/                # Product specs: what the app does, not how
 src/
 ├── main.tsx          # App entry point, creates the router
 ├── index.css         # Global styles

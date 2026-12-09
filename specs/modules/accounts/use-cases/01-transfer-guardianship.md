@@ -80,5 +80,5 @@ The three household roles have no part in this. Guardianship sits outside every 
 
 ## Applied business rules
 
-- [[rules#every-minor-account-has-exactly-one-guardian]] — there is one guardian before and one after, and never none in between
-- [[rules#a-guardian-decides-the-account-not-the-household]] — what moves is authority over the account, and nothing inside any home
+- [[modules/accounts/rules#every-minor-account-has-exactly-one-guardian]] — there is one guardian before and one after, and never none in between
+- [[modules/accounts/rules#a-guardian-decides-the-account-not-the-household]] — what moves is authority over the account, and nothing inside any home

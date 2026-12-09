@@ -69,6 +69,6 @@ As the owner, I want to hand the household to another member so that somebody el
 
 ## Applied business rules
 
-- [[rules#only-the-owner-changes-the-household-itself]] — handing the household on is the owner's alone
-- [[rules#a-household-has-exactly-one-owner-always]] — the household is never without an owner, not even for a moment
-- [[rules#a-minor-is-a-member-and-stays-a-member]] — a minor cannot hold the owner role, so a minor is never the one chosen
+- [[modules/household/rules#only-the-owner-changes-the-household-itself]] — handing the household on is the owner's alone
+- [[modules/household/rules#a-household-has-exactly-one-owner-always]] — the household is never without an owner, not even for a moment
+- [[modules/household/rules#a-minor-is-a-member-and-stays-a-member]] — a minor cannot hold the owner role, so a minor is never the one chosen

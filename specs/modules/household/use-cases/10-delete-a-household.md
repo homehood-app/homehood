@@ -32,7 +32,7 @@ As the owner, I want to end the household so that a home we no longer share stop
 
 ### The household has minors in it
 
-1. Nothing is different. Their accounts do not go with the household: a minor account needs no household to exist, and only its guardian ends it. See [[accounts/rules#only-the-guardian-ends-a-minor-account]].
+1. Nothing is different. Their accounts do not go with the household: a minor account needs no household to exist, and only its guardian ends it. See [[modules/accounts/rules#only-the-guardian-ends-a-minor-account]].
 2. Each child stops being a member of this household and keeps every other household they belong to. A child who belonged only to this one keeps the account with no household at all, and their guardian still holds it.
 3. The owner is deleting a home, not a person's account. The owner of a household has no power over a child's account, even a child in it.
 
@@ -63,6 +63,6 @@ As the owner, I want to end the household so that a home we no longer share stop
 
 ## Applied business rules
 
-- [[rules#only-the-owner-changes-the-household-itself]] — ending the household is the owner's alone
-- [[rules#a-minors-memberships-are-their-guardians-to-decide]] — a minor account outlives the household, and loses one membership
-- [[accounts/rules#only-the-guardian-ends-a-minor-account]] — an owner deleting a home does not delete a child's account
+- [[modules/household/rules#only-the-owner-changes-the-household-itself]] — ending the household is the owner's alone
+- [[modules/household/rules#a-minors-memberships-are-their-guardians-to-decide]] — a minor account outlives the household, and loses one membership
+- [[modules/accounts/rules#only-the-guardian-ends-a-minor-account]] — an owner deleting a home does not delete a child's account

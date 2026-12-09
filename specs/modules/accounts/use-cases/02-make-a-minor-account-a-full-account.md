@@ -20,7 +20,7 @@ As the guardian of a minor account, I want it to become a full account so that t
 1. The guardian asks for the account to become a full account.
 2. The system warns that this cannot be undone, and that the guardian will decide nothing about the account afterwards.
 3. The guardian confirms.
-4. The child gives the account an email address and a password of its own. How, is not specified yet — see [[overview]].
+4. The child gives the account an email address and a password of its own. How, is not specified yet — see [[modules/accounts/overview]].
 5. The system makes it a full account.
 6. The account has no guardian. Every household it belongs to, every task it is on and every comment it wrote is untouched.
 
@@ -85,6 +85,6 @@ Not one household role appears in this table with anything to do. That is the de
 
 ## Applied business rules
 
-- [[rules#a-minor-account-becomes-a-full-account-once]] — who decides, what survives, and that it goes one way
-- [[rules#every-minor-account-has-exactly-one-guardian]] — this is one of the three ways guardianship ends
-- [[household/rules#a-minor-is-a-member-and-stays-a-member]] — the role does not change here. The account changes kind, not rank
+- [[modules/accounts/rules#a-minor-account-becomes-a-full-account-once]] — who decides, what survives, and that it goes one way
+- [[modules/accounts/rules#every-minor-account-has-exactly-one-guardian]] — this is one of the three ways guardianship ends
+- [[modules/household/rules#a-minor-is-a-member-and-stays-a-member]] — the role does not change here. The account changes kind, not rank

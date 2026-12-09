@@ -24,19 +24,19 @@ This module owns the boundary every other module depends on. A task, a comment a
 
 ## Out of scope
 
-- Everything about the household's work. See [[tasks/overview]]. A minor's authority over the work is a member's, in full — see [[decisions/0006-a-minor-is-an-account-kind-not-a-household-role]].
-- The life of an account: the two kinds, guardianship, growing up, and deletion. See [[accounts/overview]]. A household grants and ends a membership; it decides nothing about the account behind it, not even a child's.
-- How a minor account is created, and how a child signs in to it. Not specified yet — see [[accounts/overview]].
+- Everything about the household's work. See [[modules/tasks/overview]]. A minor's authority over the work is a member's, in full — see [[decisions/0006-a-minor-is-an-account-kind-not-a-household-role]].
+- The life of an account: the two kinds, guardianship, growing up, and deletion. See [[modules/accounts/overview]]. A household grants and ends a membership; it decides nothing about the account behind it, not even a child's.
+- How a minor account is created, and how a child signs in to it. Not specified yet — see [[modules/accounts/overview]].
 
 ## Related modules
 
-- [[tasks/overview]] — every task belongs to a household, and its requester and executor are members of it
-- [[accounts/overview]] — a membership belongs to an account. For a minor, the guardian answers the invitation and can end the membership from outside
+- [[modules/tasks/overview]] — every task belongs to a household, and its requester and executor are members of it
+- [[modules/accounts/overview]] — a membership belongs to an account. For a minor, the guardian answers the invitation and can end the membership from outside
 
 ## Use cases
 
-[[use-cases/index]]
+[[modules/household/use-cases/index]]
 
 ## Business rules
 
-[[rules]]
+[[modules/household/rules]]

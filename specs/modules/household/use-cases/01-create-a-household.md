@@ -53,6 +53,6 @@ None. A person who already belongs to one or more households creates another the
 
 ## Applied business rules
 
-- [[rules#a-household-has-exactly-one-owner-always]] — the creator becomes the owner, so the rule holds from the first moment
-- [[rules#a-household-is-a-closed-boundary]] — belonging to one household never blocks belonging to another, for anybody
-- [[rules#a-minor-is-a-member-and-stays-a-member]] — a minor cannot hold the owner role, so a minor cannot start a household
+- [[modules/household/rules#a-household-has-exactly-one-owner-always]] — the creator becomes the owner, so the rule holds from the first moment
+- [[modules/household/rules#a-household-is-a-closed-boundary]] — belonging to one household never blocks belonging to another, for anybody
+- [[modules/household/rules#a-minor-is-a-member-and-stays-a-member]] — a minor cannot hold the owner role, so a minor cannot start a household

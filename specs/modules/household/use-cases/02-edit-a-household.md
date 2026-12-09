@@ -53,4 +53,4 @@ None.
 
 ## Applied business rules
 
-- [[rules#only-the-owner-changes-the-household-itself]] — editing the data is the owner's alone
+- [[modules/household/rules#only-the-owner-changes-the-household-itself]] — editing the data is the owner's alone

@@ -52,7 +52,7 @@ A child who grows up changes role, through the same use case that promotes and d
 
 - [[domain]] — owner, organizer, member and minor
 - [[users]] — one persona per role
-- [[modules/household/rules#authority-over-members-runs-owner-organizer-member-minor]] — who can act on whom
+- [[modules/household/rules#authority-over-members-runs-owner-organizer-member]] — who can act on whom
 - [[modules/household/use-cases/06-change-a-members-role]] — a minor becomes a member by a role change
 - [[templates/module/use-cases/use-case]] — the **By role** table has four rows, one per role
 

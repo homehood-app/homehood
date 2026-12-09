@@ -99,10 +99,10 @@ As a member with organizer authority, I want to remove a member so that the hous
 
 ## Applied business rules
 
-- [[rules#the-owner-and-the-organizers-decide-who-belongs]] — removal from inside is theirs, and an organizer cannot reach the owner or a peer
-- [[rules#a-minors-memberships-are-their-guardians-to-decide]] — the guardian is the second person who can take a minor out, and the account survives it
-- [[rules#a-household-is-a-closed-boundary]] — a guardian removes without seeing in
-- [[rules#a-household-has-exactly-one-owner-always]] — the owner cannot be removed
-- [[rules#a-former-member-stays-on-what-they-left-behind]] — the record of what they did is not rewritten
-- [[rules#an-active-task-of-a-former-member-waits-for-organizer-authority]] — the remover may resolve now or leave it for later, and a guardian always leaves it
-- [[accounts/rules#only-the-guardian-ends-a-minor-account]] — removal is not deletion
+- [[modules/household/rules#the-owner-and-the-organizers-decide-who-belongs]] — removal from inside is theirs, and an organizer cannot reach the owner or a peer
+- [[modules/household/rules#a-minors-memberships-are-their-guardians-to-decide]] — the guardian is the second person who can take a minor out, and the account survives it
+- [[modules/household/rules#a-household-is-a-closed-boundary]] — a guardian removes without seeing in
+- [[modules/household/rules#a-household-has-exactly-one-owner-always]] — the owner cannot be removed
+- [[modules/household/rules#a-former-member-stays-on-what-they-left-behind]] — the record of what they did is not rewritten
+- [[modules/household/rules#an-active-task-of-a-former-member-waits-for-organizer-authority]] — the remover may resolve now or leave it for later, and a guardian always leaves it
+- [[modules/accounts/rules#only-the-guardian-ends-a-minor-account]] — removal is not deletion

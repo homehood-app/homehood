@@ -56,7 +56,7 @@ As the owner, I want to promote or demote a member so that the people who run th
 ### The target holds a minor account
 
 1. The system refuses and says a minor is always a member.
-2. Nothing changes. A minor is never promoted, and the household has no way to make one eligible. Only the child's guardian changes what the account is — see [[accounts/rules#a-minor-account-becomes-a-full-account-once]].
+2. Nothing changes. A minor is never promoted, and the household has no way to make one eligible. Only the child's guardian changes what the account is — see [[modules/accounts/rules#a-minor-account-becomes-a-full-account-once]].
 
 ## Post-conditions
 
@@ -76,7 +76,7 @@ As the owner, I want to promote or demote a member so that the people who run th
 
 ## Applied business rules
 
-- [[rules#only-the-owner-changes-the-household-itself]] — a role change is the owner's alone
-- [[rules#authority-over-members-runs-owner-organizer-member]] — what the new role can do
-- [[rules#a-minor-is-a-member-and-stays-a-member]] — a minor is never promoted while the account is a minor account
-- [[accounts/rules#a-guardian-decides-the-account-not-the-household]] — the guardian changes the kind of account, and never the role
+- [[modules/household/rules#only-the-owner-changes-the-household-itself]] — a role change is the owner's alone
+- [[modules/household/rules#authority-over-members-runs-owner-organizer-member]] — what the new role can do
+- [[modules/household/rules#a-minor-is-a-member-and-stays-a-member]] — a minor is never promoted while the account is a minor account
+- [[modules/accounts/rules#a-guardian-decides-the-account-not-the-household]] — the guardian changes the kind of account, and never the role

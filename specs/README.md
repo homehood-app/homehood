@@ -1,8 +1,10 @@
 # Homehood Specs
 
-This repository is the single source of truth for the Homehood product. It says what the product does, for whom, and the rules that govern its behavior. It does not say how the product is built.
+This folder is the single source of truth for the Homehood product. It says what the product does, for whom, and the rules that govern its behavior. It does not say how the product is built.
 
 Humans and AI agents both read it. Keeping it accurate is the team's responsibility, not the agent's. Agents start at [[AGENTS]].
+
+The specs used to live in a separate repository, `homehood-app/specs`. They moved here, next to the code, with their full history.
 
 The structure follows [SDAD](https://github.com/TiagoDamascena/sdad) (Spec-Driven Agentic Development). We did not invent a second standard. We adopted the SDAD reference layout and added two things: a `decisions/` directory for important product decisions, and a required **By role** section in every use case.
 
@@ -30,9 +32,9 @@ The structure follows [SDAD](https://github.com/TiagoDamascena/sdad) (Spec-Drive
 ## Structure
 
 ```
-.
+specs/
 ├── README.md
-├── AGENTS.md            # Instructions for AI agents working in this repository
+├── AGENTS.md            # Instructions for AI agents working in this folder
 ├── overview.md          # What the product is, its purpose and business model
 ├── domain.md            # Shared vocabulary and concepts across the product
 ├── users.md             # User personas and profiles
@@ -114,4 +116,4 @@ Numbers are sequential and never reused: `0007-no-age-and-one-way-to-a-full-acco
 
 ## Reading the specs
 
-The specs are Markdown files with wikilinks. [Obsidian](https://obsidian.md) renders the links and the graph. Open this repository as a vault.
+The specs are Markdown files with wikilinks. [Obsidian](https://obsidian.md) renders the links and the graph. Open the `specs` folder as a vault.

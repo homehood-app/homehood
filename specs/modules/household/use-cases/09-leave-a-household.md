@@ -67,7 +67,7 @@ As a member, I want to take myself out of a household so that I am not in a home
 
 ## Applied business rules
 
-- [[rules#a-household-has-exactly-one-owner-always]] — the owner cannot leave while they hold the household
-- [[rules#a-minors-memberships-are-their-guardians-to-decide]] — a minor is refused here, and taken out by the household or the guardian instead
-- [[rules#a-former-member-stays-on-what-they-left-behind]] — the record of what they did is not rewritten
-- [[rules#an-active-task-of-a-former-member-waits-for-organizer-authority]] — the leaver does not redistribute the household's work
+- [[modules/household/rules#a-household-has-exactly-one-owner-always]] — the owner cannot leave while they hold the household
+- [[modules/household/rules#a-minors-memberships-are-their-guardians-to-decide]] — a minor is refused here, and taken out by the household or the guardian instead
+- [[modules/household/rules#a-former-member-stays-on-what-they-left-behind]] — the record of what they did is not rewritten
+- [[modules/household/rules#an-active-task-of-a-former-member-waits-for-organizer-authority]] — the leaver does not redistribute the household's work

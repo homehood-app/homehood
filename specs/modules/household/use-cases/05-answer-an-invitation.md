@@ -33,7 +33,7 @@ As the person who answers for the invited account, I want to accept or decline s
 ### The invitation is to a minor account
 
 1. The guardian answers it. The child is not asked and cannot answer — a child does not choose which homes they live in.
-2. On accept, the minor is a member with the plain member role, like any member, and works exactly as any member does. See [[tasks/rules#a-minor-works-like-any-other-member]].
+2. On accept, the minor is a member with the plain member role, like any member, and works exactly as any member does. See [[modules/tasks/rules#a-minor-works-like-any-other-member]].
 3. The guardian does not become a member of the household by answering. If they were not a member before, they are not one now, and they see nothing inside it.
 4. The household sees that the guardian answered, and who they are.
 
@@ -78,6 +78,6 @@ As the person who answers for the invited account, I want to accept or decline s
 
 ## Applied business rules
 
-- [[rules#membership-starts-with-an-accepted-invitation]] — accepting is what makes a person a member, whoever does the accepting
-- [[rules#a-minors-memberships-are-their-guardians-to-decide]] — the guardian answers, and the child does not
-- [[rules#a-household-is-a-closed-boundary]] — answering for a minor puts the child inside the household and leaves the guardian outside it
+- [[modules/household/rules#membership-starts-with-an-accepted-invitation]] — accepting is what makes a person a member, whoever does the accepting
+- [[modules/household/rules#a-minors-memberships-are-their-guardians-to-decide]] — the guardian answers, and the child does not
+- [[modules/household/rules#a-household-is-a-closed-boundary]] — answering for a minor puts the child inside the household and leaves the guardian outside it

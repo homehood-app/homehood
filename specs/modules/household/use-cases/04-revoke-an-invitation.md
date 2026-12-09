@@ -57,4 +57,4 @@ As the owner or an organizer, I want to withdraw an invitation so that somebody 
 
 ## Applied business rules
 
-- [[rules#the-owner-and-the-organizers-decide-who-belongs]] — revoking is part of deciding who belongs
+- [[modules/household/rules#the-owner-and-the-organizers-decide-who-belongs]] — revoking is part of deciding who belongs

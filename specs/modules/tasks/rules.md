@@ -39,7 +39,7 @@ Moving a task through `Started` and `Closed` is the executor's act. Nobody does 
 
 ## An unresolved task is a task with a former member on it
 
-A task whose requester or executor has left the household keeps them. See [[household/rules#a-former-member-stays-on-what-they-left-behind]].
+A task whose requester or executor has left the household keeps them. See [[modules/household/rules#a-former-member-stays-on-what-they-left-behind]].
 
 - A `Closed` or `Archived` task with a former member on it is finished. There is nothing to resolve
 - An `Open` or `Started` task with a former member on it is **unresolved**, and waits
@@ -63,7 +63,7 @@ This module makes no distinction for a minor. Minor is a kind of account, not a 
 - A minor creates, edits, starts, closes, comments on, archives and deletes exactly as a member does
 - A minor asks any member for work, whatever kind of account that member holds. **Any member can request work from any member** holds with no exception for a minor
 - A minor who belongs to two households has two separate sets of work. Neither household sees the other's, and neither one is told the child has another
-- A guardian is nobody here. A guardian who is not a member of the household sees none of the child's work in it, and a guardian who is a member sees exactly what their own role shows them — see [[accounts/rules#a-guardian-decides-the-account-not-the-household]]
+- A guardian is nobody here. A guardian who is not a member of the household sees none of the child's work in it, and a guardian who is a member sees exactly what their own role shows them — see [[modules/accounts/rules#a-guardian-decides-the-account-not-the-household]]
 - No account can act on a minor's task because of who they are to the child. Authority over a task comes from a role in the household and from nowhere else
 
 The **Minor** row of a **By role** table in this module says the same as the **Member** row. The row is there so that a reader can see it was answered, not forgotten. No table in this module needs a **Guardian** row, because the answer is always `Nothing.`
@@ -85,7 +85,7 @@ The **Minor** row of a **By role** table in this module says the same as the **M
 
 ## An organizer cannot act on the owner's work
 
-Mirrors [[household/rules#authority-over-members-runs-owner-organizer-member]]. Authority over a member's work stops at the owner.
+Mirrors [[modules/household/rules#authority-over-members-runs-owner-organizer-member]]. Authority over a member's work stops at the owner.
 
 - An organizer can edit, archive or delete the task of any member who is not the owner
 - A task whose executor is the owner can be acted on by the owner alone

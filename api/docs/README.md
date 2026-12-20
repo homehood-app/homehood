@@ -1,0 +1,11 @@
+# API Docs
+
+How the Homehood API is built. For the repository as a whole, see the [root docs](../../docs/README.md). For what the product does, see the [specs](../../specs/README.md).
+
+- [architecture.md](architecture.md): the folder structure and how a request flows through the code
+- [decisions/](decisions/): why the API is built this way
+
+## Decisions
+
+- [0001. Use FastAPI with uv, ruff, ty and pytest](decisions/0001-use-fastapi-with-uv-ruff-ty-and-pytest.md)
+- [0002. Organize the code in core, modules and integrations](decisions/0002-organize-the-code-in-core-modules-and-integrations.md)

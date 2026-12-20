@@ -1,0 +1,11 @@
+# Web Docs
+
+How the Homehood web app is built. For the repository as a whole, see the [root docs](../../docs/README.md). For what the product does, see the [specs](../../specs/README.md).
+
+- [architecture.md](architecture.md): the folder structure, how the app talks to the API, and how it is tested
+- [decisions/](decisions/): why the web app is built this way
+
+## Decisions
+
+- [0001. Use React and TypeScript on Vite](decisions/0001-use-react-and-typescript-on-vite.md)
+- [0002. Stay on TypeScript 6 for now](decisions/0002-stay-on-typescript-6-for-now.md)

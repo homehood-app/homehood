@@ -1,0 +1,7 @@
+packages:
+  - web
+
+overrides:
+  # openapi-typescript asks for TypeScript 5 but works with 6. It does not work with 7,
+  # which dropped the compiler API it uses, so web stays on TypeScript 6 for now.
+  openapi-typescript>typescript:peer: '6'

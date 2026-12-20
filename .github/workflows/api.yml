@@ -1,0 +1,58 @@
+name: API
+
+on:
+  pull_request:
+    paths:
+      - "api/**"
+      - ".github/workflows/api.yml"
+  push:
+    branches: [main]
+    paths:
+      - "api/**"
+      - ".github/workflows/api.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: api
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          working-directory: api
+          enable-cache: true
+          cache-dependency-glob: api/uv.lock
+
+      - name: Install dependencies
+        run: uv sync --locked
+
+      - name: Check formatting
+        run: uv run ruff format --check
+
+      - name: Lint
+        run: uv run ruff check
+
+      - name: Check types
+        run: uv run ty check
+
+      - name: Test
+        run: uv run pytest
+
+      - name: Check that openapi.json is up to date
+        run: |
+          uv run python -m scripts.export_openapi
+          git diff --exit-code openapi.json || {
+            echo "::error file=api/openapi.json::openapi.json is out of date. Run 'make api-types' and commit the result."
+            exit 1
+          }

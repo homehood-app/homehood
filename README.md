@@ -85,6 +85,7 @@ This repository holds everything that makes up Homehood:
 | Folder | What it contains |
 | --- | --- |
 | `specs/` | The product specification: what Homehood does, for whom, and the rules behind it. Written in plain language, with no technical details. |
+| `docs/` | How the code is built: the architecture and the decisions behind it. For developers. |
 | `web/` | The web app people use in their browser. |
 | `api/` | The server that stores the household's data and applies its rules. |
 | `app/` | The mobile app for phones and tablets *(planned)*. |
@@ -97,9 +98,7 @@ Homehood is just getting started, and ideas are welcome. Whether you're a develo
 
 - **Share an idea or a problem** your household has, by opening an issue.
 - **Suggest a change to the product** by proposing an edit to the specs.
-- **Help build it** once development is underway.
-
-A full contributing guide is coming soon.
+- **Help build it.** The [contributing guide](CONTRIBUTING.md) shows how to run Homehood on your machine.
 
 ## License
 

@@ -24,10 +24,46 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/health/ready': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Get Readiness
+     * @description Report that the API is ready to serve requests: it is up and reaches its database.
+     */
+    get: operations['get_readiness']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
 }
 export type webhooks = Record<string, never>
 export interface components {
   schemas: {
+    /** ErrorDetail */
+    ErrorDetail: {
+      /** Code */
+      code: string
+      /** Message */
+      message: string
+      /** Details */
+      details: unknown
+    }
+    /**
+     * ErrorResource
+     * @description The body of every error the API returns.
+     */
+    ErrorResource: {
+      error: components['schemas']['ErrorDetail']
+    }
     /** HealthResource */
     HealthResource: {
       /**
@@ -62,6 +98,35 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['HealthResource']
+        }
+      }
+    }
+  }
+  get_readiness: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HealthResource']
+        }
+      }
+      /** @description The API cannot reach its database. */
+      503: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResource']
         }
       }
     }

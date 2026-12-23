@@ -7,7 +7,7 @@ Thank you for helping build Homehood. This guide covers how to run it on your ma
 - [Docker](https://docs.docker.com/get-docker/) with Docker Compose
 - `make`
 
-Everything else (Python, Node, uv, pnpm) runs inside the containers, so you do not need to install it.
+Everything else (Python, Node, Postgres, uv, pnpm) runs inside the containers, so you do not need to install it.
 
 ## Run Homehood
 
@@ -19,8 +19,15 @@ This starts:
 
 - the web app at http://localhost:5173
 - the API at http://localhost:8000, with interactive docs at http://localhost:8000/docs
+- the database, Postgres, at `localhost:5432`, with its tables up to date
 
-Both reload when you save a file. Stop them with `Ctrl+C`, or `make down`.
+The web app and the API reload when you save a file. Stop everything with `Ctrl+C`, or `make down`.
+
+If something else on your machine already uses port 5432, choose another port in a `.env` file at the root of the repository:
+
+```bash
+POSTGRES_HOST_PORT=5433
+```
 
 ## Find your way around
 
@@ -45,12 +52,23 @@ If you changed the API without the stack running, refresh them by hand:
 make api-types
 ```
 
+## Change the database
+
+Edit the entities of a module, then write a migration from them, read it, and apply it:
+
+```bash
+make makemigrations m="create tasks"
+make migrate
+```
+
+`make downgrade` undoes the last migration, and `make db-shell` opens `psql`. [The API docs](api/docs/architecture.md#migrations) explain each step.
+
 ## Add a dependency
 
 Run the package manager inside the container, so the lockfile is updated with the same versions CI uses:
 
 ```bash
-docker compose run --rm api uv add <package>
+docker compose run --rm --no-deps api uv add <package>
 docker compose run --rm --no-deps web pnpm --filter web add <package>
 ```
 

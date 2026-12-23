@@ -1,9 +1,13 @@
 """API entrypoint: `fastapi dev src/main.py`, or `uvicorn src.main:app`."""
 
+from collections.abc import AsyncGenerator
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.routing import APIRoute
 
 from src.core.config import settings
+from src.core.database import engine
 from src.core.exceptions import register_exception_handlers
 from src.core.logging import setup_logging
 from src.modules.health.router import router as health_router
@@ -14,6 +18,12 @@ def operation_id(route: APIRoute) -> str:
     return route.name
 
 
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncGenerator[None]:
+    yield
+    await engine.dispose()
+
+
 def create_app() -> FastAPI:
     setup_logging()
 
@@ -21,6 +31,7 @@ def create_app() -> FastAPI:
         title=settings.app_name,
         debug=settings.debug,
         generate_unique_id_function=operation_id,
+        lifespan=lifespan,
     )
     register_exception_handlers(app)
 

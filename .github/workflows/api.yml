@@ -25,6 +25,22 @@ defaults:
 jobs:
   check:
     runs-on: ubuntu-latest
+    services:
+      # The credentials are the defaults in src/core/config.py, and the tests only use
+      # the _test database. Keep the major version in step with compose.yaml.
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: homehood
+          POSTGRES_PASSWORD: homehood
+          POSTGRES_DB: homehood_test
+        ports:
+          - "5432:5432"
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U homehood -d homehood_test"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 30
     steps:
       - uses: actions/checkout@v7
 

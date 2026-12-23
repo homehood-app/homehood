@@ -31,12 +31,13 @@ The specs say what the product does; the docs say how the code does it. Root `do
 
 Everything runs in Docker through `make`, so the only tools needed on the host are Docker and make. Run `make help` for the full list.
 
-- `make up` starts the API (http://localhost:8000) and the web app (http://localhost:5173) with hot reload.
+- `make up` starts the database, the API (http://localhost:8000) and the web app (http://localhost:5173) with hot reload.
 - `make check` runs every check CI runs. Run it before you call any work done.
 - `make format` fixes formatting.
 - `make api-types` refreshes the API contract by hand.
+- `make makemigrations m="..."` writes a database migration, and `make migrate` applies it.
 
-To run another command, use the service's container: `docker compose run --rm api uv run <command>` or `docker compose run --rm --no-deps web pnpm --filter web <command>`. Add dependencies the same way (`uv add`, `pnpm --filter web add`), so the lockfiles stay in sync.
+To run another command, use the service's container: `docker compose run --rm --no-deps api uv run <command>` or `docker compose run --rm --no-deps web pnpm --filter web <command>`. Add dependencies the same way (`uv add`, `pnpm --filter web add`), so the lockfiles stay in sync.
 
 ## The API contract
 

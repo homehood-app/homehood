@@ -4,7 +4,7 @@ Read the [root AGENTS.md](../AGENTS.md) first, then [docs/architecture.md](docs/
 
 ## Stack
 
-Python 3.14 and FastAPI, with uv, ruff, ty and pytest. See [the decision](docs/decisions/0001-use-fastapi-with-uv-ruff-ty-and-pytest.md).
+Python 3.14 and FastAPI, with uv, ruff, ty and pytest ([decision](docs/decisions/0001-use-fastapi-with-uv-ruff-ty-and-pytest.md)). Postgres with SQLModel, asyncpg and Alembic ([decision](docs/decisions/0003-use-postgres-with-sqlmodel-and-alembic.md)).
 
 ## Rules
 
@@ -17,3 +17,10 @@ Python 3.14 and FastAPI, with uv, ruff, ty and pytest. See [the decision](docs/d
 - Raise an `AppError` subclass from `src.core.exceptions` for an error the client should see.
 - Read configuration through `settings` from `src.core.config`, never from `os.environ` directly.
 - Every route has an end-to-end test in `tests/e2e/`.
+
+## Database rules
+
+- Put database models in the module's `entities.py`. Never return an entity from a route: return a resource.
+- Get a session through `SessionDep` from `src.core.database`. Import `AsyncSession` from `sqlmodel.ext.asyncio.session` and query with `session.exec()`.
+- Change tables only through a migration. Create it with `make makemigrations m="..."`, read it, correct it, and commit it with the entity it belongs to. Never edit a migration that is already on `main`: write a new one.
+- Tests use the `session` and `client` fixtures, which roll everything back. Never connect to the database another way in a test that writes.

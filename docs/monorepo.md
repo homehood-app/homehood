@@ -12,6 +12,7 @@ homehood/
 │   └── docs/
 ├── web/                  # the web app: TypeScript, React, Vite, pnpm
 │   └── docs/
+├── docker/               # files the containers in compose.yaml need
 ├── compose.yaml          # the development environment
 ├── Makefile              # the entry point for every command
 ├── package.json          # the root of the pnpm workspace
@@ -27,6 +28,7 @@ A mobile app will join as `app/`. Code that the web app and the mobile app share
 | --- | --- |
 | A product rule or use case | `specs/` (in its own pull request) |
 | An API route, service or model | `api/src/modules/<module>/` |
+| A change to the database's tables | `api/migrations/versions/` (see [the API docs](../api/docs/architecture.md#migrations)) |
 | Something the whole API relies on (configuration, database, logging) | `api/src/core/` |
 | A client for an outside service | `api/src/integrations/` |
 | A screen or component | `web/src/` |
@@ -44,13 +46,17 @@ Everything runs in Docker, described in `compose.yaml`. The only tools a develop
 
 | Service | What it does |
 | --- | --- |
-| `api` | Runs the API with hot reload on port 8000 |
-| `api-contract` | Rewrites `api/openapi.json` whenever the API's code changes |
+| `db` | Runs Postgres on port 5432, or on `POSTGRES_HOST_PORT` |
+| `migrate` | Applies the pending database migrations, then exits |
+| `api` | Runs the API with hot reload on port 8000, once `migrate` is done |
+| `api-contract` | Rewrites `api/openapi.json` whenever the API's code changes. It does not need the database |
 | `web` | Runs the Vite dev server on port 5173, forwarding `/api` to the `api` service |
 
 The source code is mounted into the containers, so edits on the host apply at once. Dependencies live in Docker volumes (the API's virtual environment in `/opt/venv`, the web app's `node_modules`), so they never mix with the host. Both services install missing dependencies when they start, so a lockfile change from a `git pull` is picked up on the next `make up`.
 
-The `Makefile` wraps every command in `docker compose run`, so `make check` runs the same tools, at the same versions, on every machine. Run `make help` for the list.
+The database's data lives in the `postgres-data` volume, so it survives `make down`. When the volume is created, `docker/postgres/init/` adds a second database, `homehood_test`, that only the tests use. The credentials are development defaults written in `compose.yaml`, so there is nothing to configure. To change one, set `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` or `POSTGRES_HOST_PORT` in the shell or in a `.env` file at the root. The first three only apply when the volume is created.
+
+The `Makefile` wraps every command in `docker compose run`, so `make check` runs the same tools, at the same versions, on every machine. Only the commands that need the database start it: `make test`, `make db-shell` and the migration commands. Run `make help` for the list.
 
 ## The API contract
 
@@ -78,6 +84,6 @@ Each codebase has its own workflow in `.github/workflows/`, and each runs only w
 
 `web.yml` also runs when `api/openapi.json` changes, so a change to the contract is checked against the web app in the same pull request.
 
-CI installs the tools directly instead of using Docker, because that is faster on GitHub's runners. The versions are the same ones the containers use, pinned in `api/.python-version`, `api/uv.lock`, the root `package.json` and `pnpm-lock.yaml`.
+CI installs the tools directly instead of using Docker, because that is faster on GitHub's runners. The API's tests run against a Postgres service with the same major version as `compose.yaml`. The versions of the tools are the same ones the containers use, pinned in `api/.python-version`, `api/uv.lock`, the root `package.json` and `pnpm-lock.yaml`.
 
-Dependabot opens one grouped pull request a week per ecosystem: Python, JavaScript, Docker images and GitHub Actions.
+Dependabot opens one grouped pull request a week per ecosystem: Python, JavaScript, Docker images, the images in `compose.yaml` and GitHub Actions. It does not update the Postgres service in `api.yml`, so change that one by hand together with `compose.yaml`.

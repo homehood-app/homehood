@@ -1,6 +1,6 @@
 # Development image for the web app. compose.yaml mounts the whole repository,
 # because the pnpm workspace and its lockfile live at the root.
-FROM node:24-slim AS dev
+FROM node:26-slim AS dev
 
 # Keep in step with "packageManager" in the root package.json.
 ARG PNPM_VERSION=12.30.1

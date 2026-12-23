@@ -1,0 +1,44 @@
+# Every command runs inside the containers from compose.yaml, so the only tools you
+# need on your machine are Docker and make.
+
+API := docker compose run --rm api
+WEB := docker compose run --rm --no-deps web
+# Run a pnpm script of the web app, installing its dependencies first.
+web = $(WEB) sh -c 'pnpm install --frozen-lockfile --reporter=silent && pnpm --filter web $(1)'
+
+.DEFAULT_GOAL := help
+.PHONY: help up down build check lint format typecheck test api-types
+
+help: ## Show this list
+	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "}; {printf "  make %-10s %s\n", $$1, $$2}'
+
+up: ## Start the API and the web app with hot reload
+	docker compose up --build
+
+down: ## Stop everything
+	docker compose down
+
+build: ## Rebuild the development images
+	docker compose build
+
+check: lint typecheck test ## Run every check CI runs
+
+lint: ## Lint and check formatting
+	$(API) sh -c 'uv run ruff check && uv run ruff format --check'
+	$(call web,lint) && $(call web,format:check)
+
+format: ## Fix formatting and the lint issues that can be fixed automatically
+	$(API) sh -c 'uv run ruff check --fix && uv run ruff format'
+	$(call web,format)
+
+typecheck: ## Check types
+	$(API) uv run ty check
+	$(call web,typecheck)
+
+test: ## Run the tests
+	$(API) uv run pytest
+	$(call web,test)
+
+api-types: ## Export the API's OpenAPI document and regenerate the web app's API types
+	$(API) uv run python -m scripts.export_openapi
+	$(call web,generate:api)

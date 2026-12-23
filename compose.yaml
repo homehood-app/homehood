@@ -1,0 +1,49 @@
+# Local development: `docker compose up` starts the API and the web app with hot reload.
+#   API: http://localhost:8000 (docs at /docs)
+#   Web: http://localhost:5173
+
+services:
+  api:
+    build:
+      context: ./api
+      target: dev
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./api:/app
+      - api-venv:/opt/venv
+      - uv-cache:/opt/uv-cache
+
+  # Rewrites api/openapi.json whenever the API's code changes. The web service
+  # picks that up and regenerates its API types, so the contract stays in sync.
+  api-contract:
+    build:
+      context: ./api
+      target: dev
+    command: ["uv", "run", "watchfiles", "--filter", "python", "python -m scripts.export_openapi", "src"]
+    volumes:
+      - ./api:/app
+      - api-contract-venv:/opt/venv
+      - uv-cache:/opt/uv-cache
+
+  web:
+    build:
+      context: ./web
+      target: dev
+    ports:
+      - "5173:5173"
+    environment:
+      API_PROXY_TARGET: http://api:8000
+    volumes:
+      - .:/repo
+      - node-modules:/repo/node_modules
+      - web-node-modules:/repo/web/node_modules
+    depends_on:
+      - api
+
+volumes:
+  api-venv:
+  api-contract-venv:
+  uv-cache:
+  node-modules:
+  web-node-modules:

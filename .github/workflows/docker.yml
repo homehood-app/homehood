@@ -1,0 +1,28 @@
+name: Docker
+
+on:
+  pull_request:
+    paths:
+      - "api/Dockerfile"
+      - "web/Dockerfile"
+      - "compose.yaml"
+      - ".github/workflows/docker.yml"
+  push:
+    branches: [main]
+    paths:
+      - "api/Dockerfile"
+      - "web/Dockerfile"
+      - "compose.yaml"
+      - ".github/workflows/docker.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build the development images
+        run: docker compose build

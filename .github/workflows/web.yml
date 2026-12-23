@@ -1,0 +1,67 @@
+name: Web
+
+on:
+  pull_request:
+    paths:
+      - "web/**"
+      - "api/openapi.json"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - ".github/workflows/web.yml"
+  push:
+    branches: [main]
+    paths:
+      - "web/**"
+      - "api/openapi.json"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - ".github/workflows/web.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # Reads the pnpm version from "packageManager" in the root package.json.
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Check formatting
+        run: pnpm --filter web format:check
+
+      - name: Lint
+        run: pnpm --filter web lint
+
+      - name: Check types
+        run: pnpm --filter web typecheck
+
+      - name: Test
+        run: pnpm --filter web test
+
+      - name: Build
+        run: pnpm --filter web build
+
+      - name: Check that the API types are up to date
+        run: |
+          pnpm --filter web generate:api
+          git diff --exit-code web/src/api/schema.d.ts || {
+            echo "::error file=web/src/api/schema.d.ts::The API types are out of date. Run 'make api-types' and commit the result."
+            exit 1
+          }

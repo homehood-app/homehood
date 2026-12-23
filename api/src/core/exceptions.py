@@ -2,10 +2,23 @@ from typing import Any
 
 from fastapi import FastAPI, Request, status
 from fastapi.responses import JSONResponse
+from pydantic import BaseModel
 
 from src.core.logging import get_logger
 
 logger = get_logger(__name__)
+
+
+class ErrorDetail(BaseModel):
+    code: str
+    message: str
+    details: Any
+
+
+class ErrorResource(BaseModel):
+    """The body of every error the API returns."""
+
+    error: ErrorDetail
 
 
 class AppError(Exception):
@@ -51,8 +64,16 @@ class ConflictError(AppError):
     message = "The resource conflicts with the current state."
 
 
+class ServiceUnavailableError(AppError):
+    status_code = status.HTTP_503_SERVICE_UNAVAILABLE
+    code = "service_unavailable"
+    message = "The service is temporarily unavailable."
+
+
 def _error_body(code: str, message: str, details: Any = None) -> dict[str, Any]:
-    return {"error": {"code": code, "message": message, "details": details}}
+    return ErrorResource(error=ErrorDetail(code=code, message=message, details=details)).model_dump(
+        mode="json"
+    )
 
 
 async def _app_error_handler(_: Request, exc: Exception) -> JSONResponse:

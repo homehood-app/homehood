@@ -2,13 +2,57 @@ import os
 
 # Must run before any `src` import: settings are read once, at import time.
 os.environ["ENVIRONMENT"] = "test"
+# The tests only ever use the _test database, never the development one.
+os.environ["POSTGRES_DB"] = (
+    os.environ.get("POSTGRES_DB", "homehood").removesuffix("_test") + "_test"
+)
+
+from collections.abc import AsyncIterator
 
 import pytest
-from fastapi.testclient import TestClient
+from fastapi import FastAPI
+from httpx import ASGITransport, AsyncClient
+from sqlmodel.ext.asyncio.session import AsyncSession
 
+from src.core.database import engine, get_session
 from src.main import create_app
+from src.migrate import run_migrations
+
+
+@pytest.fixture(scope="session", autouse=True)
+def _migrate_test_database() -> None:
+    """Bring the test database up to date once per run."""
+    run_migrations()
+
+
+@pytest.fixture(scope="session")
+async def app() -> AsyncIterator[FastAPI]:
+    app = create_app()
+    async with app.router.lifespan_context(app):
+        yield app
 
 
 @pytest.fixture
-def client() -> TestClient:
-    return TestClient(create_app())
+async def session() -> AsyncIterator[AsyncSession]:
+    """A session whose work is undone after the test, even what the code under test commits.
+
+    Each commit only releases a savepoint inside an outer transaction, which is rolled back.
+    """
+    async with engine.connect() as connection:
+        transaction = await connection.begin()
+        async with AsyncSession(
+            bind=connection,
+            expire_on_commit=False,
+            join_transaction_mode="create_savepoint",
+        ) as session:
+            yield session
+        await transaction.rollback()
+
+
+@pytest.fixture
+async def client(app: FastAPI, session: AsyncSession) -> AsyncIterator[AsyncClient]:
+    """An HTTP client for the API, sharing the test's session."""
+    app.dependency_overrides[get_session] = lambda: session
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+        yield client
+    app.dependency_overrides.clear()

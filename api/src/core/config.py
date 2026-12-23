@@ -1,7 +1,9 @@
 from functools import lru_cache
 from typing import Literal
 
+from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from sqlalchemy import URL
 
 Environment = Literal["local", "test", "staging", "production"]
 
@@ -19,6 +21,27 @@ class Settings(BaseSettings):
     environment: Environment = "local"
     debug: bool = False
     log_level: str = "INFO"
+
+    # The defaults match the development database in compose.yaml.
+    postgres_host: str = "localhost"
+    postgres_port: int = 5432
+    postgres_user: str = "homehood"
+    postgres_password: SecretStr = SecretStr("homehood")
+    postgres_db: str = "homehood"
+    database_echo: bool = False
+    database_pool_size: int = 5
+    database_max_overflow: int = 10
+
+    @property
+    def database_url(self) -> URL:
+        return URL.create(
+            drivername="postgresql+asyncpg",
+            username=self.postgres_user,
+            password=self.postgres_password.get_secret_value(),
+            host=self.postgres_host,
+            port=self.postgres_port,
+            database=self.postgres_db,
+        )
 
 
 @lru_cache

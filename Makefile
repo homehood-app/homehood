@@ -1,18 +1,25 @@
 # Every command runs inside the containers from compose.yaml, so the only tools you
 # need on your machine are Docker and make.
 
-API := docker compose run --rm api
+API := docker compose run --rm --no-deps api
+# Starts the database first, if it is not running.
+MIGRATE := docker compose run --rm migrate
+DB_UP := docker compose up --detach --wait db
 WEB := docker compose run --rm --no-deps web
 # Run a pnpm script of the web app, installing its dependencies first.
 web = $(WEB) sh -c 'pnpm install --frozen-lockfile --reporter=silent && pnpm --filter web $(1)'
 
 .DEFAULT_GOAL := help
-.PHONY: help up down build check lint format typecheck test api-types
+.PHONY: help up down build check lint format typecheck test api-types migrate makemigrations downgrade db-shell
+
+# The description of a new migration, and how far `make downgrade` goes back.
+m ?=
+rev ?= -1
 
 help: ## Show this list
-	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "}; {printf "  make %-10s %s\n", $$1, $$2}'
+	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "}; {printf "  make %-14s %s\n", $$1, $$2}'
 
-up: ## Start the API and the web app with hot reload
+up: ## Start the database, the API and the web app with hot reload
 	docker compose up --build
 
 down: ## Stop everything
@@ -35,10 +42,25 @@ typecheck: ## Check types
 	$(API) uv run ty check
 	$(call web,typecheck)
 
-test: ## Run the tests
+test: ## Run the tests, the API's against its own test database
+	$(DB_UP)
 	$(API) uv run pytest
 	$(call web,test)
 
 api-types: ## Export the API's OpenAPI document and regenerate the web app's API types
 	$(API) uv run python -m scripts.export_openapi
 	$(call web,generate:api)
+
+migrate: ## Apply the pending database migrations
+	$(MIGRATE)
+
+makemigrations: ## Write a migration from the changes to the entities (m="create tasks")
+	@test -n "$(m)" || { echo 'Usage: make makemigrations m="what changes"'; exit 1; }
+	$(MIGRATE) uv run alembic revision --autogenerate -m "$(m)"
+
+downgrade: ## Undo the last migration, or go back to one (rev=<revision>)
+	$(MIGRATE) uv run alembic downgrade $(rev)
+
+db-shell: ## Open psql on the development database
+	$(DB_UP)
+	docker compose exec db sh -c 'psql -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"'

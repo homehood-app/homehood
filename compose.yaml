@@ -1,21 +1,72 @@
-# Local development: `docker compose up` starts the API and the web app with hot reload.
+# Local development: `docker compose up` starts the database, the API and the web app
+# with hot reload.
 #   API: http://localhost:8000 (docs at /docs)
 #   Web: http://localhost:5173
+#   Database: localhost:5432 (set POSTGRES_HOST_PORT to use another port)
+
+# Development credentials, shared by the database and everything that connects to it.
+x-postgres-credentials: &postgres-credentials
+  POSTGRES_USER: ${POSTGRES_USER:-homehood}
+  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-homehood}
+  POSTGRES_DB: ${POSTGRES_DB:-homehood}
 
 services:
+  db:
+    # Keep the major version in step with the service in .github/workflows/api.yml.
+    image: postgres:18-alpine
+    environment: *postgres-credentials
+    ports:
+      - "${POSTGRES_HOST_PORT:-5432}:5432"
+    volumes:
+      # Postgres 18 keeps its data in a folder per version, so mount the parent.
+      - postgres-data:/var/lib/postgresql
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      # Check over TCP: while the init scripts run, Postgres only answers on its socket.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  # Applies the pending migrations, then exits. The API starts once it is done.
+  migrate:
+    build:
+      context: ./api
+      target: dev
+    command: ["uv", "run", "python", "-m", "src.migrate"]
+    environment:
+      <<: *postgres-credentials
+      POSTGRES_HOST: db
+    volumes:
+      - ./api:/app
+      - api-venv:/opt/venv
+      - uv-cache:/opt/uv-cache
+    depends_on:
+      db:
+        condition: service_healthy
+
   api:
     build:
       context: ./api
       target: dev
     ports:
       - "8000:8000"
+    environment:
+      <<: *postgres-credentials
+      POSTGRES_HOST: db
     volumes:
       - ./api:/app
       - api-venv:/opt/venv
       - uv-cache:/opt/uv-cache
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
 
   # Rewrites api/openapi.json whenever the API's code changes. The web service
   # picks that up and regenerates its API types, so the contract stays in sync.
+  # It only imports the API's code, so it does not need the database.
   api-contract:
     build:
       context: ./api
@@ -42,6 +93,7 @@ services:
       - api
 
 volumes:
+  postgres-data:
   api-venv:
   api-contract-venv:
   uv-cache:

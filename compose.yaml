@@ -13,7 +13,7 @@ x-postgres-credentials: &postgres-credentials
 services:
   db:
     # Keep the major version in step with the service in .github/workflows/api.yml.
-    image: postgres:18-alpine
+    image: postgres:19-alpine
     environment: *postgres-credentials
     ports:
       - "${POSTGRES_HOST_PORT:-5432}:5432"

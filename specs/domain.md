@@ -59,6 +59,12 @@ A minor account is made for a child, and needs no email address of its own. It c
 
 We do not say "user" for this. The person is a **member** of a household; the thing they sign in with is an **account**.
 
+### Installation
+
+One running copy of Homehood, with its own accounts and households. The hosted version is one installation, and every self-hosted copy is another.
+
+Whoever runs an installation decides whether it sends email. Homehood works without it.
+
 ### Minor
 
 A person who holds a minor account; in a family, a child. Minor is not a role: it is what the account is. In every household they belong to, a minor holds the member role. Nothing about a minor depends on an age, because the product holds none. What a minor can and cannot do is in [users.md](users.md#minor).

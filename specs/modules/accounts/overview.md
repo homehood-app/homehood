@@ -4,7 +4,7 @@ The account itself: what kinds there are, who is responsible for one, how a pers
 
 An account is not a household concept. It exists before the first household and after the last one, and the same account can be a member of several households at once. That is why this module exists separately from the [household module](../household/overview.md): the household owns who belongs to it, and this module owns the thing that belongs.
 
-The module covers **both kinds of account**, full and minor, for the whole of their lives. What is written here so far is mostly the minor-account part. The full-account half is this module's too, and the list below says which pieces are missing rather than leaving a reader to guess.
+The module covers **both kinds of account**, full and minor, for the whole of their lives. The minor-account half is written. Of the full-account half, what is written is how a person signs up, signs in, signs out, switches accounts on a device, sets a PIN and confirms their email address. The list below says which pieces are missing rather than leaving a reader to guess.
 
 ## Actors
 
@@ -26,8 +26,8 @@ The module covers **both kinds of account**, full and minor, for the whole of th
 
 These are this module's to answer. Nothing below is settled, and nothing below should be inferred from what is written.
 
-- **Signing up for a full account, and signing in to one.** The ordinary front door.
-- **What a full account holds about the person**, and who may change it.
+- **Getting back into a full account after forgetting the password.**
+- **What a full account holds besides the name, the email address and the password**, and how any of it changes.
 - **Deleting a full account.** One part of it is already settled, because it touches guardianship: a guardian cannot leave a minor account behind. See [Every minor account has exactly one guardian](rules.md#every-minor-account-has-exactly-one-guardian).
 - **Whether a deleted full account can come back.** A deleted minor account cannot.
 

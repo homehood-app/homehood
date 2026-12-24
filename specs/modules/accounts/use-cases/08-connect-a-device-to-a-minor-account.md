@@ -1,12 +1,12 @@
 ---
 status: draft
-updated: 2026-12-19
+updated: 2026-12-24
 superseded-by:
 ---
 
 # Connect a device to a minor account
 
-As the guardian of a minor account, I want to connect a device to it so that the child can use Homehood on that device without typing anything.
+As the guardian of a minor account, I want to connect a device to it so that the child can use Homehood on that device without an email address or a password.
 
 **Actors:** [Guardian](../../../users.md#guardian), [Minor](../../../users.md#minor)
 
@@ -30,9 +30,11 @@ As the guardian of a minor account, I want to connect a device to it so that the
 1. The guardian sends the short code in a message to somebody with the device, for example the child's other parent.
 2. That person types it on the device before it expires. The rest is the same.
 
-### The device was signed in to another account
+### The device is already signed in to other accounts
 
-1. The device is signed out of that account and signed in to the minor account.
+1. The other accounts stay signed in on the device.
+2. The system puts the minor account in use.
+3. The system tells each account that has no PIN, the next time that account is in use, that the device is shared and that a PIN is recommended. See [Set a PIN on a device](05-set-a-pin-on-a-device.md).
 
 ## Exception flows
 
@@ -48,10 +50,12 @@ As the guardian of a minor account, I want to connect a device to it so that the
 
 ## Post-conditions
 
-- The device is signed in to the minor account, and stays signed in until it is disconnected
+- The device is signed in to the minor account, and stays signed in until the guardian disconnects it or the child signs out
 - The guardian sees it among the account's connected devices
 - The child sees every household they belong to on that device
 
 ## Applied business rules
 
 - [A guardian connects the child's devices](../rules.md#a-guardian-connects-the-childs-devices): how a child reaches their account
+- [A device can be signed in to several accounts](../rules.md#a-device-can-be-signed-in-to-several-accounts): the other accounts stay signed in
+- [A PIN protects an account on one device](../rules.md#a-pin-protects-an-account-on-one-device): when a PIN is recommended

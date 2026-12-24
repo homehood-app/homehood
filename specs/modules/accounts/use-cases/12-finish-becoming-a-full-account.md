@@ -1,6 +1,6 @@
 ---
 status: draft
-updated: 2026-12-19
+updated: 2026-12-24
 superseded-by:
 ---
 
@@ -19,11 +19,21 @@ As a child whose guardian asked for my account to become a full account, I want 
 ## Main flow
 
 1. The child gives an email address and a password.
-2. The system makes the account a full account.
-3. The account has no guardian. Every household it belongs to, every task it is on and every comment it wrote is untouched.
-4. The former guardian is told that the account is now a full account.
+2. The system sends a confirmation code to the email address, and the child types it.
+3. The system makes the account a full account.
+4. The account has no guardian. Every household it belongs to, every task it is on and every comment it wrote is untouched.
+5. The former guardian is told that the account is now a full account.
 
 ## Alternative flows
+
+### The installation does not ask for confirmation
+
+1. There is no code. The system makes the account a full account as soon as the child gives a valid email address and password.
+
+### The code did not arrive
+
+1. The child asks for a new code, or corrects the email address.
+2. The system sends a new code. The previous one no longer works.
 
 ### The household wants the new full account to run things
 
@@ -37,6 +47,21 @@ As a child whose guardian asked for my account to become a full account, I want 
 1. The system refuses and asks for another one.
 2. The account stays a minor account, and the request keeps waiting.
 
+### The code is wrong or expired
+
+1. The system refuses and offers to send a new one.
+2. The account stays a minor account, and the request keeps waiting.
+
+### Somebody else confirmed the same email address first
+
+1. The system refuses and asks for another one.
+2. The account stays a minor account, and the request keeps waiting.
+
+### The guardian withdrew the request before the child confirmed
+
+1. The system refuses. The code no longer works.
+2. The account stays a minor account.
+
 ### The guardian did not ask
 
 1. The child cannot start this. The system does not offer it.
@@ -45,6 +70,7 @@ As a child whose guardian asked for my account to become a full account, I want 
 ## Post-conditions
 
 - The account is a full account, and has no guardian
+- Its email address is confirmed where the installation asks for confirmation, and unconfirmed where it does not
 - It is the same account. Its memberships, its roles, its tasks and its comments are all unchanged and still name the same person
 - The devices that were connected stay signed in, and its holder now manages them
 - The former guardian decides nothing about it and sees nothing of it
@@ -54,5 +80,6 @@ As a child whose guardian asked for my account to become a full account, I want 
 ## Applied business rules
 
 - [A minor account becomes a full account once](../rules.md#a-minor-account-becomes-a-full-account-once): what survives, and that it goes one way
+- [An email address is confirmed where the installation asks for it](../rules.md#an-email-address-is-confirmed-where-the-installation-asks-for-it): when there is a code, and what happens without one
 - [Every minor account has exactly one guardian](../rules.md#every-minor-account-has-exactly-one-guardian): this is one of the three ways guardianship ends
 - [A minor is a member and stays a member](../../household/rules.md#a-minor-is-a-member-and-stays-a-member): the role does not change here. The account changes kind, not rank

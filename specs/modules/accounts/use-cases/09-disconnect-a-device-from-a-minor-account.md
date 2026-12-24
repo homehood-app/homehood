@@ -1,6 +1,6 @@
 ---
 status: draft
-updated: 2026-12-19
+updated: 2026-12-24
 superseded-by:
 ---
 
@@ -32,7 +32,7 @@ As the guardian of a minor account, I want to disconnect a device from it so tha
 
 ### The actor is not the guardian
 
-1. The system refuses. Only the guardian disconnects a device from a minor account.
+1. The system refuses. The child can only sign out of the device they are using. See [Sign out](03-sign-out.md).
 2. Nothing changes.
 
 ## Post-conditions

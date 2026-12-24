@@ -55,7 +55,7 @@ One door in, with one exception for a guardian bringing in their own child.
 - A guardian can use an invitation for a minor account they hold instead of for themselves. The guardian does not become a member by doing so
 - A minor account cannot use an invitation itself
 - **The exception:** a guardian with organizer authority in a household can add a minor account they hold to it directly, without an invitation
-- Making a minor account does not put it into a household. See [Create a minor account](../accounts/use-cases/01-create-a-minor-account.md)
+- Making a minor account does not put it into a household. See [Create a minor account](../accounts/use-cases/07-create-a-minor-account.md)
 - Nobody can be found in the product to be invited, a child least of all. The household sends the invitation to the person, or to the child's guardian, by its own means
 
 ## A household has exactly one owner, always

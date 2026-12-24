@@ -1,6 +1,6 @@
 ---
 status: draft
-updated: 2026-12-19
+updated: 2026-12-24
 superseded-by:
 ---
 
@@ -26,13 +26,13 @@ As the guardian of a minor account, I want to disconnect a device from it so tha
 ### The guardian disconnects every device
 
 1. The account has no connected device. It still exists, and keeps every membership.
-2. The guardian connects a new one when the child needs it. See [Connect a device to a minor account](02-connect-a-device-to-a-minor-account.md).
+2. The guardian connects a new one when the child needs it. See [Connect a device to a minor account](08-connect-a-device-to-a-minor-account.md).
 
 ## Exception flows
 
 ### The actor is not the guardian
 
-1. The system refuses. Only the guardian disconnects a device from a minor account.
+1. The system refuses. The child can only sign out of the device they are using. See [Sign out](03-sign-out.md).
 2. Nothing changes.
 
 ## Post-conditions

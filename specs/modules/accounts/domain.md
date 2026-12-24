@@ -18,9 +18,15 @@ There is no fourth way. A guardian cannot resign, because that would leave a chi
 
 Guardianship is not a role and not a membership. It says nothing about where either account belongs.
 
+## Confirmation code
+
+A short code sent to an email address to prove that it belongs to the person who gave it. The person types it on the device they are using.
+
+A confirmation code is used once and expires 15 minutes after it is sent. It exists only in an installation that asks for confirmation.
+
 ## Connected device
 
-A device that is signed in to a minor account. It is how a child reaches their account: a child has no email address, no password and nothing to type. Their guardian connects the device, and it stays signed in until it is disconnected.
+A device that is signed in to a minor account. It is how a child reaches their account: a child has no email address and no password. Their guardian connects the device, and it stays signed in until the guardian disconnects it or the child signs out.
 
 A minor account can have any number of connected devices: the child's own phone, a tablet at one parent's home, a computer at the other's.
 
@@ -29,3 +35,7 @@ A minor account can have any number of connected devices: the child's own phone,
 A code the guardian creates to connect one device to a minor account. It is shown to the guardian as something a device can scan, and as a short code that can be typed or sent in a message.
 
 A connection code connects one device, is used once, and expires a few minutes after it is created. It does nothing else: it opens no other account and grants no authority.
+
+## PIN
+
+Four digits that protect one account on one device. The person types it to open an account that is already signed in there. It is not a password and signs nobody in.

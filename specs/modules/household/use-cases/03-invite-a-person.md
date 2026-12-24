@@ -32,7 +32,7 @@ As the owner or an organizer, I want to create an invitation and send it to some
 
 ### The child has no account yet
 
-1. There is nothing to use the invitation for. Somebody makes the child a minor account first, and becomes its guardian. See [Create a minor account](../../accounts/use-cases/01-create-a-minor-account.md).
+1. There is nothing to use the invitation for. Somebody makes the child a minor account first, and becomes its guardian. See [Create a minor account](../../accounts/use-cases/07-create-a-minor-account.md).
 
 ### The actor is the child's guardian
 

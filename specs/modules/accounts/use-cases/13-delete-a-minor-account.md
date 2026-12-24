@@ -38,7 +38,7 @@ As the guardian of a minor account, I want to delete it so that an account nobod
 
 ### The guardian wants the child to keep what they did
 
-1. Deleting is the wrong act. The guardian makes the account a full account instead, and the child keeps everything. See [Make a minor account a full account](05-make-a-minor-account-a-full-account.md).
+1. Deleting is the wrong act. The guardian makes the account a full account instead, and the child keeps everything. See [Make a minor account a full account](11-make-a-minor-account-a-full-account.md).
 
 ## Exception flows
 

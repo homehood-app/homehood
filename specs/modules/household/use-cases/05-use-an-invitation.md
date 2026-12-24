@@ -1,6 +1,6 @@
 ---
 status: draft
-updated: 2026-12-19
+updated: 2026-12-24
 superseded-by:
 ---
 
@@ -53,7 +53,7 @@ As a person who received an invitation, I want to use it so that I, or a child I
 1. The system refuses and says they already belong to the household.
 2. Nothing changes, and the invitation stays `Pending`.
 
-### The link is opened on a device connected to a minor account
+### The link is opened while a minor account is in use
 
 1. The system refuses and says a guardian uses the invitation for the child.
 2. Nothing changes.

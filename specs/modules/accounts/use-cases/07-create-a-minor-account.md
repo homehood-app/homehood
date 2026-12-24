@@ -19,7 +19,7 @@ As a person with a full account, I want to make an account for a child so that t
 1. The actor gives the child's name, and a picture if they want to.
 2. The system creates the minor account.
 3. The system makes the actor its guardian.
-4. The system offers to connect the child's first device. See [Connect a device to a minor account](02-connect-a-device-to-a-minor-account.md).
+4. The system offers to connect the child's first device. See [Connect a device to a minor account](08-connect-a-device-to-a-minor-account.md).
 
 ## Alternative flows
 

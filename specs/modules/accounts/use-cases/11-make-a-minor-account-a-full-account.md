@@ -22,7 +22,7 @@ As the guardian of a minor account, I want it to become a full account so that t
 2. The system warns that this cannot be undone once the child finishes it, and that the guardian will decide nothing about the account afterwards.
 3. The guardian confirms.
 4. The system records the request. The account is still a minor account, with the same guardian.
-5. The child is told, on their connected devices, that they can finish it. See [Finish becoming a full account](06-finish-becoming-a-full-account.md).
+5. The child is told, on their connected devices, that they can finish it. See [Finish becoming a full account](12-finish-becoming-a-full-account.md).
 
 ## Alternative flows
 

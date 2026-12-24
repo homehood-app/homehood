@@ -74,13 +74,14 @@ A child, holding an account a guardian made for them. In a family, a son or a da
 
 In every household they belong to, a minor is a member. The difference is not what they may do inside a household. It is the account, and who answers for it.
 
-**Access:** A guardian creates the account and connects the child's devices to it. The child reaches it on a connected device and types nothing: no email address, no password. The child becomes a member of a household when their guardian brings them in.
+**Access:** A guardian creates the account and connects the child's devices to it. The child reaches it on a connected device and types nothing to sign in: no email address, no password. The child becomes a member of a household when their guardian brings them in.
 
 **Can:**
 
 - Everything a member can, with nothing taken away. They manage their own work, and can ask any member for work
 - Belong to any number of households, and hold the member role in each one
 - Change their own picture
+- Sign out of the device they are using, and set a PIN on it
 - Finish making their account a full account, once their guardian has asked for it. Nobody else can finish it
 
 **Cannot:**
@@ -91,7 +92,7 @@ In every household they belong to, a minor is a member. The difference is not wh
 - Hold the owner role, so they cannot create a household and cannot receive one
 - Hold the organizer role, so they are never promoted
 - Decide that their own account becomes a full one. Their guardian decides that
-- Change their own name, or connect or disconnect a device
+- Change their own name, or connect a device
 
 **Distinguishing characteristics:** A member in every way that concerns the work, and the only member who did not choose to be here and cannot choose to leave.
 
@@ -109,6 +110,7 @@ A guardian is not a member of anything by being a guardian. Their authority is o
 
 - Make a minor account, and become its guardian by doing so
 - Connect the child's devices to the account, see them, and disconnect them
+- Remove the PIN of the child's account from any of those devices
 - Change the child's name and picture
 - Use an invitation to a household for the minor they hold, or add the minor directly to a household where they have organizer authority
 - Take that minor out of any household they belong to

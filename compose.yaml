@@ -1,5 +1,4 @@
-# Local development: `docker compose up` starts the database, the API and the web app
-# with hot reload.
+# Local development: `make up` starts everything in the background, with hot reload.
 #   API: http://localhost:8000 (docs at /docs)
 #   Web: http://localhost:5173
 #   Database: localhost:5432

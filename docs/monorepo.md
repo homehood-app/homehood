@@ -53,6 +53,8 @@ Everything runs in Docker, described in `compose.yaml`. The only tools a develop
 | `api-contract` | Rewrites `api/openapi.json` whenever the API's code changes. It does not need the database |
 | `web` | Runs the Vite dev server on port 5173, forwarding `/api` to the `api` service |
 
+`make up` starts everything in the background and returns once it is running, or fails if a service does not start. `make logs` follows the logs of every service, or of one with `make logs s=api`, and `make down` stops everything.
+
 The source code is mounted into the containers, so edits on the host apply at once. Dependencies live in Docker volumes (the API's virtual environment in `/opt/venv`, the web app's `node_modules`), so they never mix with the host. Both services install missing dependencies when they start, so a lockfile change from a `git pull` is picked up on the next `make up`.
 
 The database's data lives in the `postgres-data` volume, so it survives `make down`. When the volume is created, `docker/postgres/init/` adds a second database, `homehood_test`, that only the tests use.

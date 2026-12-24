@@ -31,7 +31,7 @@ The specs say what the product does; the docs say how the code does it. Root `do
 
 Everything runs in Docker through `make`, so the only tools needed on the host are Docker and make. Run `make help` for the full list.
 
-- `make up` starts the database, the API (http://localhost:8000) and the web app (http://localhost:5173) with hot reload.
+- `make up` starts the database, the API (http://localhost:8000) and the web app (http://localhost:5173) with hot reload. It runs in the background: `make logs` follows the logs and `make down` stops everything.
 - `make check` runs every check CI runs. Run it before you call any work done.
 - `make format` fixes formatting.
 - `make api-types` refreshes the API contract by hand.

@@ -21,7 +21,7 @@ This starts:
 - the API at http://localhost:8000, with interactive docs at http://localhost:8000/docs
 - the database, Postgres, at `localhost:5432`, with its tables up to date
 
-The web app and the API reload when you save a file. Stop everything with `Ctrl+C`, or `make down`.
+The web app and the API reload when you save a file. Everything runs in the background: follow the logs with `make logs`, or `make logs s=api` for one service, and stop it all with `make down`. If `make up` fails, the logs say why.
 
 If something else on your machine already uses port 5432, choose another port in a `.env` file at the root of the repository:
 

@@ -14,6 +14,7 @@ homehood/
 │   └── docs/
 ├── docker/               # files the containers in compose.yaml need
 ├── compose.yaml          # the development environment
+├── .env.development      # its configuration
 ├── Makefile              # the entry point for every command
 ├── package.json          # the root of the pnpm workspace
 ├── pnpm-workspace.yaml
@@ -49,14 +50,31 @@ Everything runs in Docker, described in `compose.yaml`. The only tools a develop
 | `db` | Runs Postgres on port 5432, or on `POSTGRES_HOST_PORT` |
 | `migrate` | Applies the pending database migrations, then exits |
 | `api` | Runs the API with hot reload on port 8000, once `migrate` is done |
+| `mailpit` | Catches the emails the API sends and shows them on port 8025, or on `MAILPIT_HOST_PORT` |
 | `api-contract` | Rewrites `api/openapi.json` whenever the API's code changes. It does not need the database |
 | `web` | Runs the Vite dev server on port 5173, forwarding `/api` to the `api` service |
 
+`make up` starts everything in the background and returns once it is running, or fails if a service does not start. `make logs` follows the logs of every service, or of one with `make logs s=api`, and `make down` stops everything.
+
 The source code is mounted into the containers, so edits on the host apply at once. Dependencies live in Docker volumes (the API's virtual environment in `/opt/venv`, the web app's `node_modules`), so they never mix with the host. Both services install missing dependencies when they start, so a lockfile change from a `git pull` is picked up on the next `make up`.
 
-The database's data lives in the `postgres-data` volume, so it survives `make down`. When the volume is created, `docker/postgres/init/` adds a second database, `homehood_test`, that only the tests use. The credentials are development defaults written in `compose.yaml`, so there is nothing to configure. To change one, set `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` or `POSTGRES_HOST_PORT` in the shell or in a `.env` file at the root. The first three only apply when the volume is created.
+The database's data lives in the `postgres-data` volume, so it survives `make down`. When the volume is created, `docker/postgres/init/` adds a second database, `homehood_test`, that only the tests use.
+
+The API sends its email to `mailpit`, which keeps it until `make down`.
 
 The `Makefile` wraps every command in `docker compose run`, so `make check` runs the same tools, at the same versions, on every machine. Only the commands that need the database start it: `make test`, `make db-shell` and the migration commands. Run `make help` for the list.
+
+### Configuration
+
+`.env.development` holds the values the containers use, such as the database credentials and the mail server. It is committed and ready to use, so there is nothing to configure.
+
+To change something on your machine only, create a `.env` file at the root with just the values that differ. Git ignores it, and its values win. For example:
+
+- `POSTGRES_HOST_PORT` and `MAILPIT_HOST_PORT` change the ports on your machine. They are not in `.env.development`: Compose needs them before it creates the containers, so their defaults are in `compose.yaml`.
+- An empty `EMAIL_PROVIDER=` runs the API without email. For a real mail server, set `SMTP_PORT` and `SMTP_SECURITY` along with `SMTP_HOST`, because the development values are Mailpit's. [The API docs](../api/docs/architecture.md#configuration) list every email setting.
+- `POSTGRES_USER`, `POSTGRES_PASSWORD` and `POSTGRES_DB` only apply when the database's volume is created.
+
+Variables set in the shell change the ports, but not the values inside the containers: use `.env` for those. The optional `.env` needs Docker Compose 2.24 or later. The reasons are in [decision 0006](decisions/0006-keep-the-development-configuration-in-env-development.md).
 
 ## The API contract
 

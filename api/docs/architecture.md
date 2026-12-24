@@ -16,6 +16,7 @@ api/
 │   ├── modules/           # the domain, one package per module
 │   │   └── health/
 │   └── integrations/      # clients for outside services, one package each
+│       └── email/         # sends email: the client, and a provider per service
 ├── migrations/
 │   ├── env.py             # how Alembic connects and finds the entities
 │   ├── script.py.mako     # the template of a new migration
@@ -95,9 +96,32 @@ The tables change only through the migrations in `migrations/versions/`. To chan
 
 `make up` applies the pending migrations before the API starts. Constraints and indexes get their names from the naming convention in `src/core/database.py`, so a later migration can refer to them.
 
+## Email
+
+`src/integrations/email/` sends email, in two parts:
+
+- **`EmailClient`** is what modules use. It writes the message, reports failures and knows nothing about how the message travels.
+- **An `EmailProvider`** delivers the message. Each service is a subclass in `providers/`. Today there is one, `SmtpEmailProvider`.
+
+`EMAIL_PROVIDER` says which provider an installation uses, and `create_email_provider()` in `dependencies.py` builds it. See [the decision](decisions/0004-send-email-over-smtp.md), which also says how to add a provider.
+
+A module receives the client through `EmailClientDep`, in its `dependencies.py`, and sends one message to one address:
+
+```python
+await email_client.send(to=address, subject="...", text="...", html="...")
+```
+
+- An installation may send no email. Check `settings.sends_email` first: sending when it is off raises `EmailDisabledError`, which is a mistake in the code and becomes a 500.
+- When the message cannot be sent, `send()` raises `EmailNotSentError`, which becomes a 503 with the code `email_not_sent`. The log says what went wrong, without the recipient or the content.
+- The message is sent during the request, which waits for the provider.
+
+In development, every email goes to Mailpit at http://localhost:8025.
+
 ## Tests
 
 The tests run against a real Postgres, always in the `homehood_test` database: `tests/conftest.py` sets `POSTGRES_DB` to a name that ends in `_test` before anything imports `src`. The migrations are applied once per run.
+
+Email is off in the tests. The ones for the email client use a fake provider, the ones for the SMTP provider start their own server, and a test of a module replaces `get_email_client` through `app.dependency_overrides`.
 
 The `session` fixture opens a transaction and rolls it back after the test, so tests never see each other's data. A `commit()` in the code under test only releases a savepoint inside that transaction. The `client` fixture gives the API that same session, so a test can prepare data with `session` and read it through HTTP. Tests are async functions, and the whole run shares one event loop.
 
@@ -105,7 +129,23 @@ The `session` fixture opens a transaction and rolls it back after the test, so t
 
 `src/core/config.py` reads settings from environment variables, or from `api/.env` when it exists. Code reads them through the `settings` object, never from `os.environ`. Tests set `ENVIRONMENT=test` and the test database in `tests/conftest.py` before anything imports `src`, because settings are read once, at import time.
 
-The `POSTGRES_*` settings say where the database is. Their defaults match the development credentials in `compose.yaml`, which passes them to the containers.
+The `POSTGRES_*` settings say where the database is. Their defaults match the development credentials.
+
+In development, `compose.yaml` passes the containers the values in the root `.env.development`, then the ones in an optional root `.env`. Both win over `api/.env`. See [the root docs](../../docs/monorepo.md#configuration).
+
+The email settings say how the installation sends email:
+
+| Setting | Meaning |
+| --- | --- |
+| `EMAIL_PROVIDER` | The service that delivers email. Only `smtp` for now. Unset or empty, the installation sends no email, whatever the other settings say |
+| `EMAIL_FROM` | The sender, as `homehood@example.com` or `Homehood <homehood@example.com>`. Required with `EMAIL_PROVIDER` |
+| `SMTP_HOST` | The mail server. Required when the provider is `smtp` |
+| `SMTP_PORT` | 587 by default |
+| `SMTP_SECURITY` | `starttls` (default, usually port 587), `tls` (usually port 465) or `none` |
+| `SMTP_USERNAME`, `SMTP_PASSWORD` | Set both or neither |
+| `SMTP_TIMEOUT_SECONDS` | How long sending one email may take: 10 by default |
+
+The API does not start when these settings contradict each other.
 
 ## The contract
 

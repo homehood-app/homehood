@@ -6,6 +6,12 @@ os.environ["ENVIRONMENT"] = "test"
 os.environ["POSTGRES_DB"] = (
     os.environ.get("POSTGRES_DB", "homehood").removesuffix("_test") + "_test"
 )
+# The tests never send real email. Empty rather than removed, so api/.env cannot set them either.
+os.environ["EMAIL_PROVIDER"] = ""
+os.environ["EMAIL_FROM"] = ""
+os.environ["SMTP_HOST"] = ""
+os.environ["SMTP_USERNAME"] = ""
+os.environ["SMTP_PASSWORD"] = ""
 
 from collections.abc import AsyncIterator
 

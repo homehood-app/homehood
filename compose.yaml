@@ -1,20 +1,21 @@
-# Local development: `docker compose up` starts the database, the API and the web app
-# with hot reload.
+# Local development: `make up` starts everything in the background, with hot reload.
 #   API: http://localhost:8000 (docs at /docs)
 #   Web: http://localhost:5173
-#   Database: localhost:5432 (set POSTGRES_HOST_PORT to use another port)
+#   Database: localhost:5432
+#   Emails the API sends: http://localhost:8025
+# To use other ports, set POSTGRES_HOST_PORT or MAILPIT_HOST_PORT in a .env file.
 
-# Development credentials, shared by the database and everything that connects to it.
-x-postgres-credentials: &postgres-credentials
-  POSTGRES_USER: ${POSTGRES_USER:-homehood}
-  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-homehood}
-  POSTGRES_DB: ${POSTGRES_DB:-homehood}
+# The configuration of the containers. A .env file is optional, and its values win.
+x-env-file: &env-file
+  - .env.development
+  - path: .env
+    required: false
 
 services:
   db:
     # Keep the major version in step with the service in .github/workflows/api.yml.
     image: postgres:18-alpine
-    environment: *postgres-credentials
+    env_file: *env-file
     ports:
       - "${POSTGRES_HOST_PORT:-5432}:5432"
     volumes:
@@ -34,9 +35,7 @@ services:
       context: ./api
       target: dev
     command: ["uv", "run", "python", "-m", "src.migrate"]
-    environment:
-      <<: *postgres-credentials
-      POSTGRES_HOST: db
+    env_file: *env-file
     volumes:
       - ./api:/app
       - api-venv:/opt/venv
@@ -51,9 +50,7 @@ services:
       target: dev
     ports:
       - "8000:8000"
-    environment:
-      <<: *postgres-credentials
-      POSTGRES_HOST: db
+    env_file: *env-file
     volumes:
       - ./api:/app
       - api-venv:/opt/venv
@@ -63,6 +60,13 @@ services:
         condition: service_healthy
       migrate:
         condition: service_completed_successfully
+
+  # Catches every email the API sends, so none leaves the machine. Its SMTP port, 1025,
+  # is only reachable from the other services.
+  mailpit:
+    image: axllent/mailpit:v1.35.1
+    ports:
+      - "${MAILPIT_HOST_PORT:-8025}:8025"
 
   # Rewrites api/openapi.json whenever the API's code changes. The web service
   # picks that up and regenerates its API types, so the contract stays in sync.

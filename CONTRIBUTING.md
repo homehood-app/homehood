@@ -4,7 +4,7 @@ Thank you for helping build Homehood. This guide covers how to run it on your ma
 
 ## What you need
 
-- [Docker](https://docs.docker.com/get-docker/) with Docker Compose
+- [Docker](https://docs.docker.com/get-docker/) with Docker Compose 2.24 or later
 - `make`
 
 Everything else (Python, Node, Postgres, uv, pnpm) runs inside the containers, so you do not need to install it.
@@ -20,14 +20,17 @@ This starts:
 - the web app at http://localhost:5173
 - the API at http://localhost:8000, with interactive docs at http://localhost:8000/docs
 - the database, Postgres, at `localhost:5432`, with its tables up to date
+- Mailpit at http://localhost:8025, where you read the emails Homehood sends. None of them leaves your machine
 
-The web app and the API reload when you save a file. Stop everything with `Ctrl+C`, or `make down`.
+The web app and the API reload when you save a file. Everything runs in the background: follow the logs with `make logs`, or `make logs s=api` for one service, and stop it all with `make down`. If `make up` fails, the logs say why.
 
 If something else on your machine already uses port 5432, choose another port in a `.env` file at the root of the repository:
 
 ```bash
 POSTGRES_HOST_PORT=5433
 ```
+
+`MAILPIT_HOST_PORT` does the same for port 8025. The same file can change any value from [.env.development](.env.development), the configuration everybody starts with. See [Configuration](docs/monorepo.md#configuration).
 
 ## Find your way around
 

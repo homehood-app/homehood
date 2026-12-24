@@ -10,17 +10,23 @@ WEB := docker compose run --rm --no-deps web
 web = $(WEB) sh -c 'pnpm install --frozen-lockfile --reporter=silent && pnpm --filter web $(1)'
 
 .DEFAULT_GOAL := help
-.PHONY: help up down build check lint format typecheck test api-types migrate makemigrations downgrade db-shell
+.PHONY: help up logs down build check lint format typecheck test api-types migrate makemigrations downgrade db-shell
 
 # The description of a new migration, and how far `make downgrade` goes back.
 m ?=
 rev ?= -1
+# The service `make logs` follows. Empty means all of them.
+s ?=
 
 help: ## Show this list
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "}; {printf "  make %-14s %s\n", $$1, $$2}'
 
-up: ## Start the database, the API and the web app with hot reload
-	docker compose up --build
+up: ## Start the development environment in the background, with hot reload
+	@# --wait makes it fail when a service stops as soon as it starts.
+	docker compose up --build --detach --wait
+
+logs: ## Follow the logs of every service, or of one (s=api)
+	docker compose logs --follow $(s)
 
 down: ## Stop everything
 	docker compose down

@@ -4,7 +4,7 @@ Read the [root AGENTS.md](../AGENTS.md) first, then [docs/architecture.md](docs/
 
 ## Stack
 
-Python 3.14 and FastAPI, with uv, ruff, ty and pytest ([decision](docs/decisions/0001-use-fastapi-with-uv-ruff-ty-and-pytest.md)). Postgres with SQLModel, asyncpg and Alembic ([decision](docs/decisions/0003-use-postgres-with-sqlmodel-and-alembic.md)).
+Python 3.14 and FastAPI, with uv, ruff, ty and pytest ([decision](docs/decisions/0001-use-fastapi-with-uv-ruff-ty-and-pytest.md)). Postgres with SQLModel, asyncpg and Alembic ([decision](docs/decisions/0003-use-postgres-with-sqlmodel-and-alembic.md)). Email through a provider, SMTP with aiosmtplib ([decision](docs/decisions/0004-send-email-over-smtp.md)).
 
 ## Rules
 
@@ -16,6 +16,7 @@ Python 3.14 and FastAPI, with uv, ruff, ty and pytest ([decision](docs/decisions
 - A route function's name becomes its operation id, so keep route function names unique across the API.
 - Raise an `AppError` subclass from `src.core.exceptions` for an error the client should see.
 - Read configuration through `settings` from `src.core.config`, never from `os.environ` directly.
+- Send email through `EmailClientDep` from `src.integrations.email.dependencies`, and only when `settings.sends_email` is true.
 - Every route has an end-to-end test in `tests/e2e/`.
 
 ## Database rules

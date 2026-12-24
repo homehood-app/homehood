@@ -32,6 +32,7 @@ The test for the specs is that they survive a full rewrite of the app. The docs 
 - [0003. Use pnpm workspaces for JavaScript](decisions/0003-use-pnpm-workspaces-for-javascript.md)
 - [0004. Keep the API contract in a committed OpenAPI document](decisions/0004-keep-the-api-contract-in-a-committed-openapi-document.md)
 - [0005. Keep code docs apart from the specs](decisions/0005-keep-code-docs-apart-from-the-specs.md)
+- [0006. Keep the development configuration in .env.development](decisions/0006-keep-the-development-configuration-in-env-development.md)
 
 ## Decisions
 

@@ -4,7 +4,7 @@ Thank you for helping build Homehood. This guide covers how to run it on your ma
 
 ## What you need
 
-- [Docker](https://docs.docker.com/get-docker/) with Docker Compose
+- [Docker](https://docs.docker.com/get-docker/) with Docker Compose 2.24 or later
 - `make`
 
 Everything else (Python, Node, Postgres, uv, pnpm) runs inside the containers, so you do not need to install it.
@@ -28,6 +28,8 @@ If something else on your machine already uses port 5432, choose another port in
 ```bash
 POSTGRES_HOST_PORT=5433
 ```
+
+The same file can change any value from [.env.development](.env.development), the configuration everybody starts with. See [Configuration](docs/monorepo.md#configuration).
 
 ## Find your way around
 

@@ -105,7 +105,9 @@ The `session` fixture opens a transaction and rolls it back after the test, so t
 
 `src/core/config.py` reads settings from environment variables, or from `api/.env` when it exists. Code reads them through the `settings` object, never from `os.environ`. Tests set `ENVIRONMENT=test` and the test database in `tests/conftest.py` before anything imports `src`, because settings are read once, at import time.
 
-The `POSTGRES_*` settings say where the database is. Their defaults match the development credentials in `compose.yaml`, which passes them to the containers.
+The `POSTGRES_*` settings say where the database is. Their defaults match the development credentials.
+
+In development, `compose.yaml` passes the containers the values in the root `.env.development`, then the ones in an optional root `.env`. Both win over `api/.env`. See [the root docs](../../docs/monorepo.md#configuration).
 
 ## The contract
 

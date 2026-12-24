@@ -22,7 +22,7 @@ class Settings(BaseSettings):
     debug: bool = False
     log_level: str = "INFO"
 
-    # The defaults match the development database in compose.yaml.
+    # The defaults match the development database in the root .env.development.
     postgres_host: str = "localhost"
     postgres_port: int = 5432
     postgres_user: str = "homehood"

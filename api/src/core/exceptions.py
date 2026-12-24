@@ -70,6 +70,11 @@ class ServiceUnavailableError(AppError):
     message = "The service is temporarily unavailable."
 
 
+class EmailNotSentError(ServiceUnavailableError):
+    code = "email_not_sent"
+    message = "The email could not be sent. Try again later."
+
+
 def _error_body(code: str, message: str, details: Any = None) -> dict[str, Any]:
     return ErrorResource(error=ErrorDetail(code=code, message=message, details=details)).model_dump(
         mode="json"

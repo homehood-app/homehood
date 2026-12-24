@@ -1,6 +1,7 @@
 import pytest
+from pydantic import ValidationError
 
-from src.core.config import Settings
+from src.core.config import Settings, settings
 
 
 def test_settings_read_environment_variables(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -30,3 +31,85 @@ def test_settings_do_not_show_the_database_password(monkeypatch: pytest.MonkeyPa
 
     assert "p@ss/word" not in repr(settings)
     assert "p%40ss%2Fword" not in str(settings.database_url)
+
+
+def test_the_tests_run_without_email() -> None:
+    assert not settings.sends_email
+
+
+def test_an_installation_without_a_provider_sends_no_email(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("SMTP_HOST", "mail.example.com")
+    monkeypatch.delenv("EMAIL_PROVIDER")
+    assert not Settings().sends_email
+
+    monkeypatch.setenv("EMAIL_PROVIDER", "")
+    assert not Settings().sends_email
+
+
+@pytest.mark.parametrize("sender", ["homehood@example.com", "Família <homehood@example.com>"])
+def test_an_installation_with_a_provider_sends_email(
+    monkeypatch: pytest.MonkeyPatch, sender: str
+) -> None:
+    monkeypatch.setenv("EMAIL_PROVIDER", "smtp")
+    monkeypatch.setenv("SMTP_HOST", "mail.example.com")
+    monkeypatch.setenv("EMAIL_FROM", sender)
+
+    settings = Settings()
+
+    assert settings.sends_email
+    assert settings.email_from == sender
+
+
+def test_the_provider_must_be_a_known_one(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("EMAIL_PROVIDER", "pigeon")
+
+    with pytest.raises(ValidationError, match="email_provider\n  Input should be 'smtp'"):
+        Settings()
+
+
+def test_a_provider_needs_a_sender(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("EMAIL_PROVIDER", "smtp")
+    monkeypatch.setenv("SMTP_HOST", "mail.example.com")
+
+    with pytest.raises(ValidationError, match="EMAIL_FROM is required when EMAIL_PROVIDER is set"):
+        Settings()
+
+
+def test_the_smtp_provider_needs_a_host(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("EMAIL_PROVIDER", "smtp")
+    monkeypatch.setenv("EMAIL_FROM", "homehood@example.com")
+
+    with pytest.raises(ValidationError, match="SMTP_HOST is required when EMAIL_PROVIDER is smtp"):
+        Settings()
+
+
+@pytest.mark.parametrize(
+    "sender",
+    ["Homehood", "homehood@", "Homehood <homehood>", "a@example.com, b@example.com"],
+)
+def test_the_sender_must_be_one_address(monkeypatch: pytest.MonkeyPatch, sender: str) -> None:
+    monkeypatch.setenv("EMAIL_FROM", sender)
+
+    with pytest.raises(ValidationError, match="EMAIL_FROM must be one address"):
+        Settings()
+
+
+@pytest.mark.parametrize("name", ["SMTP_USERNAME", "SMTP_PASSWORD"])
+def test_the_smtp_username_and_password_go_together(
+    monkeypatch: pytest.MonkeyPatch, name: str
+) -> None:
+    monkeypatch.setenv(name, "s3cret")
+
+    with pytest.raises(ValidationError, match="must be set together") as raised:
+        Settings()
+
+    assert "s3cret" not in str(raised.value)
+
+
+def test_settings_do_not_show_the_smtp_password(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("SMTP_USERNAME", "homehood")
+    monkeypatch.setenv("SMTP_PASSWORD", "s3cret")
+
+    assert "s3cret" not in repr(Settings())

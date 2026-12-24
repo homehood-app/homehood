@@ -2,7 +2,8 @@
 #   API: http://localhost:8000 (docs at /docs)
 #   Web: http://localhost:5173
 #   Database: localhost:5432
-# To use another port for the database, set POSTGRES_HOST_PORT in a .env file.
+#   Emails the API sends: http://localhost:8025
+# To use other ports, set POSTGRES_HOST_PORT or MAILPIT_HOST_PORT in a .env file.
 
 # The configuration of the containers. A .env file is optional, and its values win.
 x-env-file: &env-file
@@ -59,6 +60,13 @@ services:
         condition: service_healthy
       migrate:
         condition: service_completed_successfully
+
+  # Catches every email the API sends, so none leaves the machine. Its SMTP port, 1025,
+  # is only reachable from the other services.
+  mailpit:
+    image: axllent/mailpit:v1.35.1
+    ports:
+      - "${MAILPIT_HOST_PORT:-8025}:8025"
 
   # Rewrites api/openapi.json whenever the API's code changes. The web service
   # picks that up and regenerates its API types, so the contract stays in sync.

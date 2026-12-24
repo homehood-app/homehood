@@ -50,6 +50,7 @@ Everything runs in Docker, described in `compose.yaml`. The only tools a develop
 | `db` | Runs Postgres on port 5432, or on `POSTGRES_HOST_PORT` |
 | `migrate` | Applies the pending database migrations, then exits |
 | `api` | Runs the API with hot reload on port 8000, once `migrate` is done |
+| `mailpit` | Catches the emails the API sends and shows them on port 8025, or on `MAILPIT_HOST_PORT` |
 | `api-contract` | Rewrites `api/openapi.json` whenever the API's code changes. It does not need the database |
 | `web` | Runs the Vite dev server on port 5173, forwarding `/api` to the `api` service |
 
@@ -59,18 +60,21 @@ The source code is mounted into the containers, so edits on the host apply at on
 
 The database's data lives in the `postgres-data` volume, so it survives `make down`. When the volume is created, `docker/postgres/init/` adds a second database, `homehood_test`, that only the tests use.
 
+The API sends its email to `mailpit`, which keeps it until `make down`.
+
 The `Makefile` wraps every command in `docker compose run`, so `make check` runs the same tools, at the same versions, on every machine. Only the commands that need the database start it: `make test`, `make db-shell` and the migration commands. Run `make help` for the list.
 
 ### Configuration
 
-`.env.development` holds the values the containers use, such as the database credentials. It is committed and ready to use, so there is nothing to configure.
+`.env.development` holds the values the containers use, such as the database credentials and the mail server. It is committed and ready to use, so there is nothing to configure.
 
 To change something on your machine only, create a `.env` file at the root with just the values that differ. Git ignores it, and its values win. For example:
 
-- `POSTGRES_HOST_PORT` changes the port on your machine. It is not in `.env.development`: Compose needs it before it creates the containers, so its default is in `compose.yaml`.
+- `POSTGRES_HOST_PORT` and `MAILPIT_HOST_PORT` change the ports on your machine. They are not in `.env.development`: Compose needs them before it creates the containers, so their defaults are in `compose.yaml`.
+- An empty `EMAIL_PROVIDER=` runs the API without email. For a real mail server, set `SMTP_PORT` and `SMTP_SECURITY` along with `SMTP_HOST`, because the development values are Mailpit's. [The API docs](../api/docs/architecture.md#configuration) list every email setting.
 - `POSTGRES_USER`, `POSTGRES_PASSWORD` and `POSTGRES_DB` only apply when the database's volume is created.
 
-Variables set in the shell change that port, but not the values inside the containers: use `.env` for those. The optional `.env` needs Docker Compose 2.24 or later. The reasons are in [decision 0006](decisions/0006-keep-the-development-configuration-in-env-development.md).
+Variables set in the shell change the ports, but not the values inside the containers: use `.env` for those. The optional `.env` needs Docker Compose 2.24 or later. The reasons are in [decision 0006](decisions/0006-keep-the-development-configuration-in-env-development.md).
 
 ## The API contract
 

@@ -1,10 +1,15 @@
 version: 2
 
+# Major versions are upgraded by hand, in a planned pull request, so every ecosystem ignores
+# them here. The rule does not apply to security updates.
 updates:
   - package-ecosystem: uv
     directory: /api
     schedule:
       interval: weekly
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     groups:
       api:
         patterns: ["*"]
@@ -13,6 +18,9 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     groups:
       web:
         patterns: ["*"]
@@ -21,6 +29,12 @@ updates:
     directories: ["/api", "/web"]
     schedule:
       interval: weekly
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+      # Python's yearly releases (3.14 to 3.15) count as minor, but they are upgrades to plan.
+      - dependency-name: python
+        update-types: ["version-update:semver-minor"]
 
   # The images in compose.yaml. Dependabot does not update the Postgres service in
   # .github/workflows/api.yml: change its major version by hand in the same pull request.
@@ -28,8 +42,14 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]

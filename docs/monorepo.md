@@ -86,4 +86,4 @@ Each codebase has its own workflow in `.github/workflows/`, and each runs only w
 
 CI installs the tools directly instead of using Docker, because that is faster on GitHub's runners. The API's tests run against a Postgres service with the same major version as `compose.yaml`. The versions of the tools are the same ones the containers use, pinned in `api/.python-version`, `api/uv.lock`, the root `package.json` and `pnpm-lock.yaml`.
 
-Dependabot opens one grouped pull request a week per ecosystem: Python, JavaScript, Docker images, the images in `compose.yaml` and GitHub Actions. It does not update the Postgres service in `api.yml`, so change that one by hand together with `compose.yaml`.
+Dependabot opens one grouped pull request a week per ecosystem: Python, JavaScript, Docker images, the images in `compose.yaml` and GitHub Actions. It only proposes minor and patch versions. Upgrade a major version by hand, in its own pull request. For Postgres, change the service in `api.yml` together with `compose.yaml`.

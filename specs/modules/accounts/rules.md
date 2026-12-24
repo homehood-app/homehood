@@ -7,7 +7,7 @@ A minor account is never unheld, and never held by two.
 - Every minor account has exactly one guardian, from the moment it exists
 - A guardian is a full account. A minor account cannot be a guardian
 - One guardian can hold several minor accounts. A household with three children has three accounts and one person answering for them
-- Guardianship moves only by being handed to another full account, and the new guardian must accept it. See [Transfer guardianship](use-cases/04-transfer-guardianship.md)
+- Guardianship moves only by being handed to another full account, and the new guardian must accept it. See [Transfer guardianship](use-cases/10-transfer-guardianship.md)
 - A guardian cannot resign, and cannot be removed by anybody. To stop being a guardian they hand the account on, make it a full account, or delete it
 - A guardian's own account cannot end while they hold a minor account. They deal with every minor account they hold first. How a full account is deleted is not specified yet
 - The guardian does not have to be a member of any household the minor belongs to, and never has to be
@@ -27,12 +27,12 @@ What the product knows about a child, and no more.
 
 A child reaches their account on a device their guardian connected. The child types nothing.
 
-- A guardian connects a device by creating a connection code and using it on that device. See [Connect a device to a minor account](use-cases/02-connect-a-device-to-a-minor-account.md)
+- A guardian connects a device by creating a connection code and using it on that device. See [Connect a device to a minor account](use-cases/08-connect-a-device-to-a-minor-account.md)
 - A connection code connects one device, is used once, and expires a few minutes after it is created
 - A connected device stays signed in to the minor account until it is disconnected
 - A minor account can have any number of connected devices
 - The guardian sees every device connected to the account, and when each one was last used
-- The guardian can disconnect any of them at any time. See [Disconnect a device from a minor account](use-cases/03-disconnect-a-device-from-a-minor-account.md)
+- The guardian can disconnect any of them at any time. See [Disconnect a device from a minor account](use-cases/09-disconnect-a-device-from-a-minor-account.md)
 - Only the guardian connects or disconnects a device. No household role can, and neither can the child
 - The connection belongs to the account, not to a household. A connected device shows the child every household they belong to
 
@@ -55,7 +55,7 @@ This is how a child grows up without losing what they did.
 
 - The guardian decides it. No household is asked, and no household can refuse
 - It needs no age, because the product holds none. A guardian who thinks the child is ready is the whole test
-- The guardian asks for it, and the child finishes it, signed in on a connected device. The child gives an email address that is on no other account, and a password. The guardian does not give either. See [Finish becoming a full account](use-cases/06-finish-becoming-a-full-account.md)
+- The guardian asks for it, and the child finishes it, signed in on a connected device. The child gives an email address that is on no other account, and a password. The guardian does not give either. See [Finish becoming a full account](use-cases/12-finish-becoming-a-full-account.md)
 - The change is one way. A full account never becomes a minor account
 - It is the same account afterwards, not a new one. Every membership, every task where the person is requester or executor, and every comment they wrote is untouched and still theirs
 - The account keeps the member role in each household it belongs to. Becoming a full account is not a promotion, and the owner promotes it afterwards or not
@@ -66,7 +66,7 @@ This is how a child grows up without losing what they did.
 
 A minor account outlives any household it was ever in.
 
-- Only the guardian deletes a minor account. See [Delete a minor account](use-cases/07-delete-a-minor-account.md)
+- Only the guardian deletes a minor account. See [Delete a minor account](use-cases/13-delete-a-minor-account.md)
 - Being removed from a household does not end the account. The minor keeps every other membership, and keeps the account with none
 - Deleting a household does not end the minor accounts that were in it
 - Deleting a minor account ends every membership it holds and disconnects every device. Each household keeps the record of what the child did there, exactly as for any former member. See [A former member stays on what they left behind](../household/rules.md#a-former-member-stays-on-what-they-left-behind)

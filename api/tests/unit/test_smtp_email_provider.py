@@ -9,7 +9,7 @@ import pytest
 from aiosmtpd.smtp import SMTP, AuthResult, Envelope, LoginPassword, Session
 
 from src.core.config import Settings
-from src.integrations.email.providers.base import EmailDeliveryError
+from src.integrations.email.exceptions import EmailDeliveryError
 from src.integrations.email.providers.smtp import SmtpEmailProvider
 
 USERNAME = "homehood"

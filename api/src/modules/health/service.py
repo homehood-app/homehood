@@ -3,7 +3,7 @@ import asyncio
 from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
-from src.core.exceptions import ServiceUnavailableError
+from src.core.errors.exceptions import ServiceUnavailableError
 from src.core.logging import get_logger
 
 # Whoever polls readiness needs an answer soon, even when the database hangs.

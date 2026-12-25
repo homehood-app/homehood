@@ -7,7 +7,7 @@ from sqlalchemy.ext.asyncio import create_async_engine
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 from src.core.config import settings
-from src.core.database import get_session
+from src.core.database.session import get_session
 
 
 @pytest.fixture

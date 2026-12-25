@@ -7,8 +7,8 @@ from fastapi import FastAPI
 from fastapi.routing import APIRoute
 
 from src.core.config import settings
-from src.core.database import engine
-from src.core.exceptions import register_exception_handlers
+from src.core.database.engine import engine
+from src.core.errors.handlers import register_exception_handlers
 from src.core.logging import setup_logging
 from src.modules.health.router import router as health_router
 

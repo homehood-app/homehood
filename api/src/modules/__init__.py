@@ -1,1 +1,1 @@
-"""Domain modules, one package each, named after the modules in specs/modules/."""
+"""Domain modules, one package each. A module with several subjects holds a package for each."""

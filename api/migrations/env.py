@@ -6,14 +6,14 @@ from sqlalchemy.ext.asyncio import create_async_engine
 from sqlalchemy.pool import NullPool
 from sqlmodel import SQLModel
 
-import src.core.database  # noqa: F401  (sets the naming convention before the entities load)
+import src.core.database.engine  # noqa: F401  (sets the naming convention before the entities load)
 from src.core.config import settings
-from src.core.discovery import autodiscover
+from src.core.database.discovery import autodiscover
 from src.core.logging import setup_logging
 
 setup_logging()
 
-# Load every src/modules/<module>/entities.py, so autogenerate sees all the tables.
+# Load every entities.py under src/modules/, so autogenerate sees all the tables.
 autodiscover("src.modules", "entities")
 
 target_metadata = SQLModel.metadata

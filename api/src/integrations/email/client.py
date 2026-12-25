@@ -2,22 +2,15 @@ from email.headerregistry import Address
 from email.message import EmailMessage
 from email.utils import localtime, make_msgid
 
-from src.core.exceptions import EmailNotSentError
 from src.core.logging import get_logger
-from src.integrations.email.providers.base import EmailDeliveryError, EmailProvider
+from src.integrations.email.exceptions import (
+    EmailDeliveryError,
+    EmailDisabledError,
+    EmailNotSentError,
+)
+from src.integrations.email.providers.base import EmailProvider
 
 logger = get_logger(__name__)
-
-
-class EmailDisabledError(RuntimeError):
-    """Something tried to send an email in an installation that sends none.
-
-    This is a mistake in the code, not something a client can fix: check
-    `settings.sends_email` before sending.
-    """
-
-    def __init__(self) -> None:
-        super().__init__("This installation does not send email: EMAIL_PROVIDER is not set.")
 
 
 class EmailClient:

@@ -9,19 +9,21 @@ Python 3.14 and FastAPI, with uv, ruff, ty and pytest ([decision](docs/decisions
 ## Rules
 
 - `src/` is the application package: import with `from src.<...> import ...`.
-- Put central infrastructure in `src/core/`, domain code in `src/modules/<module>/` named after the module in the specs, and clients for outside services in `src/integrations/`. Integrations never import from modules.
-- Keep routes thin: the rules go in the module's `service.py`.
-- A module uses another module only through that module's service, never through its routes or entities.
+- Put central infrastructure in `src/core/`, domain code in `src/modules/`, and clients for outside services in `src/integrations/`. A topic of `src/core/` becomes a folder when it needs a second file. Integrations never import from modules.
+- Divide `src/modules/` by subject ([decision](docs/decisions/0007-organize-the-modules-by-subject.md)): one package per subject, with one router, one service and usually one entity. A module with several subjects holds one package for each. When a subject wants a second service or router, make another subject.
+- Use the file names in [docs/architecture.md](docs/architecture.md#modules-and-subjects): `router.py`, `requests.py`, `resources.py`, `service.py`, `entities.py`, `exceptions.py`, `dependencies.py`, and a file named after any other specific job. Name the service after the subject: `SessionsService`.
+- Keep routes thin: the rules go in the subject's `service.py`.
+- A subject uses another one through its service, never through its routes. Only its own service writes to its tables. Reading them in a join is fine.
 - Every route returns a Pydantic model, so the contract is fully typed.
 - A route function's name becomes its operation id, so keep route function names unique across the API.
-- Raise an `AppError` subclass from `src.core.exceptions` for an error the client should see.
+- Raise an `AppError` subclass from `src.core.errors.exceptions` for an error the client should see.
 - Read configuration through `settings` from `src.core.config`, never from `os.environ` directly.
 - Send email through `EmailClientDep` from `src.integrations.email.dependencies`, and only when `settings.sends_email` is true.
-- Every route has an end-to-end test in `tests/e2e/`.
+- Every route has an end-to-end test in `tests/e2e/`, in the same place as its subject.
 
 ## Database rules
 
-- Put database models in the module's `entities.py`. Never return an entity from a route: return a resource.
-- Get a session through `SessionDep` from `src.core.database`. Import `AsyncSession` from `sqlmodel.ext.asyncio.session` and query with `session.exec()`.
+- Put database models in the subject's `entities.py`. Never return an entity from a route: return a resource.
+- Get a session through `SessionDep` from `src.core.database.session`. Import `AsyncSession` from `sqlmodel.ext.asyncio.session` and query with `session.exec()`.
 - Change tables only through a migration. Create it with `make makemigrations m="..."`, read it, correct it, and commit it with the entity it belongs to. Never edit a migration that is already on `main`: write a new one.
 - Tests use the `session` and `client` fixtures, which roll everything back. Never connect to the database another way in a test that writes.

@@ -5,14 +5,19 @@ from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 
 from src.core.config import Settings
-from src.core.exceptions import EmailNotSentError, register_exception_handlers
-from src.integrations.email.client import EmailClient, EmailDisabledError
+from src.core.errors.handlers import register_exception_handlers
+from src.integrations.email.client import EmailClient
 from src.integrations.email.dependencies import (
     EmailClientDep,
     create_email_provider,
     get_email_client,
 )
-from src.integrations.email.providers.base import EmailDeliveryError, EmailProvider
+from src.integrations.email.exceptions import (
+    EmailDeliveryError,
+    EmailDisabledError,
+    EmailNotSentError,
+)
+from src.integrations.email.providers.base import EmailProvider
 from src.integrations.email.providers.smtp import SmtpEmailProvider
 
 RECIPIENT = "ana@example.com"

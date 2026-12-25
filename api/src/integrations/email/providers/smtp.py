@@ -4,7 +4,8 @@ from email.message import EmailMessage
 import aiosmtplib
 
 from src.core.config import Settings
-from src.integrations.email.providers.base import EmailDeliveryError, EmailProvider
+from src.integrations.email.exceptions import EmailDeliveryError
+from src.integrations.email.providers.base import EmailProvider
 
 
 class SmtpEmailProvider(EmailProvider):

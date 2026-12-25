@@ -20,7 +20,8 @@ from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 from sqlmodel.ext.asyncio.session import AsyncSession
 
-from src.core.database import engine, get_session
+from src.core.database.engine import engine
+from src.core.database.session import get_session
 from src.main import create_app
 from src.migrate import run_migrations
 

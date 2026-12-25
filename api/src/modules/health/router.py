@@ -1,6 +1,6 @@
 from fastapi import APIRouter, status
 
-from src.core.exceptions import ErrorResource
+from src.core.errors.resources import ErrorResource
 from src.modules.health.dependencies import HealthServiceDep
 from src.modules.health.resources import HealthResource
 

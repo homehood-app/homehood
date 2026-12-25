@@ -9,10 +9,15 @@ api/
 │   ├── migrate.py         # applies the pending migrations
 │   ├── core/              # what the whole application relies on
 │   │   ├── config.py      # settings
-│   │   ├── database.py    # the engine, the sessions and SessionDep
-│   │   ├── discovery.py   # finds the entities of every module
 │   │   ├── logging.py     # logging setup
-│   │   └── exceptions.py  # AppError and the error handlers
+│   │   ├── database/
+│   │   │   ├── engine.py      # the engine, and how constraints are named
+│   │   │   ├── session.py     # the sessions and SessionDep
+│   │   │   └── discovery.py   # finds the entities of every subject
+│   │   └── errors/
+│   │       ├── exceptions.py  # AppError and the errors any subject can raise
+│   │       ├── handlers.py    # turns errors into answers
+│   │       └── resources.py   # the body of an error
 │   ├── modules/           # the domain, one package per module
 │   │   └── health/
 │   └── integrations/      # clients for outside services, one package each
@@ -23,7 +28,7 @@ api/
 │   └── versions/          # the migrations, in the order they apply
 ├── tests/
 │   ├── conftest.py        # selects the test database and provides `session` and `client`
-│   ├── e2e/               # tests through HTTP
+│   ├── e2e/               # tests through HTTP, in the same places as the subjects
 │   └── unit/              # tests of one function or class
 ├── scripts/
 │   └── export_openapi.py  # writes openapi.json
@@ -39,28 +44,58 @@ api/
 
 **`core/`** holds what is central to the application but is not part of the domain: configuration, database access, logging and error handling. Anything in `core/` may be used from anywhere.
 
-**`modules/`** holds the domain. Each package matches a module in [specs/modules/](../../specs/modules/) and has its name (`household`, `accounts`, `tasks`, `routines`). Infrastructure routes, such as `health`, are modules too. A module holds the files it needs, from this list:
+A topic of `core/` with one file is that file. When it needs a second one it becomes a folder, and each file in it has one job and is named after it. Import from the file itself, such as `src.core.database.session`: the `__init__.py` files are empty.
 
-| File | What it holds |
-| --- | --- |
-| `router.py` | The module's routes. Thin: parse the request, call the service, return a resource. |
-| `resources.py` | Pydantic models the API returns |
-| `schemas.py` | Pydantic models the API receives |
-| `service.py` | The module's rules, the ones written in its `rules.md` in the specs |
-| `dependencies.py` | FastAPI dependencies, such as building the service |
-| `entities.py` | Database models: SQLModel classes with `table=True` |
+**`modules/`** holds the domain, divided by subject. See [below](#modules-and-subjects). Infrastructure, such as `health`, is a module too.
 
 **`integrations/`** holds clients for services outside Homehood, such as email or push notifications. Modules use integrations. Integrations never import from modules.
 
-Modules may use each other through their services, never by reaching into another module's entities or routes.
+## Modules and subjects
+
+A **subject** is one thing the API takes care of, such as the sessions of an account. It is one package, with one router, one service and usually one entity. A module with one subject is that package. A module with several holds one package for each, and at its top only what they all share. See [the decision](decisions/0007-organize-the-modules-by-subject.md).
+
+| Subject | What it takes care of |
+| --- | --- |
+| `health` | Whether the API is running |
+
+Every subject uses the same file names, and has only the files it needs:
+
+| File | What it holds |
+| --- | --- |
+| `router.py` | The routes. Thin: take the request, call the service, return a resource |
+| `requests.py` | Pydantic models of what the API receives, which validate it |
+| `resources.py` | Pydantic models of what the API returns. `of()` builds one from what the service gives |
+| `service.py` | The rules, in a class named after the subject: `SignUpService` |
+| `entities.py` | Database models: SQLModel classes with `table=True` |
+| `exceptions.py` | The errors, each with its own `code` |
+| `dependencies.py` | FastAPI dependencies, such as building the service |
+
+A specific job gets a file named after it.
+
+### Between subjects
+
+- A subject uses another one through its service. It never calls its routes.
+- Only a subject's own service writes to its tables. Another one may receive its entities, and read them in a join when that saves a query.
+- Dependencies go one way: when one subject uses another, the other never uses it back.
+
+### Adding a subject
+
+1. Create its package: `src/modules/<module>/`, or `src/modules/<module>/<subject>/` when the module has several. When a second subject appears in a module that is one package, move the first one into a package of its own too.
+2. Add the files it needs. Alembic finds `entities.py` on its own.
+3. Create the router with a prefix and one tag: `APIRouter(prefix="/tasks", tags=["Tasks"])`. Include it in `create_app()`, in `src/main.py`.
+   A path is plural for what the caller has several of, such as `/sessions`, and singular for the one they are dealing with, such as `/account` and `/sign-up`. The id of something that belongs to no account yet goes in the body, not in the path.
+4. Declare the errors of each route in the contract.
+5. Test it in `tests/e2e/`, in a file with the same place and name.
+
+A second service, a second router or an entity that has nothing to do with the first is the sign of another subject.
 
 ## How a request flows
 
 1. `src/main.py` builds the app with `create_app()`: it sets up logging, registers the error handlers and includes each module's router.
-2. A request reaches a route in `modules/<module>/router.py`. FastAPI validates the body against the route's schema and resolves its dependencies.
-3. The route calls the module's service, which applies the rules.
+2. A request reaches a route in the `router.py` of its subject. FastAPI validates the body against the route's request model and resolves its dependencies.
+3. The route calls the subject's service, which applies the rules.
 4. The route returns a resource, which FastAPI turns into JSON and checks against the route's declared return type.
-5. If anything raises an `AppError`, the handler in `core/exceptions.py` turns it into a JSON error with its status code. Any other exception is logged and returned as a 500.
+5. If anything raises an `AppError`, the handler in `core/errors/handlers.py` turns it into a JSON error with its status code. Any other exception is logged and returned as a 500.
 
 ## Errors
 
@@ -70,7 +105,13 @@ Every error the API returns has the same shape:
 { "error": { "code": "not_found", "message": "Resource not found.", "details": null } }
 ```
 
-To return an error, raise a subclass of `AppError` from `src.core.exceptions` (`BadRequestError`, `UnauthorizedError`, `ForbiddenError`, `NotFoundError`, `ConflictError`, `ServiceUnavailableError`), or add a new subclass there with its own `status_code` and `code`.
+To return an error, raise a subclass of `AppError` from `src.core.errors.exceptions` (`BadRequestError`, `UnauthorizedError`, `ForbiddenError`, `NotFoundError`, `ConflictError`, `ServiceUnavailableError`), or add a subclass with its own `code` to the `exceptions.py` of your subject:
+
+```python
+class EmailInUseError(ConflictError):
+    code = "email_in_use"
+    message = "This email already has an account."
+```
 
 `ErrorResource` describes that shape. To show an error in the contract, declare it on the route: `responses={503: {"model": ErrorResource}}`.
 
@@ -78,7 +119,7 @@ To return an error, raise a subclass of `AppError` from `src.core.exceptions` (`
 
 The API stores its data in Postgres, through SQLModel and asyncpg. See [the decision](decisions/0003-use-postgres-with-sqlmodel-and-alembic.md).
 
-`src/core/database.py` creates one engine for the whole application, which `create_app()` closes on shutdown. A service receives its session through `SessionDep`, in the module's `dependencies.py`. Each request gets its own session, and nothing is saved until the service calls `commit()`.
+`src/core/database/engine.py` creates one engine for the whole application, which `create_app()` closes on shutdown. A service receives its session through `SessionDep`, in the `dependencies.py` of its subject. Each request gets its own session, and nothing is saved until the service calls `commit()`.
 
 Two routes report on the API's health:
 
@@ -89,12 +130,12 @@ Two routes report on the API's health:
 
 The tables change only through the migrations in `migrations/versions/`. To change them:
 
-1. Edit the module's `entities.py`. Alembic finds every `src/modules/*/entities.py` on its own.
+1. Edit the subject's `entities.py`. Alembic finds every `entities.py` under `src/modules/` on its own.
 2. Run `make makemigrations m="create tasks"`. It compares the entities with the development database and writes a migration. If the database is behind, run `make migrate` first.
 3. Read the migration and correct it: autogenerate does not see everything, such as a renamed column.
 4. Run `make migrate` to apply it. `make downgrade` undoes the last one.
 
-`make up` applies the pending migrations before the API starts. Constraints and indexes get their names from the naming convention in `src/core/database.py`, so a later migration can refer to them.
+`make up` applies the pending migrations before the API starts. Constraints and indexes get their names from the naming convention in `src/core/database/engine.py`, so a later migration can refer to them.
 
 ## Email
 

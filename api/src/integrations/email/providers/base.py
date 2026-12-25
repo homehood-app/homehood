@@ -2,13 +2,6 @@ from abc import ABC, abstractmethod
 from email.message import EmailMessage
 
 
-class EmailDeliveryError(Exception):
-    """A provider could not deliver a message.
-
-    The reason goes to the log, so it never holds the recipient, the content or a secret.
-    """
-
-
 class EmailProvider(ABC):
     """A service that delivers email. Each one the API supports is a subclass."""
 

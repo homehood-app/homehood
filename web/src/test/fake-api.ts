@@ -87,11 +87,12 @@ async function fakeFetch(request: Request): Promise<Response> {
 }
 
 export const api = createClient<paths>({ baseUrl: 'http://homehood.test', fetch: fakeFetch })
+export const deviceApi = api
 
 // --- What the API answers with ---
 
 const ACCOUNT_ID = '01a2a854-0000-7000-8000-000000000001'
-const SESSION_ID = '01a2a854-0000-7000-8000-000000000002'
+export const SESSION_ID = '01a2a854-0000-7000-8000-000000000002'
 export const SIGN_UP_ID = '01a2a854-0000-7000-8000-000000000003'
 
 export function anAccount(changes: Partial<Schemas['AccountResource']> = {}) {
@@ -104,14 +105,37 @@ export function anAccount(changes: Partial<Schemas['AccountResource']> = {}) {
   } satisfies Schemas['AccountResource']
 }
 
-export function aSignedIn(account = anAccount(), sessionId = SESSION_ID) {
+export const OTHER_SESSION_ID = '01a2a854-0000-7000-8000-000000000005'
+/** Another person who uses the same device. */
+export const BRUNO = anAccount({
+  id: '01a2a854-0000-7000-8000-000000000004',
+  name: 'Bruno Lima',
+  email: 'bruno@example.com',
+})
+
+export function aSignedIn(account = anAccount(), sessionId = SESSION_ID, pinKey?: string) {
   return {
     status: 'signed_in',
     session_id: sessionId,
     access_token: 'access-token',
     access_token_expires_in: 600,
+    pin_key: pinKey,
     account,
   } satisfies Schemas['SignedInResource']
+}
+
+export function anAccountOnDevice(
+  { session_id, account }: Schemas['SignedInResource'] = aSignedIn(),
+  { hasPin = false }: { hasPin?: boolean } = {},
+) {
+  return {
+    session_id,
+    account_id: account.id,
+    name: account.name,
+    email: account.email,
+    has_pin: hasPin,
+    is_open: !hasPin,
+  } satisfies Schemas['AccountOnDeviceResource']
 }
 
 export function aWaitingSignUp(email = 'ana@example.com') {

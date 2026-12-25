@@ -8,6 +8,7 @@ import {
   followSessions,
   hasLeftOnPurpose,
   onSessionChange,
+  sessionsOnDevice,
   startSession,
 } from './store'
 
@@ -79,9 +80,7 @@ const storedSessions = () =>
   JSON.parse(localStorage.getItem(KEY)!) as { sessions: Session[]; current: string | null }
 
 beforeEach(() => {
-  for (let session = currentSession(); session; session = currentSession()) {
-    endSession(session.id, { onPurpose: false })
-  }
+  for (const { id } of sessionsOnDevice()) endSession(id, { onPurpose: false })
   localStorage.clear()
   vi.unstubAllGlobals()
   vi.useRealTimers()
@@ -162,7 +161,7 @@ describe('Calling the API', () => {
     const server = fakeServer('new', refresh)
 
     await expect(api.GET('/account')).rejects.toThrow()
-    expect(currentSession()).toEqual({ id: SESSION, accountId: ACCOUNT })
+    expect(currentSession()).toMatchObject({ id: SESSION, accountId: ACCOUNT })
 
     // And works again when the API is back.
     server.calls.length = 0
@@ -208,7 +207,7 @@ describe('The sessions of the device', () => {
     startSession(signedIn('secret'))
 
     expect(storedSessions()).toEqual({
-      sessions: [{ id: SESSION, accountId: ACCOUNT }],
+      sessions: [{ id: SESSION, accountId: ACCOUNT, hasPin: false }],
       current: SESSION,
     })
   })

@@ -1,5 +1,5 @@
 import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query'
-import { api } from '@/api/client'
+import { api, deviceApi } from '@/api/client'
 import { ApiError, unwrap } from '@/api/errors'
 import type { components } from '@/api/schema'
 import { useSignedIn } from '@/modules/auth/use-signed-in'
@@ -17,7 +17,7 @@ export const devicesQuery = queryOptions({
 export function useSignIn() {
   const onSignedIn = useSignedIn()
   return useMutation({
-    mutationFn: (body: Schemas['SignInRequest']) => unwrap(api.POST('/sessions', { body })),
+    mutationFn: (body: Schemas['SignInRequest']) => unwrap(deviceApi.POST('/sessions', { body })),
     onSuccess: onSignedIn,
   })
 }

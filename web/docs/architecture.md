@@ -15,7 +15,7 @@ web/
 │   │   ├── client.ts      # the typed API client
 │   │   ├── errors.ts      # what the API answers when something fails
 │   │   └── schema.d.ts    # API types, generated from api/openapi.json
-│   ├── session/           # the accounts signed in on this device, and their access tokens
+│   ├── session/           # the accounts signed in on this device, their access tokens and PIN keys
 │   ├── theme/
 │   ├── i18n/              # the texts, one file for each language
 │   ├── modules/           # the pages, one folder for each part of the product
@@ -108,6 +108,17 @@ The [access token stays in memory](decisions/0008-keep-the-access-token-in-memor
 
 - `store.ts` holds the sessions of this device and tells who asks when the one in use changes, in this tab or in another.
 - `fetch.ts` is the `fetch` the client uses. It adds the access token, and gets a new one when needed.
+- `pin-key.ts` keeps the key of an account with a PIN, and `tabs.ts` passes it to the other tabs.
+
+What the device asks for, and not an account, goes through `deviceApi`, the same client without an access token: signing up, signing in, and what concerns every account of the device.
+
+### Several accounts and PINs
+
+A device can be signed in to several accounts, and at most one of them is in use. `currentSession` is that one, and `openSession` is the same when this tab can use it: it has no PIN, or [the tab has the key](decisions/0010-keep-the-pin-key-in-the-tab.md).
+
+- **Closing** an account does not sign it out. It happens in every tab, when the API answers `pin_required` and a refresh does not help.
+- **Nothing of one account shows in another.** When the session in use changes or closes, `app.tsx` empties the query cache, and `AppLayout` shows nothing until there is an open account, with a new page for each one. A mutation that writes in the cache by itself has to check that its account is still the one in use.
+- **The API knows the accounts of the device better** than what is stored. Whenever their list comes, `learnSessions` corrects the store. Only a refresh or the person ends the session in use.
 
 ### The generated types
 
@@ -181,7 +192,7 @@ it('opens the home page', async () => {
 })
 ```
 
-A request the test did not expect fails it. Only `src/session/session.test.ts` replaces `fetch` itself, because what it tests is below the client.
+A request the test did not expect fails it. Only the tests in `src/session/` replace `fetch` itself, because what they test is below the client.
 
 ## Code quality
 

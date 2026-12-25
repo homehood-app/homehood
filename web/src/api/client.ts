@@ -19,3 +19,11 @@ const language: Middleware = {
  */
 export const api = createClient<paths>({ baseUrl: '/api', fetch: sessionFetch })
 api.use(language)
+
+/**
+ * The same client, for what is asked by the device and not by an account: signing up, signing in,
+ * and listing, opening and closing the accounts on it. It sends no access token, so it works
+ * whatever happens to the account in use.
+ */
+export const deviceApi = createClient<paths>({ baseUrl: '/api' })
+deviceApi.use(language)

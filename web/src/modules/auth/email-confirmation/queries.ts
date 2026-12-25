@@ -34,6 +34,8 @@ export function useConfirmEmail() {
     },
     onSuccess: (account) => {
       waitingAccount.clear()
+      // Another account may have come into use while the answer was on its way.
+      if (account.id !== currentSession()?.accountId) return
       queryClient.setQueryData(accountQuery.queryKey, account)
     },
   })

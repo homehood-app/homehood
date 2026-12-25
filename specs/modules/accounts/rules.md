@@ -51,6 +51,7 @@
 
 - The holder sees every device signed in to their account, and when each one was last used
 - The holder can sign out any of them at any time, including the one they are using. See [Sign out](use-cases/03-sign-out.md)
+- The holder can sign out all of them at once, including the one they are using
 - Nobody else sees these devices or signs them out. No household role can
 
 ## Every minor account has exactly one guardian

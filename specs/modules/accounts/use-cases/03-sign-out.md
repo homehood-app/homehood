@@ -1,6 +1,6 @@
 ---
 status: draft
-updated: 2026-12-24
+updated: 2026-12-25
 superseded-by:
 ---
 
@@ -38,6 +38,11 @@ As a person with an account, I want to sign out of it on a device so that nobody
 2. The person signs one of them out, for example a phone they lost.
 3. The system signs the account out of that device. The device they are using stays signed in.
 
+### The person signs out every device
+
+1. The person holds a full account, and asks to sign out of every device.
+2. The system signs the account out of all of them, including the one they are using.
+
 ## Exception flows
 
 ### The child does not confirm
@@ -49,12 +54,12 @@ As a person with an account, I want to sign out of it on a device so that nobody
 
 - The device that was signed out no longer reaches the account
 - The account has no PIN on that device
-- Every other device stays signed in to the account
+- Every device that was not signed out stays signed in to the account
 - Every other account on the device stays signed in
 - Nothing else about the account changed
 
 ## Applied business rules
 
-- [The holder of a full account manages its devices](../rules.md#the-holder-of-a-full-account-manages-its-devices): the person sees every device and can sign out any of them
+- [The holder of a full account manages its devices](../rules.md#the-holder-of-a-full-account-manages-its-devices): the person sees every device and can sign out any of them, or all at once
 - [A guardian connects the child's devices](../rules.md#a-guardian-connects-the-childs-devices): only the guardian can connect the device again
 - [A device can be signed in to several accounts](../rules.md#a-device-can-be-signed-in-to-several-accounts): the other accounts stay signed in

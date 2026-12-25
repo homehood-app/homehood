@@ -12,6 +12,7 @@ import { TextLink } from '@/components/TextLink'
 import { Button } from '@/components/ui/button'
 import { describeProblem, problem, refusedFields, showRefusedFields } from '@/lib/forms'
 import { accountFields, PASSWORD_MIN, passwordTooLong } from '@/modules/accounts/fields'
+import { AnotherAccountBackLink } from '@/modules/auth/AnotherAccountBackLink'
 import { WelcomeTitle } from '@/modules/auth/WelcomeTitle'
 import { useSignUp } from './queries'
 import { waitingSignUp } from './waiting-sign-up'
@@ -51,6 +52,7 @@ export function SignUpPage() {
 
   return (
     <GuestPage>
+      <AnotherAccountBackLink />
       <WelcomeTitle explanation={t('signUp.explanation')}>{t('signUp.title')}</WelcomeTitle>
       <form noValidate onSubmit={submit} className="flex flex-col gap-4.5">
         <TextField

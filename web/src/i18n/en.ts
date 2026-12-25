@@ -87,6 +87,14 @@ export const en: Translation = {
     hasAccount: 'Already have an account?',
     signIn: 'Sign in',
   },
+  openAccount: {
+    switch: 'Switch accounts',
+  },
+  /** The accounts of the device. */
+  chooseAccount: {
+    title: 'Who is using it now?',
+    another: 'Use another account',
+  },
   code: {
     title: 'Enter the code',
     sent: 'Sent to <email>{{email}}</email>',

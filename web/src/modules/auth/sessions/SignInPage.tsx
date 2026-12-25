@@ -10,6 +10,7 @@ import { TextLink } from '@/components/TextLink'
 import { Button } from '@/components/ui/button'
 import { describeProblem, problem, refusedFields, showRefusedFields } from '@/lib/forms'
 import { accountFields, passwordTooLong } from '@/modules/accounts/fields'
+import { AnotherAccountBackLink } from '@/modules/auth/AnotherAccountBackLink'
 import { WelcomeTitle } from '@/modules/auth/WelcomeTitle'
 import { useSignIn } from './queries'
 
@@ -36,6 +37,7 @@ export function SignInPage() {
 
   return (
     <GuestPage>
+      <AnotherAccountBackLink />
       <WelcomeTitle name={t('signIn.submit')} explanation={t('signIn.explanation')}>
         {t('signIn.title')}
       </WelcomeTitle>

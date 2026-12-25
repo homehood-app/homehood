@@ -91,6 +91,14 @@ export const pt = {
     hasAccount: 'Já tem conta?',
     signIn: 'Entrar',
   },
+  openAccount: {
+    switch: 'Trocar de conta',
+  },
+  /** The accounts of the device. */
+  chooseAccount: {
+    title: 'Quem vai usar agora?',
+    another: 'Entrar com outra conta',
+  },
   code: {
     title: 'Digite o código',
     sent: 'Enviado para <email>{{email}}</email>',

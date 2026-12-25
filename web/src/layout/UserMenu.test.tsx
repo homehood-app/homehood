@@ -1,8 +1,19 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { chooseLanguage, i18n } from '@/i18n'
-import { currentSession } from '@/session/store'
-import { aDevice, anAccount, answer, noContent, ok, unreachable } from '@/test/fake-api'
+import { currentSession, startSession } from '@/session/store'
+import {
+  aDevice,
+  anAccount,
+  anAccountOnDevice,
+  answer,
+  aSignedIn,
+  BRUNO,
+  noContent,
+  ok,
+  OTHER_SESSION_ID,
+  unreachable,
+} from '@/test/fake-api'
 import { GREETING } from '@/test/greeting'
 import { renderApp, resetDevice } from '@/test/render-app'
 
@@ -18,6 +29,7 @@ describe('The user menu', () => {
   beforeEach(async () => {
     await resetDevice()
     answer('GET /account', ok(anAccount()))
+    answer('GET /sessions/on-this-device', ok([anAccountOnDevice()]))
   })
   afterEach(() => chooseLanguage('device'))
 
@@ -26,6 +38,25 @@ describe('The user menu', () => {
 
     expect(within(menu).getByText('Ana Ribeiro')).toBeInTheDocument()
     expect(within(menu).getByText('ana@example.com')).toBeInTheDocument()
+  })
+
+  it('leaves the account to switch, with no way back but picking it again', async () => {
+    const bruno = aSignedIn(BRUNO, OTHER_SESSION_ID)
+    startSession(bruno)
+    answer('GET /sessions/on-this-device', ok([anAccountOnDevice(), anAccountOnDevice(bruno)]))
+    answer('POST /sessions/{session_id}/refresh', ok(aSignedIn()))
+    const { user, address, menu } = await openMenu()
+    expect(within(menu).queryByText('Bruno Lima')).not.toBeInTheDocument()
+
+    await user.click(within(menu).getByRole('menuitem', { name: 'Trocar de conta' }))
+
+    expect(await screen.findByRole('heading', { name: 'Quem vai usar agora?' })).toHaveFocus()
+    expect(address()).toBe('/choose-account')
+    expect(currentSession()).toBeUndefined()
+    expect(screen.queryByRole('link', { name: 'Voltar' })).not.toBeInTheDocument()
+
+    await user.click(await screen.findByRole('button', { name: /Ana Ribeiro/ }))
+    expect(await screen.findByRole('heading', { name: GREETING })).toBeInTheDocument()
   })
 
   it('leads to Your account, whose title takes the focus', async () => {

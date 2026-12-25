@@ -8,6 +8,7 @@ import {
   followSessions,
   forgetPin,
   learnSessions,
+  leaveSession,
   onSessionChange,
   openSession,
   requirePin,
@@ -239,5 +240,16 @@ describe('The accounts of the device', () => {
 
     learnSessions([])
     expect(sessionsOnDevice().map(({ id }) => id)).toEqual([SESSION_ID])
+  })
+
+  it('are all there when somebody leaves the one in use, and its key is gone', () => {
+    startSession(bruno())
+    startSession(signedIn('the key'))
+
+    leaveSession()
+
+    expect(currentSession()).toBeUndefined()
+    expect(sessionsOnDevice()).toHaveLength(2)
+    expect(sessionStorage.getItem('homehood.pin-key')).toBeNull()
   })
 })

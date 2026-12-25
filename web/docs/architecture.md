@@ -50,7 +50,7 @@ A **subject** is one thing the app takes care of, such as signing up. It is one 
 | ------------------------- | --------------------------------------------------------------------------------- |
 | `accounts`                | The account in use, what its fields accept, and the page Your account             |
 | `auth/sign-up`            | Signing up and its code, until there is an account                                |
-| `auth/sessions`           | Signing in and out, and the devices signed in                                     |
+| `auth/sessions`           | Signing in and out, the devices signed in, and switching accounts                 |
 | `auth/confirmation-codes` | Typing a code, for whoever needs one                                              |
 | `auth/email-confirmation` | Confirming the address of an account that already exists, and the notice about it |
 | `home`                    | The home page                                                                     |
@@ -79,8 +79,10 @@ A subject may use the queries, the fields and the components of another one. Wha
 
 `src/router.tsx` holds [every route](decisions/0003-route-with-tanstack-router.md), under one of two groups:
 
-- **`guest`**: signing in and signing up. Somebody who is signed in goes to the page they wanted, or home.
-- **`signed-in`**: everything else, inside `AppLayout`. Somebody who is signed out goes to `/sign-in`, with the page they wanted in `redirect`.
+- **`guest`**: signing in, signing up, and choosing an account of the device. They are for while no account is in use. Somebody who has one goes to the page they wanted, or home.
+- **`signed-in`**: everything else, inside `AppLayout`. Without an account in use, the person goes to one of these:
+  - `/choose-account`, when no account is in use and the device has some. Whoever picks one starts at home, because another account may not have the same pages
+  - `/sign-in`, when it has none, with the page they wanted in `redirect`
 
 `redirect` comes from the address bar, so `returnAddress` accepts only addresses inside the app. A page never checks by itself whether somebody is signed in, and signing in or out never navigates: when the session changes, `app.tsx` asks the router to check its routes again.
 
@@ -110,12 +112,13 @@ The [access token stays in memory](decisions/0008-keep-the-access-token-in-memor
 - `fetch.ts` is the `fetch` the client uses. It adds the access token, and gets a new one when needed.
 - `pin-key.ts` keeps the key of an account with a PIN, and `tabs.ts` passes it to the other tabs.
 
-What the device asks for, and not an account, goes through `deviceApi`, the same client without an access token: signing up, signing in, and what concerns every account of the device.
+What the device asks for, and not an account, goes through `deviceApi`, the same client without an access token: signing up, signing in, and listing, opening and closing the accounts of the device.
 
 ### Several accounts and PINs
 
 A device can be signed in to several accounts, and at most one of them is in use. `currentSession` is that one, and `openSession` is the same when this tab can use it: it has no PIN, or [the tab has the key](decisions/0010-keep-the-pin-key-in-the-tab.md).
 
+- **Switching** starts by leaving the account in use, in every tab (`leaveAccount`). No account is in use until the person picks one, the same or another.
 - **Closing** an account does not sign it out. It happens in every tab, when the API answers `pin_required` and a refresh does not help.
 - **Nothing of one account shows in another.** When the session in use changes or closes, `app.tsx` empties the query cache, and `AppLayout` shows nothing until there is an open account, with a new page for each one. A mutation that writes in the cache by itself has to check that its account is still the one in use.
 - **The API knows the accounts of the device better** than what is stored. Whenever their list comes, `learnSessions` corrects the store. Only a refresh or the person ends the session in use.
@@ -148,7 +151,7 @@ A page of whoever is signed out is a `GuestPage`. On top it has the buttons for 
 
 Those cards are placed by points of the drawing, in the units of its `viewBox`, so they follow the window as it shrinks to fit the panel. A card that would leave the panel moves inwards. `WelcomePanel` asks for its own size, not the window's: the cards need 620 px of height, and the sentence 600 px. Cards are smaller in a panel narrower than 630 px. After changing the drawing, a card or its text, look at the page at 1024 by 650, 1280 by 650 and 1280 by 800 in both languages: nothing may cover the sun or the plant.
 
-A page of whoever is signed in is a `TopBar`, with its title and what can be done there, and a `PageContent`. `AppLayout` puts the `Sidebar` beside them. Below 1024 px the `TopBar` has a button that opens the same sidebar over the page. The sidebar ends in `UserMenu`, with what belongs to the person rather than to the household: their account, the language, the theme and signing out. Its menu slides out from behind the sidebar, with `slide-from-behind` in `index.css`. The other menus only fade in, and all of them leave at once.
+A page of whoever is signed in is a `TopBar`, with its title and what can be done there, and a `PageContent`. `AppLayout` puts the `Sidebar` beside them. Below 1024 px the `TopBar` has a button that opens the same sidebar over the page. The sidebar ends in `UserMenu`, with what belongs to the person rather than to the household: their account, switching to another, the language, the theme and signing out. Its menu slides out from behind the sidebar, with `slide-from-behind` in `index.css`. The other menus only fade in, and all of them leave at once.
 
 `ComingSoon` goes around a button whose part of the product does not exist yet, such as the search. The button looks as it will and stays within reach of the keyboard, but pressing it only says "Coming soon". When the part is ready, take `ComingSoon` away.
 

@@ -136,7 +136,13 @@ export function endSession(sessionId: string, options: { onPurpose: boolean }) {
   )
 }
 
-/** Whether the person signed out, rather than being signed out. */
+/** Leaves the account in use, in every tab. It stays signed in, for whoever picks it again. */
+export function leaveSession() {
+  leftOnPurpose = true
+  change(() => save({ ...latest(), current: null }))
+}
+
+/** Whether the person signed out or left the account, rather than being signed out. */
 export function hasLeftOnPurpose(): boolean {
   return leftOnPurpose
 }

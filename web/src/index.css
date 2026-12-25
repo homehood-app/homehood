@@ -1,0 +1,258 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/plus-jakarta-sans';
+
+/* Only for whoever is using the keyboard: see `followFocusOutline`. */
+@custom-variant focus-visible (:where(:root:not([data-pointer])) &:focus-visible);
+
+/*
+ * The tokens of the design system, each with its light and its dark value. `color-scheme`
+ * decides which one applies: the device's, unless the person chose one in the user menu.
+ */
+:root {
+  color-scheme: light dark;
+
+  /* The names shadcn/ui uses. */
+  --radius: 12px;
+  --background: light-dark(#f7f4ed, #171615);
+  --foreground: light-dark(#26332f, #f4f1ea);
+  --card: light-dark(#fffdf8, #211f1d);
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+  --primary: light-dark(#567568, #8fb8a5);
+  --primary-foreground: light-dark(#ffffff, #10201a);
+  --secondary: light-dark(rgb(86 117 104 / 0.12), rgb(143 184 165 / 0.16));
+  --secondary-foreground: var(--primary-dark);
+  --muted: light-dark(#dce4df, #383531);
+  --muted-foreground: light-dark(#4e6b5f, #bdb6ac);
+  /* The fill under the pointer, not the accent color of the design system. */
+  --accent: light-dark(rgb(86 117 104 / 0.08), rgb(143 184 165 / 0.09));
+  --accent-foreground: var(--foreground);
+  /* This one is the accent color of the design system. */
+  --accent-strong: light-dark(#b3553c, #ee9a83);
+  --accent-strong-foreground: light-dark(#ffffff, #2e120a);
+  --destructive: light-dark(#c62828, #ffb4ab);
+  --destructive-foreground: light-dark(#ffffff, #3b0c0a);
+  --border: var(--muted);
+  --input: light-dark(#7b8f86, #8a837a);
+  --ring: var(--primary);
+
+  /* What shadcn/ui has no name for. */
+  --card-raised: light-dark(#fffdf8, #4a4642);
+  --soft-foreground: light-dark(#5f7269, #a39c92);
+  --primary-dark: light-dark(#304b42, #abd0be);
+  --warning: light-dark(#fff3e0, #3a2b14);
+  --warning-border: light-dark(#ffcc80, #7a5a26);
+  --warning-foreground: light-dark(#a63a00, #ffcf8f);
+  --error: light-dark(#ffebee, #40201f);
+  --error-border: light-dark(#ef9a9a, #8a4341);
+  --error-foreground: light-dark(#b71c1c, #ffb4ab);
+  --error-edge: light-dark(#d32f2f, #f28b82);
+  --success: light-dark(#e8f5e1, #1d3322);
+  --success-border: light-dark(#a5d6a7, #3d6b43);
+  --success-foreground: light-dark(#1b5e20, #a9dcab);
+  --sidebar: light-dark(#4a6659, #2d4339);
+  --sidebar-foreground: light-dark(#ffffff, #f4f1ea);
+  --sidebar-soft: light-dark(#d4ddd7, #c6d3cc);
+  --sidebar-faint: light-dark(rgb(255 255 255 / 0.55), rgb(244 241 234 / 0.55));
+  --sidebar-active: rgb(255 255 255 / 0.12);
+  --sidebar-line: light-dark(rgb(255 255 255 / 0.18), rgb(255 255 255 / 0.12));
+  --overlay: light-dark(rgb(38 51 47 / 0.5), rgb(0 0 0 / 0.6));
+  --shadow-quiet:
+    0 1px 3px light-dark(rgb(38 51 47 / 0.06), rgb(0 0 0 / 0.3)),
+    0 1px 2px light-dark(rgb(38 51 47 / 0.04), rgb(0 0 0 / 0.2));
+  --shadow-floating:
+    0 8px 24px light-dark(rgb(38 51 47 / 0.1), rgb(0 0 0 / 0.5)),
+    0 4px 8px light-dark(rgb(38 51 47 / 0.05), rgb(0 0 0 / 0.25));
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + 4px);
+  --radius-xl: calc(var(--radius) + 12px);
+  --shadow-xs: var(--shadow-quiet);
+  --shadow-md: var(--shadow-floating);
+
+  --animate-caret-blink: caret-blink 1.25s ease-out infinite;
+  @keyframes caret-blink {
+    0%,
+    70%,
+    100% {
+      opacity: 1;
+    }
+    20%,
+    50% {
+      opacity: 0;
+    }
+  }
+
+  /*
+   * How tooltips and menus appear. They leave at once: Radix keeps a menu that is still leaving on
+   * the page with the focus in it, so Enter would choose an item, and its button would not reopen it.
+   */
+  --animate-fade-in: fade-in 0.16s ease-out;
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  --animate-slide-in-left: slide-in-left 0.2s ease-out;
+  @keyframes slide-in-left {
+    from {
+      transform: translateX(-100%);
+    }
+  }
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-card-raised: var(--card-raised);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-dark: var(--primary-dark);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-soft-foreground: var(--soft-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-strong-foreground: var(--accent-strong-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-warning: var(--warning);
+  --color-warning-border: var(--warning-border);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-error: var(--error);
+  --color-error-border: var(--error-border);
+  --color-error-foreground: var(--error-foreground);
+  --color-error-edge: var(--error-edge);
+  --color-success: var(--success);
+  --color-success-border: var(--success-border);
+  --color-success-foreground: var(--success-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-soft: var(--sidebar-soft);
+  --color-sidebar-faint: var(--sidebar-faint);
+  --color-sidebar-active: var(--sidebar-active);
+  --color-sidebar-line: var(--sidebar-line);
+  --color-overlay: var(--overlay);
+}
+
+/*
+ * The user menu slides out from behind the edge of the sidebar or, where it opens above its button,
+ * from behind the button. Both are 8px from where it stops. What hides it behind that edge is a clip
+ * on the box that Radix puts around it, which does not move. An animated clip on the menu itself
+ * would look the same, but Chrome does not let anyone press a row until it ends.
+ */
+@keyframes from-the-left {
+  from {
+    transform: translateX(calc(-100% - 8px));
+  }
+}
+
+@keyframes from-below {
+  from {
+    transform: translateY(calc(100% + 8px));
+  }
+}
+
+@utility slide-from-behind {
+  @media (prefers-reduced-motion: no-preference) {
+    &[data-side='right'] {
+      animation: from-the-left 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    &[data-side='top'] {
+      animation: from-below 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+  }
+}
+
+/* On the other sides, the clip leaves room for the shadow. */
+[data-radix-popper-content-wrapper]:has(> .slide-from-behind[data-side='right']) {
+  clip-path: inset(-40px -40px -40px -8px);
+}
+
+[data-radix-popper-content-wrapper]:has(> .slide-from-behind[data-side='top']) {
+  clip-path: inset(-40px -40px -8px -40px);
+}
+
+/*
+ * What a skeleton does while something loads. It waits before it shows, because most answers come
+ * sooner than that: the space is there, and the content fills it. Then it pulses slowly.
+ */
+@keyframes skeleton-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes skeleton-pulse {
+  50% {
+    opacity: 0.6;
+  }
+}
+
+@utility skeleton {
+  animation: skeleton-in 1ms 0.15s both;
+  @media (prefers-reduced-motion: no-preference) {
+    animation:
+      skeleton-in 0.2s ease-out 0.15s both,
+      skeleton-pulse 2s ease-in-out 0.35s infinite;
+  }
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+  }
+
+  h1,
+  h2 {
+    text-wrap: balance;
+  }
+
+  button:not([aria-disabled='true']) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  /* With the mouse. Fields always show that they have the focus, with a style of their own. */
+  [data-pointer] :focus-visible:not(input) {
+    outline: none;
+  }
+
+  /* Titles that get the focus so a screen reader reads them. Nobody can act on them. */
+  :is(h1, h2)[tabindex='-1'] {
+    outline: none;
+  }
+}

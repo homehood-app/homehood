@@ -1,0 +1,62 @@
+# The texts of one module. After changing one in the code, run `make messages`.
+msgid ""
+msgstr ""
+"Language: pt\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Authentication is required."
+msgstr "Entre na sua conta para continuar."
+
+msgid "Resource not found."
+msgstr "Não encontramos o que você procura."
+
+msgid "Some fields are not valid."
+msgstr "Alguns campos não estão certos."
+
+msgid "Something went wrong on our side. Try again in a little while."
+msgstr "Algo deu errado do nosso lado. Tente de novo daqui a pouco."
+
+msgid "The body has to be a valid JSON object."
+msgstr "O corpo do pedido precisa ser um objeto JSON válido."
+
+msgid "The request is invalid."
+msgstr "Não conseguimos entender esse pedido."
+
+msgid "The resource conflicts with the current state."
+msgstr "Não dá para fazer isso do jeito que as coisas estão agora."
+
+msgid "The service is temporarily unavailable."
+msgstr "O serviço está fora do ar por um momento."
+
+msgid "This address does not accept this method."
+msgstr "Esse endereço não aceita esse método."
+
+msgid "This field is required."
+msgstr "Esse campo é obrigatório."
+
+msgid "This has to be a text."
+msgstr "Isso precisa ser um texto."
+
+msgid "This is not a valid id."
+msgstr "Isso não é um id válido."
+
+msgid "This value is not valid."
+msgstr "Esse valor não é válido."
+
+#, python-brace-format
+msgid "Use at least {count} character."
+msgid_plural "Use at least {count} characters."
+msgstr[0] "Use pelo menos {count} caractere."
+msgstr[1] "Use pelo menos {count} caracteres."
+
+#, python-brace-format
+msgid "Use at most {count} character."
+msgid_plural "Use at most {count} characters."
+msgstr[0] "Use no máximo {count} caractere."
+msgstr[1] "Use no máximo {count} caracteres."
+
+msgid "You do not have permission to perform this action."
+msgstr "Você não tem permissão para fazer isso."

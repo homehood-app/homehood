@@ -2,15 +2,781 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Homehood API",
+    "description": "Every error has the same body, with a `code` to decide by and a `message` to show to the person.\n\nSend `Accept-Language` to choose the language of the messages and of the emails: English (`en`) or\nPortuguese (`pt`). Without it, or with others, they are in English.",
     "version": "0.1.0"
   },
   "paths": {
+    "/sign-up": {
+      "post": {
+        "tags": [
+          "Sign-up"
+        ],
+        "summary": "Sign up",
+        "description": "Sign up for a full account.\n\nWhere the installation asks to confirm the email address, this sends a code and there is no\naccount until it is confirmed. Elsewhere, the account exists at once and is signed in.",
+        "operationId": "sign_up",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignUpRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/SignedInResource"
+                    },
+                    {
+                      "$ref": "#/components/schemas/PendingSignUpResource"
+                    }
+                  ],
+                  "title": "Response Sign Up",
+                  "discriminator": {
+                    "propertyName": "status",
+                    "mapping": {
+                      "signed_in": "#/components/schemas/SignedInResource",
+                      "waiting_for_code": "#/components/schemas/PendingSignUpResource"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The email address already has an account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Some fields are not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many attempts. The Retry-After header says how many seconds to wait.",
+            "headers": {
+              "Retry-After": {
+                "description": "In seconds.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The email could not be sent. Nothing changed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sign-up/code": {
+      "post": {
+        "tags": [
+          "Sign-up"
+        ],
+        "summary": "Send a new code",
+        "description": "Send a new code, to the same address or to a corrected one. The last one stops working.",
+        "operationId": "send_new_sign_up_code",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewCodeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PendingSignUpResource"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The sign-up does not exist, or is more than a day old.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The email address already has an account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Some fields are not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many attempts. The Retry-After header says how many seconds to wait.",
+            "headers": {
+              "Retry-After": {
+                "description": "In seconds.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The email could not be sent. Nothing changed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sign-up/confirm": {
+      "post": {
+        "tags": [
+          "Sign-up"
+        ],
+        "summary": "Confirm the code and create the account",
+        "description": "Confirm the email address of a sign-up. This creates the account and signs it in.",
+        "operationId": "confirm_sign_up",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmSignUpRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignedInResource"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The code is wrong, expired, or was tried too many times.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The sign-up does not exist, or is more than a day old.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The email address already has an account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Some fields are not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many attempts. The Retry-After header says how many seconds to wait.",
+            "headers": {
+              "Retry-After": {
+                "description": "In seconds.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sessions": {
+      "get": {
+        "tags": [
+          "Sessions"
+        ],
+        "summary": "List the devices signed in",
+        "description": "List the devices signed in to the account, the last used first.",
+        "operationId": "list_devices",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/DeviceResource"
+                  },
+                  "type": "array",
+                  "title": "Response List Devices"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The access token is missing or expired, or the device was signed out.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "AccessToken": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Sessions"
+        ],
+        "summary": "Sign in",
+        "description": "Sign this device in to an account. The other accounts on it stay signed in.",
+        "operationId": "sign_in",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignInRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignedInResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The email address or the password is wrong.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Some fields are not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many attempts. The Retry-After header says how many seconds to wait.",
+            "headers": {
+              "Retry-After": {
+                "description": "In seconds.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Sessions"
+        ],
+        "summary": "Sign out of every device",
+        "description": "Sign every device out of the account, this one too. Other accounts stay signed in.",
+        "operationId": "sign_out_everywhere",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "The access token is missing or expired, or the device was signed out.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "AccessToken": []
+          }
+        ]
+      }
+    },
+    "/sessions/{session_id}/refresh": {
+      "post": {
+        "tags": [
+          "Sessions"
+        ],
+        "summary": "Get a new access token",
+        "description": "Get a new access token, with the cookie that signing in left on this device.",
+        "operationId": "refresh_session",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignedInResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The device is signed out of the account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Some fields are not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sessions/current": {
+      "delete": {
+        "tags": [
+          "Sessions"
+        ],
+        "summary": "Sign out of this device",
+        "description": "Sign this device out of the account. The other accounts on it stay signed in.",
+        "operationId": "sign_out",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "The access token is missing or expired, or the device was signed out.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "AccessToken": []
+          }
+        ]
+      }
+    },
+    "/sessions/{session_id}": {
+      "delete": {
+        "tags": [
+          "Sessions"
+        ],
+        "summary": "Sign out of another device",
+        "description": "Sign another device out of the account, such as a phone that was lost.",
+        "operationId": "sign_out_device",
+        "security": [
+          {
+            "AccessToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "The access token is missing or expired, or the device was signed out.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such device is signed in to the account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Some fields are not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/account": {
+      "get": {
+        "tags": [
+          "Account"
+        ],
+        "summary": "Get the account in use",
+        "description": "Get the account in use.",
+        "operationId": "get_current_account",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The access token is missing or expired, or the device was signed out.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "AccessToken": []
+          }
+        ]
+      }
+    },
+    "/account/email-confirmation/code": {
+      "post": {
+        "tags": [
+          "Email confirmation"
+        ],
+        "summary": "Send a code to the account's address",
+        "description": "Send a code to the address of the account. The last one stops working.",
+        "operationId": "send_email_confirmation_code",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SentCodeResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The access token is missing or expired, or the device was signed out.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The address is already confirmed, or the installation does not ask for it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many attempts. The Retry-After header says how many seconds to wait.",
+            "headers": {
+              "Retry-After": {
+                "description": "In seconds.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The email could not be sent. Nothing changed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "AccessToken": []
+          }
+        ]
+      }
+    },
+    "/account/email-confirmation": {
+      "post": {
+        "tags": [
+          "Email confirmation"
+        ],
+        "summary": "Confirm the account's address",
+        "description": "Confirm the address of the account with the code that was sent to it.",
+        "operationId": "confirm_email",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CodeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountResource"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The code is wrong, expired, or was tried too many times.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The access token is missing or expired, or the device was signed out.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The address is already confirmed, or the installation does not ask for it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Some fields are not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many attempts. The Retry-After header says how many seconds to wait.",
+            "headers": {
+              "Retry-After": {
+                "description": "In seconds.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "AccessToken": []
+          }
+        ]
+      }
+    },
     "/health": {
       "get": {
         "tags": [
-          "health"
+          "Health"
         ],
-        "summary": "Get Health",
+        "summary": "Check that the API is up",
         "description": "Report that the API is up.",
         "operationId": "get_health",
         "responses": {
@@ -30,9 +796,9 @@
     "/health/ready": {
       "get": {
         "tags": [
-          "health"
+          "Health"
         ],
-        "summary": "Get Readiness",
+        "summary": "Check that the API can serve requests",
         "description": "Report that the API is ready to serve requests: it is up and reaches its database.",
         "operationId": "get_readiness",
         "responses": {
@@ -62,15 +828,128 @@
   },
   "components": {
     "schemas": {
+      "AccountResource": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "email": {
+            "type": "string",
+            "title": "Email"
+          },
+          "needs_email_confirmation": {
+            "type": "boolean",
+            "title": "Needs Email Confirmation",
+            "description": "Whether to show the notice that the email address is not confirmed. Always false when the installation does not ask for confirmation."
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "email",
+          "needs_email_confirmation"
+        ],
+        "title": "AccountResource",
+        "description": "The account in use, as its holder sees it."
+      },
+      "CodeRequest": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^[0-9]{6}$",
+            "title": "Code"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code"
+        ],
+        "title": "CodeRequest"
+      },
+      "ConfirmSignUpRequest": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^[0-9]{6}$",
+            "title": "Code"
+          },
+          "sign_up_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Sign Up Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "sign_up_id"
+        ],
+        "title": "ConfirmSignUpRequest"
+      },
+      "DeviceResource": {
+        "properties": {
+          "session_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Session Id"
+          },
+          "user_agent": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User Agent",
+            "description": "What the browser or app says it is."
+          },
+          "signed_in_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Signed In At"
+          },
+          "last_used_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Last Used At",
+            "description": "Precise to about 10 minutes."
+          },
+          "is_current": {
+            "type": "boolean",
+            "title": "Is Current"
+          }
+        },
+        "type": "object",
+        "required": [
+          "session_id",
+          "user_agent",
+          "signed_in_at",
+          "last_used_at",
+          "is_current"
+        ],
+        "title": "DeviceResource",
+        "description": "A device signed in to the account."
+      },
       "ErrorDetail": {
         "properties": {
           "code": {
             "type": "string",
-            "title": "Code"
+            "title": "Code",
+            "description": "What happened. It never changes, so decide by it."
           },
           "message": {
             "type": "string",
-            "title": "Message"
+            "title": "Message",
+            "description": "What happened, for the person to read, in the language of Accept-Language."
           },
           "details": {
             "title": "Details"
@@ -108,7 +987,209 @@
         },
         "type": "object",
         "title": "HealthResource"
+      },
+      "NewCodeRequest": {
+        "properties": {
+          "sign_up_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Sign Up Id"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 254,
+                "format": "email"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email",
+            "description": "The corrected address, when the first one was wrong."
+          }
+        },
+        "type": "object",
+        "required": [
+          "sign_up_id"
+        ],
+        "title": "NewCodeRequest"
+      },
+      "PendingSignUpResource": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "title": "Email",
+            "description": "Where the code was sent."
+          },
+          "code_expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Code Expires At"
+          },
+          "status": {
+            "type": "string",
+            "const": "waiting_for_code",
+            "title": "Status",
+            "default": "waiting_for_code"
+          },
+          "sign_up_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Sign Up Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "email",
+          "code_expires_at",
+          "sign_up_id"
+        ],
+        "title": "PendingSignUpResource",
+        "description": "A sign-up that waits for its confirmation code. There is no account yet."
+      },
+      "SentCodeResource": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "title": "Email",
+            "description": "Where the code was sent."
+          },
+          "code_expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Code Expires At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "email",
+          "code_expires_at"
+        ],
+        "title": "SentCodeResource",
+        "description": "A confirmation code on its way."
+      },
+      "SignInRequest": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "format": "email",
+            "title": "Email"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 256,
+            "format": "password",
+            "title": "Password",
+            "writeOnly": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "email",
+          "password"
+        ],
+        "title": "SignInRequest"
+      },
+      "SignUpRequest": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f\\x7f]*$",
+            "title": "Name"
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "format": "email",
+            "title": "Email"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 8,
+            "format": "password",
+            "title": "Password",
+            "writeOnly": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "email",
+          "password"
+        ],
+        "title": "SignUpRequest"
+      },
+      "SignedInResource": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "signed_in",
+            "title": "Status",
+            "default": "signed_in"
+          },
+          "session_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Session Id",
+            "description": "What to refresh, once the access token expires."
+          },
+          "access_token": {
+            "type": "string",
+            "title": "Access Token"
+          },
+          "access_token_expires_in": {
+            "type": "integer",
+            "title": "Access Token Expires In",
+            "description": "In seconds."
+          },
+          "account": {
+            "$ref": "#/components/schemas/AccountResource"
+          }
+        },
+        "type": "object",
+        "required": [
+          "session_id",
+          "access_token",
+          "access_token_expires_in",
+          "account"
+        ],
+        "title": "SignedInResource",
+        "description": "An account signed in on this device. The refresh token comes in a cookie, not here."
+      }
+    },
+    "securitySchemes": {
+      "AccessToken": {
+        "type": "http",
+        "scheme": "bearer"
       }
     }
-  }
+  },
+  "tags": [
+    {
+      "name": "Sign-up",
+      "description": "Create an account and confirm its email address."
+    },
+    {
+      "name": "Sessions",
+      "description": "Sign in and out, and manage the devices signed in."
+    },
+    {
+      "name": "Account",
+      "description": "The account in use."
+    },
+    {
+      "name": "Email confirmation",
+      "description": "Confirm the address of an account that already exists."
+    },
+    {
+      "name": "Health",
+      "description": "Whether the API is running."
+    }
+  ]
 }

@@ -66,12 +66,13 @@ The `Makefile` wraps every command in `docker compose run`, so `make check` runs
 
 ### Configuration
 
-`.env.development` holds the values the containers use, such as the database credentials and the mail server. It is committed and ready to use, so there is nothing to configure.
+`.env.development` holds the values the containers use, such as the database credentials, the mail server and the secret that signs the access tokens. That secret is public, so never use it anywhere people have real accounts. It is committed and ready to use, so there is nothing to configure.
 
 To change something on your machine only, create a `.env` file at the root with just the values that differ. Git ignores it, and its values win. For example:
 
 - `POSTGRES_HOST_PORT` and `MAILPIT_HOST_PORT` change the ports on your machine. They are not in `.env.development`: Compose needs them before it creates the containers, so their defaults are in `compose.yaml`.
 - An empty `EMAIL_PROVIDER=` runs the API without email. For a real mail server, set `SMTP_PORT` and `SMTP_SECURITY` along with `SMTP_HOST`, because the development values are Mailpit's. [The API docs](../api/docs/architecture.md#configuration) list every email setting.
+- `EMAIL_CONFIRMATION=false` creates accounts without asking for the code sent by email.
 - `POSTGRES_USER`, `POSTGRES_PASSWORD` and `POSTGRES_DB` only apply when the database's volume is created.
 
 Variables set in the shell change the ports, but not the values inside the containers: use `.env` for those. The optional `.env` needs Docker Compose 2.24 or later. The reasons are in [decision 0006](decisions/0006-keep-the-development-configuration-in-env-development.md).
@@ -96,7 +97,7 @@ Each codebase has its own workflow in `.github/workflows/`, and each runs only w
 
 | Workflow | Runs when these change | Checks |
 | --- | --- | --- |
-| `api.yml` | `api/` | formatting, lint, types, tests, `openapi.json` is up to date |
+| `api.yml` | `api/` | formatting, lint, translations, types, tests, `openapi.json` is up to date |
 | `web.yml` | `web/`, `api/openapi.json`, the pnpm workspace files | formatting, lint, types, tests, build, API types are up to date |
 | `docker.yml` | the Dockerfiles, `compose.yaml` | the development images build |
 

@@ -1,0 +1,20 @@
+# The texts of one module. After changing one in the code, run `make messages`.
+msgid ""
+msgstr ""
+"Language: pt\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#, python-brace-format
+msgid "That was too many attempts. Try again in {count} minute."
+msgid_plural "That was too many attempts. Try again in {count} minutes."
+msgstr[0] "Foram muitas tentativas. Tente de novo em {count} minuto."
+msgstr[1] "Foram muitas tentativas. Tente de novo em {count} minutos."
+
+#, python-brace-format
+msgid "That was too many attempts. Try again in {count} second."
+msgid_plural "That was too many attempts. Try again in {count} seconds."
+msgstr[0] "Foram muitas tentativas. Tente de novo em {count} segundo."
+msgstr[1] "Foram muitas tentativas. Tente de novo em {count} segundos."

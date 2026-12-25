@@ -1,9 +1,11 @@
 ---
 date: 2026-12-20
-status: accepted
+status: superseded
 ---
 
 # 0002. Organize the code in core, modules and integrations
+
+Superseded by [0007. Organize the modules by subject](0007-organize-the-modules-by-subject.md), which keeps the three layers and changes how the modules are divided.
 
 ## Context
 

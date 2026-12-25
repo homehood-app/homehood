@@ -2,7 +2,7 @@ from typing import Annotated
 
 from fastapi import Depends
 
-from src.core.database import SessionDep
+from src.core.database.session import SessionDep
 from src.modules.health.service import HealthService
 
 

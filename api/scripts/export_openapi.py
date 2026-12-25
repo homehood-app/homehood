@@ -6,7 +6,11 @@ Run it by hand from api/ with: uv run python -m scripts.export_openapi
 """
 
 import json
+import os
 from pathlib import Path
+
+# The settings need a secret to load, and this script signs nothing with it.
+os.environ.setdefault("AUTH_SECRET", "only-to-export-the-contract-not-a-secret")
 
 from src.main import create_app
 

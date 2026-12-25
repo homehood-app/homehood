@@ -13,6 +13,7 @@ React 19 and TypeScript on Vite, with TanStack Router, zod, Tailwind CSS with sh
 - Every text a person reads goes in both `src/i18n/pt.ts` and `src/i18n/en.ts`. The errors of the API come translated, so they have no text here: show them with `ErrorAlert`.
 - Use the color names of `src/index.css`, never a color. Check both themes.
 - Before adding a component to `src/components/ui/`, see if one there fits. Copy from shadcn/ui only what is used, and adapt it to the design system.
+- Never store a password, a code or an access token in the browser.
 - In tests, open the page with `renderApp` and mock `@/api/client` rather than `fetch`.
 - Tests sit next to the file they test, as `*.test.ts` or `*.test.tsx`.
 - Adding a dependency that shapes the app is a decision: write it in `docs/decisions/`.

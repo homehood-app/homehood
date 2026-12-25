@@ -15,6 +15,7 @@ web/
 │   │   ├── client.ts      # the typed API client
 │   │   ├── errors.ts      # what the API answers when something fails
 │   │   └── schema.d.ts    # API types, generated from api/openapi.json
+│   ├── session/           # the accounts signed in on this device, and their access tokens
 │   ├── theme/
 │   ├── i18n/              # the texts, one file for each language
 │   ├── modules/           # the pages, one folder for each part of the product
@@ -58,6 +59,13 @@ The client's base URL is `/api`. In development, the Vite dev server forwards `/
 
 An error stays in the language it was asked in. When the person changes the language, `ErrorAlert` takes it away.
 
+### Sessions
+
+The [access token stays in memory](decisions/0008-keep-the-access-token-in-memory.md), and `src/session/` takes care of it. No other code has to know about tokens:
+
+- `store.ts` holds the sessions of this device and tells who asks when the one in use changes, in this tab or in another.
+- `fetch.ts` is the `fetch` the client uses. It adds the access token, and gets a new one when needed.
+
 ### The generated types
 
 `src/api/schema.d.ts` is generated from `api/openapi.json` by openapi-typescript and is never edited by hand. While the dev server runs, the `homehood:api-types` plugin in `vite.config.ts` watches `api/openapi.json` and regenerates the types whenever it changes, and once when the server starts. Outside the dev server, `make api-types` does the same. See [the root docs](../../docs/monorepo.md#the-api-contract) for the whole flow.
@@ -82,7 +90,7 @@ Write them as the product speaks: short sentences, everyday words, no exclamatio
 
 Tests use [Vitest](https://vitest.dev) with [Testing Library](https://testing-library.com/docs/react-testing-library/intro/) in a jsdom environment. They sit next to the file they test, as `*.test.ts` or `*.test.tsx`.
 
-A test of a page opens the whole app at an address with `renderApp`, and uses it as a person would. Tests mock the API client module (`@/api/client`) rather than `fetch`.
+A test of a page opens the whole app at an address with `renderApp`, and uses it as a person would. Tests mock the API client module (`@/api/client`) rather than `fetch`. Only `src/session/session.test.ts` replaces `fetch` itself, because what it tests is below the client.
 
 ## Code quality
 

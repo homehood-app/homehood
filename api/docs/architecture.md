@@ -11,6 +11,7 @@ api/
 │   │   ├── clock.py       # the time now
 │   │   ├── config.py      # settings
 │   │   ├── logging.py     # logging setup
+│   │   ├── network.py     # where a request comes from
 │   │   ├── database/
 │   │   │   ├── engine.py      # the engine, and how constraints are named
 │   │   │   ├── session.py     # the sessions and SessionDep
@@ -26,6 +27,7 @@ api/
 │   │   └── security/
 │   │       ├── passwords.py   # hashes of passwords
 │   │       ├── tokens.py      # access and refresh tokens
+│   │       └── hashes.py      # hashes with a key, and comparing them
 │   ├── locales/           # the translations, one folder for each language
 │   ├── modules/           # the domain, one package per module
 │   │   ├── accounts/      # the accounts themselves
@@ -33,7 +35,8 @@ api/
 │   │   │   ├── confirmation_codes/
 │   │   │   ├── sessions/
 │   │   │   └── sign_up/
-│   │   └── health/
+│   │   ├── health/
+│   │   └── rate_limits/   # how often something can be tried
 │   └── integrations/      # clients for outside services, one package each
 │       └── email/         # sends email: the client, and a provider per service
 ├── migrations/
@@ -61,7 +64,7 @@ api/
 
 A topic of `core/` with one file is that file. When it needs a second one it becomes a folder, and each file in it has one job and is named after it. Import from the file itself, such as `src.core.database.session`: the `__init__.py` files are empty.
 
-**`modules/`** holds the domain, divided by subject. See [below](#modules-and-subjects). Infrastructure, such as `health`, is a module too.
+**`modules/`** holds the domain, divided by subject. See [below](#modules-and-subjects). Infrastructure, such as `health` and `rate_limits`, are modules too.
 
 **`integrations/`** holds clients for services outside Homehood, such as email or push notifications. Modules use integrations. Integrations never import from modules.
 
@@ -72,6 +75,7 @@ A **subject** is one thing the API takes care of, such as the sessions of an acc
 | Subject | What it takes care of | Group in the contract |
 | --- | --- | --- |
 | `health` | Whether the API is running | Health |
+| `rate_limits` | How often something can be tried | |
 
 Every subject uses the same file names, and has only the files it needs:
 
@@ -85,7 +89,7 @@ Every subject uses the same file names, and has only the files it needs:
 | `exceptions.py` | The errors, each with its own `code` |
 | `dependencies.py` | FastAPI dependencies, such as building the service |
 
-A specific job gets a file named after it: `fields.py` in `accounts`, for what a name, an address and a password accept.
+A specific job gets a file named after it: `limits.py` for how often something can be tried, and `fields.py` in `accounts`, for what a name, an address and a password accept.
 
 ### Between subjects
 
@@ -195,6 +199,26 @@ The tables change only through the migrations in `migrations/versions/`. To chan
 | `pending_sign_ups` | Sign-ups that wait for their code. Erased after a day, when somebody else signs up |
 | `confirmation_codes` | The last code sent for a sign-up or for an account, as a keyed hash |
 
+## Limits on attempts
+
+`src/modules/rate_limits/` counts attempts in Postgres. See [the decision](decisions/0006-limit-attempts-in-postgres.md). Whoever goes past a limit gets a 429 with the code `too_many_attempts` and a `Retry-After` header, in seconds.
+
+These are technical protections, so they are here and not in the specs.
+
+A network is an IPv4 address or an IPv6 /64. No limit counts by account.
+
+Uses come back one at a time, never all together.
+
+### Behind a proxy
+
+The API sees the address of whoever connects to it. Behind a reverse proxy, that is the proxy, so everybody shares the limits of one network. To avoid it, set `FORWARDED_ALLOW_IPS` to the address of the proxy, or to its network, such as `172.18.0.0/16`. The server, uvicorn, then takes the client's address from the `X-Forwarded-For` header, and only on requests from there. Separate several with commas.
+
+- By default only a proxy on the same machine is trusted (`127.0.0.1`). From anywhere else the header is ignored, because anybody can send it.
+- Never set it to `*` or to a network that clients are in: they could choose their own address.
+- The API logs a warning when a request has that header and comes from an address it does not trust.
+
+In development, every request through the web app comes from Vite, so it shares the limits of one network. To start over, run `delete from rate_limits;` in `make db-shell`.
+
 ## Email
 
 `src/integrations/email/` sends email, in two parts:
@@ -237,6 +261,7 @@ The settings of the accounts:
 | Setting | Meaning |
 | --- | --- |
 | `AUTH_SECRET` | Required, with at least 32 characters. Signs the access tokens. Generate one with `openssl rand -base64 48`. Changing it signs nobody out |
+| `FORWARDED_ALLOW_IPS` | The proxies whose `X-Forwarded-For` header is trusted. Read by uvicorn, not by `config.py`. See [Behind a proxy](#behind-a-proxy) |
 
 The email settings say how the installation sends email:
 

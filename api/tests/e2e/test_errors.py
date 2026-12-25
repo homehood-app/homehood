@@ -1,12 +1,14 @@
 from collections.abc import AsyncIterator
+from datetime import timedelta
 
 import pytest
 from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 from pydantic import BaseModel, Field
 
-from src.core.errors.exceptions import ServiceUnavailableError, UnauthorizedError
+from src.core.errors.exceptions import UnauthorizedError
 from src.core.errors.handlers import register_exception_handlers
+from src.modules.rate_limits.exceptions import TooManyAttemptsError
 
 PORTUGUESE = {"Accept-Language": "pt-BR,pt;q=0.9,en;q=0.8"}
 
@@ -31,9 +33,7 @@ async def failing_client() -> AsyncIterator[AsyncClient]:
 
     @app.get("/busy")
     async def busy() -> None:
-        error = ServiceUnavailableError()
-        error.headers["Retry-After"] = "300"
-        raise error
+        raise TooManyAttemptsError(timedelta(minutes=5))
 
     @app.post("/people")
     async def add_person(person: Person) -> None: ...
@@ -143,3 +143,4 @@ async def test_an_error_can_have_headers_of_its_own(failing_client: AsyncClient)
 
     assert response.headers["Retry-After"] == "300"
     assert response.headers["Content-Language"] == "pt"
+    assert response.json()["error"]["message"].endswith("em 5 minutos.")

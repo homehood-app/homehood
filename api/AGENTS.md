@@ -20,6 +20,7 @@ Python 3.14 and FastAPI, with uv, ruff, ty and pytest ([decision](docs/decisions
 - Raise an `AppError` subclass from `src.core.errors.exceptions` for an error the client should see.
 - Give each error a `code` of its own, for clients to decide by, and a `message` for the person to read.
 - Write what people read in English, marked with `_` or `ngettext` from `src.core.i18n.texts`, then run `make messages` and translate it in the file of its module, in `src/locales/pt/`. Never write another language in the code. See [docs/architecture.md](docs/architecture.md#messages-and-languages).
+- A route that lets somebody guess a secret, or send email to an address they choose, uses a limit from `src.modules.rate_limits`. The client's address comes from `get_network` in `src.core.network`, never from a header.
 - Never log a password, code, token or email address.
 - Send every email in the language of the person, from `LanguageDep` in `src.core.i18n.language`.
 - Read configuration through `settings` from `src.core.config`, never from `os.environ` directly.

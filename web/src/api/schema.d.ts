@@ -107,8 +107,78 @@ export interface paths {
     /**
      * Get a new access token
      * @description Get a new access token, with the cookie that signing in left on this device.
+     *
+     *     When the account has a PIN on this device, it also takes the key it was opened with.
      */
     post: operations['refresh_session']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/sessions/{session_id}/open': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Open an account that has a PIN
+     * @description Open an account signed in on this device, with its PIN or its password.
+     *
+     *     It stays open until it is closed, or for 5 minutes after the person last used it.
+     */
+    post: operations['open_session']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/sessions/{session_id}/close': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Close an account that has a PIN
+     * @description Ask for the PIN again, in every tab. The account stays signed in on this device.
+     *
+     *     Call it when another account comes into use, and when the person stops using this one. It
+     *     changes nothing when the account has no PIN here, or is closed already.
+     */
+    post: operations['close_session']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/sessions/current/activity': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Say that the person is using the account
+     * @description Keep an account that has a PIN open for 5 more minutes.
+     *
+     *     No other request does it, because pages make requests on their own. Call it at most once a
+     *     minute, and only when the person did something since the last time.
+     */
+    post: operations['report_activity']
     delete?: never
     options?: never
     head?: never
@@ -150,6 +220,29 @@ export interface paths {
      * @description Sign another device out of the account, such as a phone that was lost.
      */
     delete: operations['sign_out_device']
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/sessions/current/pin': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Turn a PIN on
+     * @description Protect the account in use with a PIN, on this device and no other.
+     *
+     *     The account stays open with the key and the access token of the answer. The access tokens from
+     *     before stop working.
+     */
+    post: operations['turn_on_pin']
+    delete?: never
     options?: never
     head?: never
     patch?: never
@@ -367,6 +460,11 @@ export interface components {
        */
       email?: string | null
     }
+    /** NewPinRequest */
+    NewPinRequest: {
+      /** Pin */
+      pin: string
+    }
     /**
      * PendingSignUpResource
      * @description A sign-up that waits for its confirmation code. There is no account yet.
@@ -392,6 +490,24 @@ export interface components {
        * Format: uuid
        */
       sign_up_id: string
+    }
+    /**
+     * PinOrPasswordRequest
+     * @description What shows that it is the holder of the account: the PIN or the password, never both.
+     */
+    PinOrPasswordRequest: {
+      /** Pin */
+      pin?: string | null
+      /** Password */
+      password?: string | null
+    }
+    /** RefreshRequest */
+    RefreshRequest: {
+      /**
+       * Pin Key
+       * @description The one the account was opened with, when it has a PIN on this device.
+       */
+      pin_key?: string | null
     }
     /**
      * SentCodeResource
@@ -461,6 +577,11 @@ export interface components {
        */
       access_token_expires_in: number
       account: components['schemas']['AccountResource']
+      /**
+       * Pin Key
+       * @description Only when the account has a PIN on this device. Send it to refresh, and forget it when the tab closes, so that Homehood asks for the PIN when it is opened.
+       */
+      pin_key?: string | null
     }
   }
   responses: never
@@ -704,6 +825,15 @@ export interface operations {
           'application/json': components['schemas']['ErrorResource']
         }
       }
+      /** @description `pin_required`: the account has a PIN on this device, and it is closed. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResource']
+        }
+      }
     }
   }
   sign_in: {
@@ -784,6 +914,15 @@ export interface operations {
           'application/json': components['schemas']['ErrorResource']
         }
       }
+      /** @description `pin_required`: the account has a PIN on this device, and it is closed. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResource']
+        }
+      }
     }
   }
   refresh_session: {
@@ -795,7 +934,11 @@ export interface operations {
       }
       cookie?: never
     }
-    requestBody?: never
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['RefreshRequest'] | null
+      }
+    }
     responses: {
       /** @description Successful Response */
       200: {
@@ -806,7 +949,69 @@ export interface operations {
           'application/json': components['schemas']['SignedInResource']
         }
       }
-      /** @description The device is signed out of the account. */
+      /** @description `session_ended`: the device is signed out of the account. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResource']
+        }
+      }
+      /** @description `pin_required`: the account has a PIN on this device, and it is closed. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResource']
+        }
+      }
+      /** @description Some fields are not valid. */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResource']
+        }
+      }
+    }
+  }
+  open_session: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        session_id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['PinOrPasswordRequest']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['SignedInResource']
+        }
+      }
+      /** @description `wrong_pin`, `wrong_password`, or `pin_blocked`: after 5 wrong PINs in a row, only the password works. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResource']
+        }
+      }
+      /** @description `session_ended`: the device is signed out of the account. */
       401: {
         headers: {
           [name: string]: unknown
@@ -817,6 +1022,91 @@ export interface operations {
       }
       /** @description Some fields are not valid. */
       422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResource']
+        }
+      }
+      /** @description Too many attempts. The Retry-After header says how many seconds to wait. */
+      429: {
+        headers: {
+          /** @description In seconds. */
+          'Retry-After'?: number
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResource']
+        }
+      }
+    }
+  }
+  close_session: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        session_id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description `session_ended`: the device is signed out of the account. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResource']
+        }
+      }
+      /** @description Some fields are not valid. */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResource']
+        }
+      }
+    }
+  }
+  report_activity: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description The access token is missing or expired, or the device was signed out. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResource']
+        }
+      }
+      /** @description `pin_required`: the account has a PIN on this device, and it is closed. */
+      403: {
         headers: {
           [name: string]: unknown
         }
@@ -844,6 +1134,15 @@ export interface operations {
       }
       /** @description The access token is missing or expired, or the device was signed out. */
       401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResource']
+        }
+      }
+      /** @description `pin_required`: the account has a PIN on this device, and it is closed. */
+      403: {
         headers: {
           [name: string]: unknown
         }
@@ -880,8 +1179,77 @@ export interface operations {
           'application/json': components['schemas']['ErrorResource']
         }
       }
+      /** @description `pin_required`: the account has a PIN on this device, and it is closed. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResource']
+        }
+      }
       /** @description No such device is signed in to the account. */
       404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResource']
+        }
+      }
+      /** @description Some fields are not valid. */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResource']
+        }
+      }
+    }
+  }
+  turn_on_pin: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['NewPinRequest']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['SignedInResource']
+        }
+      }
+      /** @description The access token is missing or expired, or the device was signed out. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResource']
+        }
+      }
+      /** @description `pin_required`: the account has a PIN on this device, and it is closed. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResource']
+        }
+      }
+      /** @description `pin_already_on`: the account has a PIN on this device. */
+      409: {
         headers: {
           [name: string]: unknown
         }
@@ -927,6 +1295,15 @@ export interface operations {
           'application/json': components['schemas']['ErrorResource']
         }
       }
+      /** @description `pin_required`: the account has a PIN on this device, and it is closed. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResource']
+        }
+      }
     }
   }
   send_email_confirmation_code: {
@@ -949,6 +1326,15 @@ export interface operations {
       }
       /** @description The access token is missing or expired, or the device was signed out. */
       401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResource']
+        }
+      }
+      /** @description `pin_required`: the account has a PIN on this device, and it is closed. */
+      403: {
         headers: {
           [name: string]: unknown
         }
@@ -1020,6 +1406,15 @@ export interface operations {
       }
       /** @description The access token is missing or expired, or the device was signed out. */
       401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResource']
+        }
+      }
+      /** @description `pin_required`: the account has a PIN on this device, and it is closed. */
+      403: {
         headers: {
           [name: string]: unknown
         }

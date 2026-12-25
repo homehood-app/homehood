@@ -24,6 +24,9 @@ msgstr "Esse e-mail já está confirmado."
 msgid "The email or the password is wrong. Check both and try again."
 msgstr "O e-mail ou a senha está errado. Confira os dois e tente de novo."
 
+msgid "The password is wrong. Check it and try again."
+msgstr "A senha está errada. Confira e tente de novo."
+
 msgid "This account already has a PIN on this device."
 msgstr "Esta conta já tem um PIN neste aparelho."
 

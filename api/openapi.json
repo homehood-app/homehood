@@ -313,6 +313,16 @@
                 }
               }
             }
+          },
+          "403": {
+            "description": "`pin_required`: the account has a PIN on this device, and it is closed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -409,6 +419,16 @@
                 }
               }
             }
+          },
+          "403": {
+            "description": "`pin_required`: the account has a PIN on this device, and it is closed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -424,7 +444,7 @@
           "Sessions"
         ],
         "summary": "Get a new access token",
-        "description": "Get a new access token, with the cookie that signing in left on this device.",
+        "description": "Get a new access token, with the cookie that signing in left on this device.\n\nWhen the account has a PIN on this device, it also takes the key it was opened with.",
         "operationId": "refresh_session",
         "parameters": [
           {
@@ -438,6 +458,23 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/RefreshRequest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Data"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -450,7 +487,17 @@
             }
           },
           "401": {
-            "description": "The device is signed out of the account.",
+            "description": "`session_ended`: the device is signed out of the account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`pin_required`: the account has a PIN on this device, and it is closed.",
             "content": {
               "application/json": {
                 "schema": {
@@ -472,6 +519,185 @@
         }
       }
     },
+    "/sessions/{session_id}/open": {
+      "post": {
+        "tags": [
+          "Sessions"
+        ],
+        "summary": "Open an account that has a PIN",
+        "description": "Open an account signed in on this device, with its PIN or its password.\n\nIt stays open until it is closed, or for 5 minutes after the person last used it.",
+        "operationId": "open_session",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Session Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PinOrPasswordRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignedInResource"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`wrong_pin`, `wrong_password`, or `pin_blocked`: after 5 wrong PINs in a row, only the password works.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`session_ended`: the device is signed out of the account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Some fields are not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many attempts. The Retry-After header says how many seconds to wait.",
+            "headers": {
+              "Retry-After": {
+                "description": "In seconds.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sessions/{session_id}/close": {
+      "post": {
+        "tags": [
+          "Sessions"
+        ],
+        "summary": "Close an account that has a PIN",
+        "description": "Ask for the PIN again, in every tab. The account stays signed in on this device.\n\nCall it when another account comes into use, and when the person stops using this one. It\nchanges nothing when the account has no PIN here, or is closed already.",
+        "operationId": "close_session",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "`session_ended`: the device is signed out of the account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Some fields are not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sessions/current/activity": {
+      "post": {
+        "tags": [
+          "Sessions"
+        ],
+        "summary": "Say that the person is using the account",
+        "description": "Keep an account that has a PIN open for 5 more minutes.\n\nNo other request does it, because pages make requests on their own. Call it at most once a\nminute, and only when the person did something since the last time.",
+        "operationId": "report_activity",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "The access token is missing or expired, or the device was signed out.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`pin_required`: the account has a PIN on this device, and it is closed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "AccessToken": []
+          }
+        ]
+      }
+    },
     "/sessions/current": {
       "delete": {
         "tags": [
@@ -486,6 +712,16 @@
           },
           "401": {
             "description": "The access token is missing or expired, or the device was signed out.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`pin_required`: the account has a PIN on this device, and it is closed.",
             "content": {
               "application/json": {
                 "schema": {
@@ -541,6 +777,16 @@
               }
             }
           },
+          "403": {
+            "description": "`pin_required`: the account has a PIN on this device, and it is closed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          },
           "404": {
             "description": "No such device is signed in to the account.",
             "content": {
@@ -564,6 +810,83 @@
         }
       }
     },
+    "/sessions/current/pin": {
+      "post": {
+        "tags": [
+          "PIN"
+        ],
+        "summary": "Turn a PIN on",
+        "description": "Protect the account in use with a PIN, on this device and no other.\n\nThe account stays open with the key and the access token of the answer. The access tokens from\nbefore stop working.",
+        "operationId": "turn_on_pin",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewPinRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignedInResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The access token is missing or expired, or the device was signed out.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`pin_required`: the account has a PIN on this device, and it is closed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`pin_already_on`: the account has a PIN on this device.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Some fields are not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "AccessToken": []
+          }
+        ]
+      }
+    },
     "/account": {
       "get": {
         "tags": [
@@ -585,6 +908,16 @@
           },
           "401": {
             "description": "The access token is missing or expired, or the device was signed out.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`pin_required`: the account has a PIN on this device, and it is closed.",
             "content": {
               "application/json": {
                 "schema": {
@@ -622,6 +955,16 @@
           },
           "401": {
             "description": "The access token is missing or expired, or the device was signed out.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`pin_required`: the account has a PIN on this device, and it is closed.",
             "content": {
               "application/json": {
                 "schema": {
@@ -717,6 +1060,16 @@
           },
           "401": {
             "description": "The access token is missing or expired, or the device was signed out.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`pin_required`: the account has a PIN on this device, and it is closed.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1016,6 +1369,20 @@
         ],
         "title": "NewCodeRequest"
       },
+      "NewPinRequest": {
+        "properties": {
+          "pin": {
+            "type": "string",
+            "pattern": "^[0-9]{4}$",
+            "title": "Pin"
+          }
+        },
+        "type": "object",
+        "required": [
+          "pin"
+        ],
+        "title": "NewPinRequest"
+      },
       "PendingSignUpResource": {
         "properties": {
           "email": {
@@ -1048,6 +1415,60 @@
         ],
         "title": "PendingSignUpResource",
         "description": "A sign-up that waits for its confirmation code. There is no account yet."
+      },
+      "PinOrPasswordRequest": {
+        "properties": {
+          "pin": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9]{4}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pin"
+          },
+          "password": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 256,
+                "format": "password",
+                "writeOnly": true
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Password"
+          }
+        },
+        "type": "object",
+        "title": "PinOrPasswordRequest",
+        "description": "What shows that it is the holder of the account: the PIN or the password, never both."
+      },
+      "RefreshRequest": {
+        "properties": {
+          "pin_key": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64,
+                "format": "password",
+                "writeOnly": true
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pin Key",
+            "description": "The one the account was opened with, when it has a PIN on this device."
+          }
+        },
+        "type": "object",
+        "title": "RefreshRequest"
       },
       "SentCodeResource": {
         "properties": {
@@ -1150,6 +1571,18 @@
           },
           "account": {
             "$ref": "#/components/schemas/AccountResource"
+          },
+          "pin_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pin Key",
+            "description": "Only when the account has a PIN on this device. Send it to refresh, and forget it when the tab closes, so that Homehood asks for the PIN when it is opened."
           }
         },
         "type": "object",
@@ -1177,7 +1610,11 @@
     },
     {
       "name": "Sessions",
-      "description": "Sign in and out, and manage the devices signed in."
+      "description": "Sign in and out, switch accounts, and manage the devices signed in."
+    },
+    {
+      "name": "PIN",
+      "description": "Protect the account in use with a PIN, on this device."
     },
     {
       "name": "Account",

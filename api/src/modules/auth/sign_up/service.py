@@ -67,7 +67,7 @@ class SignUpService:
         if not self.settings.confirms_email:
             account = Account(name=data.name, email=data.email, password_hash=password_hash)
             await self.accounts.create(account)
-            return await self.sessions.open(account, device)
+            return await self.sessions.start(account, device)
 
         sign_up = PendingSignUp(name=data.name, email=data.email, password_hash=password_hash)
         # Nothing is saved when the email cannot be sent, so the person just tries again.
@@ -109,7 +109,7 @@ class SignUpService:
         )
         await self.session.delete(sign_up)
         await self.accounts.create(account)
-        return await self.sessions.open(account, device)
+        return await self.sessions.start(account, device)
 
     async def _wait_for(self, code: str, sign_up: PendingSignUp) -> WaitingForCode:
         """Save a sign-up with the code that was sent to it."""

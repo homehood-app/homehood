@@ -36,6 +36,7 @@ api/
 │   │   ├── auth/          # a module with several subjects
 │   │   │   ├── confirmation_codes/
 │   │   │   ├── email_confirmation/
+│   │   │   ├── pin_setup/
 │   │   │   ├── pins/
 │   │   │   ├── sessions/
 │   │   │   └── sign_up/
@@ -80,8 +81,9 @@ A **subject** is one thing the API takes care of, such as the sessions of an acc
 | --- | --- | --- |
 | `accounts` | The accounts themselves | Account |
 | `auth/sign_up` | Signing up, until there is an account | Sign-up |
-| `auth/sessions` | Signing in and out, and the devices signed in | Sessions |
-| `auth/pins` | Keeping PINs and checking them, and what is open, for `sessions` | |
+| `auth/sessions` | Signing in and out, the devices signed in, and opening and closing the accounts of one device | Sessions |
+| `auth/pins` | Keeping PINs and checking them, and what is open, for `sessions` and `pin_setup` | |
+| `auth/pin_setup` | Turning a PIN on | PIN |
 | `auth/confirmation_codes` | Sending codes by email and checking them, for whoever needs one | |
 | `auth/email_confirmation` | Confirming the address of an account that already exists | Email confirmation |
 | `health` | Whether the API is running | Health |
@@ -104,8 +106,8 @@ A specific job gets a file named after it: `limits.py` for how often something c
 ### Between subjects
 
 - A subject uses another one through its service. It never calls its routes.
-- Only a subject's own service writes to its tables. Another one may receive its entities, and read them in a join when that saves a query: `sessions` does it with `accounts`, on every request.
-- Dependencies go one way: `sign_up` uses `sessions`, `confirmation_codes` and `accounts`, `email_confirmation` uses `confirmation_codes` and `accounts`, and `sessions` uses `accounts`. The exception is the routers: any of them may ask `auth.sessions` for `CurrentAccountDep`.
+- Only a subject's own service writes to its tables. Another one may receive its entities, and read them in a join when that saves a query: `sessions` does it with `accounts` and `pins`, on every request.
+- Dependencies go one way: `sign_up` uses `sessions`, `confirmation_codes` and `accounts`, `email_confirmation` uses `confirmation_codes` and `accounts`, `pin_setup` uses `sessions` and `pins`, and `sessions` uses `pins` and `accounts`. `pins` knows only the ids of the sessions. The exception is the routers: any of them may ask `auth.sessions` for `CurrentAccountDep`.
 
 ### Adding a subject
 
@@ -144,7 +146,7 @@ class EmailInUseError(ConflictError):
     message = _("This email already has an account.")
 ```
 
-`ErrorResource` describes that shape. To show errors in the contract, declare them on the route: `responses=errors(SIGNED_OUT | {404: "No such task."})`. `errors()` and the ones that many routes have are in `src/core/errors/contract.py`.
+`ErrorResource` describes that shape. To show errors in the contract, declare them on the route: `responses=errors(ACCOUNT_IN_USE | {404: "No such task."})`. `errors()` and the ones that many routes have are in `src/core/errors/contract.py`.
 
 ## Messages and languages
 
@@ -200,9 +202,9 @@ The tables change only through the migrations in `migrations/versions/`. To chan
 
 ## Accounts and signing in
 
-`src/modules/accounts/` holds the accounts, and `src/modules/auth/` how people get one and prove it is theirs: signing up, signing in, the devices signed in, and confirming an email address. The rules are in [the specs](../../specs/modules/accounts/rules.md), and the reasons for the design in [the decision](decisions/0005-sign-in-with-access-tokens-and-sessions.md).
+`src/modules/accounts/` holds the accounts, and `src/modules/auth/` how people get one and prove it is theirs: signing up, signing in, the devices signed in, PINs, and confirming an email address. The rules are in [the specs](../../specs/modules/accounts/rules.md), and the reasons for the design in [the decision](decisions/0005-sign-in-with-access-tokens-and-sessions.md).
 
-A route that needs somebody signed in asks for their account, and answers 401 without one:
+A route that needs somebody signed in asks for their account. It answers 401 without one, and 403 when the account has a PIN on the device and is closed:
 
 ```python
 async def list_tasks(
@@ -214,7 +216,7 @@ async def list_tasks(
 - **The refresh token** comes in a cookie that scripts cannot read, one cookie for each account signed in on the browser. `POST /sessions/{session_id}/refresh` exchanges it for a new one, with a new access token. The client remembers the `session_id`, which is not a secret.
 - **A session** is a row in `device_sessions`: one account on one device. Every request checks that it still exists, so signing a device out takes effect at once. `DELETE /sessions` signs them all out of the account.
 
-When a request answers 401, the client refreshes and tries again. When the refresh answers 401, the device is signed out.
+When a request answers 401, the client refreshes and tries again. When the refresh answers 401, the device is signed out. A 403 with the code `pin_required` is neither: the device is still signed in, and [the person has to open the account](#several-accounts-and-pins).
 
 Where the installation confirms email addresses, `POST /sign-up` returns `waiting_for_code` instead of `signed_in`, and the account exists only after `POST /sign-up/confirm`. Until then there is no account and no session, so the client keeps the `sign_up_id` of the answer and sends it to continue that sign-up. The email address would not do: several people may be signing up with the same one.
 
@@ -226,6 +228,23 @@ Where the installation confirms email addresses, `POST /sign-up` returns `waitin
 | `pending_sign_ups` | Sign-ups that wait for their code. Erased after a day, when somebody else signs up |
 | `confirmation_codes` | The last code sent for a sign-up or for an account, as a keyed hash |
 
+### Several accounts and PINs
+
+A device can be signed in to several accounts, each with its own session and cookie. Which one is in use is up to the client: the API only sees whose access token comes with each request.
+
+An account can have a PIN on a device. The API enforces it, so the cookie alone does not get past it. See [the decision](decisions/0009-enforce-pins-in-the-api.md).
+
+- **Closed or open.** A session with a PIN is closed until somebody opens it with the PIN or the password, at `POST /sessions/{session_id}/open`. While it is closed, refreshing and every route that asks for the account answer 403, with the code `pin_required`.
+- **The key.** Opening gives a `pin_key`, which goes in the body of each refresh. Turning a PIN on and signing in again give one too. The web app keeps it for as long as the tab, so opening Homehood asks for the PIN.
+- **An access token belongs to one opening** and ends with it, even with minutes left.
+- **Several tabs** share one opening: whoever opens an account that is open already gets the same key. Closing it closes it in all of them.
+- **Without use for 5 minutes, it closes.** Requests do not count, because pages make them on their own. The client says that the person is there with `POST /sessions/current/activity`: at most once a minute, and only when they did something since the last time. It should also say so at the end of a minute that had activity, or the account could close up to a minute early.
+- **`POST /sessions/{session_id}/close`** closes it at once. The client calls it when another account comes into use, and when the page had no activity for 5 minutes in any tab.
+- **5 wrong PINs in a row** make the PIN stop working, with the code `pin_blocked`, until somebody gives the password.
+- **Signing in again** on the same device replaces the session, and the PIN moves to the new one, already open. Signing out erases it.
+
+Minor accounts do not exist in the API yet, and neither do their rules: the 5 minutes that a minor account waits after 5 wrong PINs, and the guardian who removes a PIN. They have no password, so nothing takes one in place of their PIN.
+
 ## Limits on attempts
 
 `src/modules/rate_limits/` counts attempts in Postgres. See [the decision](decisions/0006-limit-attempts-in-postgres.md). Whoever goes past a limit gets a 429 with the code `too_many_attempts` and a `Retry-After` header, in seconds.
@@ -234,9 +253,9 @@ These are technical protections, so they are here and not in the specs. The numb
 
 | What | For | In a row | Then one more every |
 | --- | --- | --- | --- |
-| Failing to sign in | One address, from one network | 10 | 5 minutes |
-| Failing to sign in | One address, from anywhere | 100 | 1 minute |
-| Failing to sign in | One network, to any address | 50 | 1 minute |
+| Failing to sign in, or a wrong password in place of a PIN | One address, from one network | 10 | 5 minutes |
+| The same | One address, from anywhere | 100 | 1 minute |
+| The same | One network, to any address | 50 | 1 minute |
 | Signing up, or asking for a code | One network | 20 | 5 minutes |
 | Getting a code by email | One address | 5 | 30 minutes |
 | Trying a wrong code | One network | 20 | 5 minutes |

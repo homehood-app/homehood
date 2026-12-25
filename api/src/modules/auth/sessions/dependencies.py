@@ -1,4 +1,5 @@
 from typing import Annotated
+from uuid import UUID
 
 from fastapi import Depends, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
@@ -8,7 +9,9 @@ from src.core.database.session import SessionDep
 from src.core.errors.exceptions import UnauthorizedError
 from src.modules.accounts.dependencies import AccountsServiceDep
 from src.modules.accounts.entities import Account
+from src.modules.auth.pins.dependencies import PinsServiceDep
 from src.modules.auth.sessions.cookies import SessionCookies
+from src.modules.auth.sessions.exceptions import SessionEndedError
 from src.modules.auth.sessions.service import Device, SessionsService, SignedIn
 from src.modules.rate_limits.dependencies import RateLimitsServiceDep
 
@@ -32,10 +35,24 @@ def get_device(request: Request, cookies: SessionCookiesDep) -> Device:
 DeviceDep = Annotated[Device, Depends(get_device)]
 
 
+def get_refresh_token(session_id: UUID, device: DeviceDep) -> str:
+    """Give the refresh token this device holds for the session in the path."""
+    refresh_token = device.refresh_tokens.get(session_id)
+    if refresh_token is None:
+        raise SessionEndedError
+    return refresh_token
+
+
+RefreshTokenDep = Annotated[str, Depends(get_refresh_token)]
+
+
 def get_sessions_service(
-    session: SessionDep, accounts: AccountsServiceDep, rate_limits: RateLimitsServiceDep
+    session: SessionDep,
+    accounts: AccountsServiceDep,
+    pins: PinsServiceDep,
+    rate_limits: RateLimitsServiceDep,
 ) -> SessionsService:
-    return SessionsService(session, accounts=accounts, rate_limits=rate_limits)
+    return SessionsService(session, accounts=accounts, pins=pins, rate_limits=rate_limits)
 
 
 SessionsServiceDep = Annotated[SessionsService, Depends(get_sessions_service)]

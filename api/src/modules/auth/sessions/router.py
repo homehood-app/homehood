@@ -2,20 +2,27 @@ from uuid import UUID
 
 from fastapi import APIRouter, Response, status
 
-from src.core.errors.contract import INVALID, SIGNED_OUT, TOO_MANY, errors
+from src.core.errors.contract import ACCOUNT_IN_USE, CLOSED, INVALID, TOO_MANY, errors
 from src.core.network import NetworkDep
+from src.modules.auth.pins.exceptions import WRONG_PROOF
+from src.modules.auth.pins.requests import PinOrPasswordRequest
 from src.modules.auth.sessions.dependencies import (
     CurrentAccountDep,
     DeviceDep,
+    RefreshTokenDep,
     SessionCookiesDep,
     SessionsServiceDep,
     SignedInDep,
 )
-from src.modules.auth.sessions.exceptions import SessionEndedError
-from src.modules.auth.sessions.requests import SignInRequest
-from src.modules.auth.sessions.resources import DeviceResource, SignedInResource
+from src.modules.auth.sessions.requests import RefreshRequest, SignInRequest
+from src.modules.auth.sessions.resources import (
+    DeviceResource,
+    SignedInResource,
+)
 
 router = APIRouter(prefix="/sessions", tags=["Sessions"])
+
+ENDED = {401: "`session_ended`: the device is signed out of the account."}
 
 
 @router.post(
@@ -41,31 +48,88 @@ async def sign_in(
 @router.post(
     "/{session_id}/refresh",
     summary="Get a new access token",
-    responses=errors({401: "The device is signed out of the account."} | INVALID),
+    responses=errors(ENDED | CLOSED | INVALID),
 )
 async def refresh_session(
     session_id: UUID,
-    device: DeviceDep,
+    refresh_token: RefreshTokenDep,
     service: SessionsServiceDep,
     cookies: SessionCookiesDep,
     response: Response,
+    data: RefreshRequest | None = None,
 ) -> SignedInResource:
-    """Get a new access token, with the cookie that signing in left on this device."""
-    refresh_token = device.refresh_tokens.get(session_id)
-    if refresh_token is None:
-        raise SessionEndedError
-    try:
-        opened = await service.refresh(session_id, refresh_token)
-    except SessionEndedError as error:
-        # The cookie is no longer good for anything.
-        cookies.delete(response, session_id)
-        error.headers["set-cookie"] = response.headers["set-cookie"]
-        raise
+    """Get a new access token, with the cookie that signing in left on this device.
+
+    When the account has a PIN on this device, it also takes the key it was opened with.
+    """
+    pin_key = data.pin_key.get_secret_value() if data and data.pin_key else None
+    with cookies.delete_if_ended(session_id):
+        opened = await service.refresh(session_id, refresh_token, pin_key)
     cookies.keep(response, opened)
     return SignedInResource.of(opened)
 
 
-@router.get("", summary="List the devices signed in", responses=errors(SIGNED_OUT))
+@router.post(
+    "/{session_id}/open",
+    summary="Open an account that has a PIN",
+    responses=errors(WRONG_PROOF | ENDED | INVALID | TOO_MANY),
+)
+async def open_session(
+    session_id: UUID,
+    data: PinOrPasswordRequest,
+    refresh_token: RefreshTokenDep,
+    network: NetworkDep,
+    service: SessionsServiceDep,
+    cookies: SessionCookiesDep,
+    response: Response,
+) -> SignedInResource:
+    """Open an account signed in on this device, with its PIN or its password.
+
+    It stays open until it is closed, or for 5 minutes after the person last used it.
+    """
+    with cookies.delete_if_ended(session_id):
+        opened = await service.open(session_id, refresh_token, data, network)
+    cookies.keep(response, opened)
+    return SignedInResource.of(opened)
+
+
+@router.post(
+    "/{session_id}/close",
+    summary="Close an account that has a PIN",
+    status_code=status.HTTP_204_NO_CONTENT,
+    responses=errors(ENDED | INVALID),
+)
+async def close_session(
+    session_id: UUID,
+    refresh_token: RefreshTokenDep,
+    service: SessionsServiceDep,
+    cookies: SessionCookiesDep,
+) -> None:
+    """Ask for the PIN again, in every tab. The account stays signed in on this device.
+
+    Call it when another account comes into use, and when the person stops using this one. It
+    changes nothing when the account has no PIN here, or is closed already.
+    """
+    with cookies.delete_if_ended(session_id):
+        await service.close(session_id, refresh_token)
+
+
+@router.post(
+    "/current/activity",
+    summary="Say that the person is using the account",
+    status_code=status.HTTP_204_NO_CONTENT,
+    responses=errors(ACCOUNT_IN_USE),
+)
+async def report_activity(signed_in: SignedInDep, service: SessionsServiceDep) -> None:
+    """Keep an account that has a PIN open for 5 more minutes.
+
+    No other request does it, because pages make requests on their own. Call it at most once a
+    minute, and only when the person did something since the last time.
+    """
+    await service.keep_open(signed_in)
+
+
+@router.get("", summary="List the devices signed in", responses=errors(ACCOUNT_IN_USE))
 async def list_devices(signed_in: SignedInDep, service: SessionsServiceDep) -> list[DeviceResource]:
     """List the devices signed in to the account, the last used first."""
     return [
@@ -78,7 +142,7 @@ async def list_devices(signed_in: SignedInDep, service: SessionsServiceDep) -> l
     "",
     summary="Sign out of every device",
     status_code=status.HTTP_204_NO_CONTENT,
-    responses=errors(SIGNED_OUT),
+    responses=errors(ACCOUNT_IN_USE),
 )
 async def sign_out_everywhere(
     signed_in: SignedInDep,
@@ -96,7 +160,7 @@ async def sign_out_everywhere(
     "/current",
     summary="Sign out of this device",
     status_code=status.HTTP_204_NO_CONTENT,
-    responses=errors(SIGNED_OUT),
+    responses=errors(ACCOUNT_IN_USE),
 )
 async def sign_out(
     signed_in: SignedInDep,
@@ -114,7 +178,9 @@ async def sign_out(
     "/{session_id}",
     summary="Sign out of another device",
     status_code=status.HTTP_204_NO_CONTENT,
-    responses=errors(SIGNED_OUT | {404: "No such device is signed in to the account."} | INVALID),
+    responses=errors(
+        ACCOUNT_IN_USE | {404: "No such device is signed in to the account."} | INVALID
+    ),
 )
 async def sign_out_device(
     session_id: UUID, account: CurrentAccountDep, service: SessionsServiceDep

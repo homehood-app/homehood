@@ -22,6 +22,7 @@ from tests.e2e.helpers import (
     refresh,
     sign_in,
     sign_up,
+    sign_up_with_pin,
 )
 
 
@@ -389,6 +390,8 @@ async def test_the_devices_of_somebody_else_cannot_be_signed_out(
         ("DELETE", "/sessions"),
         ("DELETE", "/sessions/current"),
         ("DELETE", "/sessions/0198c0de-0000-7000-8000-000000000000"),
+        ("POST", "/sessions/current/activity"),
+        ("POST", "/sessions/current/pin"),
         ("POST", "/account/email-confirmation/code"),
         ("POST", "/account/email-confirmation"),
     ],
@@ -399,6 +402,18 @@ async def test_the_cookie_alone_opens_no_route(client: AsyncClient, method: str,
     response = await client.request(method, path, json={"code": "123456"})
 
     assert response.status_code == 401
+
+
+async def test_a_form_from_another_site_cannot_open_an_account(client: AsyncClient) -> None:
+    ana = await sign_up_with_pin(client)
+
+    response = await client.post(
+        f"/sessions/{ana['session_id']}/open",
+        content='{"pin": "2580"}',
+        headers={"Content-Type": "text/plain"},
+    )
+
+    assert response.status_code == 422
 
 
 async def test_a_form_from_another_site_cannot_sign_in(client: AsyncClient) -> None:

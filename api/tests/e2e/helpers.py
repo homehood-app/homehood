@@ -11,6 +11,8 @@ from src.integrations.email.providers.base import EmailProvider
 
 EMAIL = "ana@example.com"
 PASSWORD = "correct horse"
+PIN = "2580"
+WRONG_PIN = "0852"
 
 
 class Inbox(EmailProvider):
@@ -63,9 +65,28 @@ async def sign_in(client: AsyncClient, **changes: Any) -> Response:
     return await client.post("/sessions", json={"email": EMAIL, "password": PASSWORD, **changes})
 
 
-async def refresh(client: AsyncClient, signed_in: dict[str, Any]) -> Response:
-    return await client.post(f"/sessions/{signed_in['session_id']}/refresh")
+async def refresh(client: AsyncClient, signed_in: dict[str, Any], **data: Any) -> Response:
+    return await client.post(f"/sessions/{signed_in['session_id']}/refresh", json=data or None)
 
 
 async def get_account(client: AsyncClient, signed_in: dict[str, Any]) -> Response:
     return await client.get("/account", headers=bearer(signed_in))
+
+
+async def turn_on_pin(client: AsyncClient, signed_in: dict[str, Any], pin: str = PIN) -> Response:
+    return await client.post("/sessions/current/pin", headers=bearer(signed_in), json={"pin": pin})
+
+
+async def sign_up_with_pin(client: AsyncClient, **changes: Any) -> dict[str, Any]:
+    """Sign up and turn a PIN on. Gives what the device has afterwards, with the account open."""
+    response = await turn_on_pin(client, (await sign_up(client, **changes)).json())
+    assert response.status_code == 201
+    return response.json()
+
+
+async def open_account(client: AsyncClient, signed_in: dict[str, Any], **proof: str) -> Response:
+    return await client.post(f"/sessions/{signed_in['session_id']}/open", json=proof)
+
+
+async def close_account(client: AsyncClient, signed_in: dict[str, Any]) -> Response:
+    return await client.post(f"/sessions/{signed_in['session_id']}/close")

@@ -18,14 +18,22 @@ class SignedInResource(BaseModel):
     access_token: str
     access_token_expires_in: int = Field(description="In seconds.")
     account: AccountResource
+    pin_key: str | None = Field(
+        default=None,
+        description="Only when the account has a PIN on this device. Send it to refresh, and "
+        "forget it when the tab closes, so that Homehood asks for the PIN when it is opened.",
+    )
 
     @classmethod
     def of(cls, opened: OpenedSession) -> Self:
+        opening = opened.opening
+        token = AccessToken(opened.account.id, opened.session.id, opening.id if opening else None)
         return cls(
             session_id=opened.session.id,
-            access_token=create_access_token(AccessToken(opened.account.id, opened.session.id)),
+            access_token=create_access_token(token),
             access_token_expires_in=int(ACCESS_TOKEN_LIFETIME.total_seconds()),
             account=AccountResource.of(opened.account),
+            pin_key=opening.key if opening else None,
         )
 
 

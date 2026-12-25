@@ -1,6 +1,6 @@
 from fastapi import APIRouter
 
-from src.core.errors.contract import EMAIL_NOT_SENT, INVALID, SIGNED_OUT, TOO_MANY, errors
+from src.core.errors.contract import ACCOUNT_IN_USE, EMAIL_NOT_SENT, INVALID, TOO_MANY, errors
 from src.core.i18n.language import LanguageDep
 from src.core.network import NetworkDep
 from src.modules.accounts.resources import AccountResource
@@ -20,7 +20,7 @@ NOTHING_TO_CONFIRM = {
 @router.post(
     "/code",
     summary="Send a code to the account's address",
-    responses=errors(SIGNED_OUT | NOTHING_TO_CONFIRM | TOO_MANY | EMAIL_NOT_SENT),
+    responses=errors(ACCOUNT_IN_USE | NOTHING_TO_CONFIRM | TOO_MANY | EMAIL_NOT_SENT),
 )
 async def send_email_confirmation_code(
     account: CurrentAccountDep,
@@ -35,7 +35,7 @@ async def send_email_confirmation_code(
 @router.post(
     "",
     summary="Confirm the account's address",
-    responses=errors(WRONG_CODE | SIGNED_OUT | NOTHING_TO_CONFIRM | INVALID | TOO_MANY),
+    responses=errors(WRONG_CODE | ACCOUNT_IN_USE | NOTHING_TO_CONFIRM | INVALID | TOO_MANY),
 )
 async def confirm_email(
     data: CodeRequest,

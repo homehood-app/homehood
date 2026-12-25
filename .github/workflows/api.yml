@@ -59,6 +59,9 @@ jobs:
       - name: Lint
         run: uv run ruff check
 
+      - name: Check that the translations are complete
+        run: uv run python -m scripts.messages --check
+
       - name: Check types
         run: uv run ty check
 

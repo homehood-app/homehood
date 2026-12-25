@@ -3,8 +3,8 @@ import asyncio
 from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
-from src.core.errors.exceptions import ServiceUnavailableError
 from src.core.logging import get_logger
+from src.modules.health.exceptions import DatabaseUnavailableError
 
 # Whoever polls readiness needs an answer soon, even when the database hangs.
 DATABASE_TIMEOUT_SECONDS = 5
@@ -17,7 +17,7 @@ class HealthService:
         self.session = session
 
     async def check_readiness(self) -> None:
-        """Raise ServiceUnavailableError when the API cannot reach its database."""
+        """Raise DatabaseUnavailableError when the API cannot reach its database."""
         try:
             async with asyncio.timeout(DATABASE_TIMEOUT_SECONDS):
                 await self.session.exec(select(1))
@@ -25,4 +25,4 @@ class HealthService:
         # them means the same thing here.
         except Exception as error:
             logger.warning("The database is not reachable: %r", error)
-            raise ServiceUnavailableError("The database is not reachable.") from error
+            raise DatabaseUnavailableError from error

@@ -17,6 +17,9 @@ Python 3.14 and FastAPI, with uv, ruff, ty and pytest ([decision](docs/decisions
 - Every route returns a Pydantic model, so the contract is fully typed.
 - A route function's name becomes its operation id, so keep route function names unique across the API.
 - Raise an `AppError` subclass from `src.core.errors.exceptions` for an error the client should see.
+- Give each error a `code` of its own, for clients to decide by, and a `message` for the person to read.
+- Write what people read in English, marked with `_` or `ngettext` from `src.core.i18n.texts`, then run `make messages` and translate it in the file of its module, in `src/locales/pt/`. Never write another language in the code. See [docs/architecture.md](docs/architecture.md#messages-and-languages).
+- Send every email in the language of the person, from `LanguageDep` in `src.core.i18n.language`.
 - Read configuration through `settings` from `src.core.config`, never from `os.environ` directly.
 - Send email through `EmailClientDep` from `src.integrations.email.dependencies`, and only when `settings.sends_email` is true.
 - Every route has an end-to-end test in `tests/e2e/`, in the same place as its subject.

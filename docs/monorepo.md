@@ -96,7 +96,7 @@ Each codebase has its own workflow in `.github/workflows/`, and each runs only w
 
 | Workflow | Runs when these change | Checks |
 | --- | --- | --- |
-| `api.yml` | `api/` | formatting, lint, types, tests, `openapi.json` is up to date |
+| `api.yml` | `api/` | formatting, lint, translations, types, tests, `openapi.json` is up to date |
 | `web.yml` | `web/`, `api/openapi.json`, the pnpm workspace files | formatting, lint, types, tests, build, API types are up to date |
 | `docker.yml` | the Dockerfiles, `compose.yaml` | the development images build |
 

@@ -9,6 +9,7 @@ from fastapi.routing import APIRoute
 from src.core.config import settings
 from src.core.database.engine import engine
 from src.core.errors.handlers import register_exception_handlers
+from src.core.i18n.catalogs import load_catalogs
 from src.core.logging import setup_logging
 from src.modules.health.router import router as health_router
 
@@ -26,6 +27,7 @@ async def lifespan(_: FastAPI) -> AsyncGenerator[None]:
 
 def create_app() -> FastAPI:
     setup_logging()
+    load_catalogs()
 
     app = FastAPI(
         title=settings.app_name,

@@ -10,7 +10,7 @@ WEB := docker compose run --rm --no-deps web
 web = $(WEB) sh -c 'pnpm install --frozen-lockfile --reporter=silent && pnpm --filter web $(1)'
 
 .DEFAULT_GOAL := help
-.PHONY: help up logs down build check lint format typecheck test api-types migrate makemigrations downgrade db-shell
+.PHONY: help up logs down build check lint format typecheck test api-types messages migrate makemigrations downgrade db-shell
 
 # The description of a new migration, and how far `make downgrade` goes back.
 m ?=
@@ -36,8 +36,8 @@ build: ## Rebuild the development images
 
 check: lint typecheck test ## Run every check CI runs
 
-lint: ## Lint and check formatting
-	$(API) sh -c 'uv run ruff check && uv run ruff format --check'
+lint: ## Lint, and check formatting and the API's translations
+	$(API) sh -c 'uv run ruff check && uv run ruff format --check && uv run python -m scripts.messages --check'
 	$(call web,lint) && $(call web,format:check)
 
 format: ## Fix formatting and the lint issues that can be fixed automatically
@@ -56,6 +56,9 @@ test: ## Run the tests, the API's against its own test database
 api-types: ## Export the API's OpenAPI document and regenerate the web app's API types
 	$(API) uv run python -m scripts.export_openapi
 	$(call web,generate:api)
+
+messages: ## Collect the API's texts and update their translations in api/src/locales/
+	$(API) uv run python -m scripts.messages
 
 migrate: ## Apply the pending database migrations
 	$(MIGRATE)

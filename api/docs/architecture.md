@@ -14,10 +14,15 @@ api/
 │   │   │   ├── engine.py      # the engine, and how constraints are named
 │   │   │   ├── session.py     # the sessions and SessionDep
 │   │   │   └── discovery.py   # finds the entities of every subject
-│   │   └── errors/
-│   │       ├── exceptions.py  # AppError and the errors any subject can raise
-│   │       ├── handlers.py    # turns errors into answers
-│   │       └── resources.py   # the body of an error
+│   │   ├── errors/
+│   │   │   ├── exceptions.py  # AppError and the errors any subject can raise
+│   │   │   ├── handlers.py    # turns errors into answers
+│   │   │   └── resources.py   # the body of an error
+│   │   └── i18n/
+│   │       ├── language.py    # Portuguese or English, from the request
+│   │       ├── texts.py       # marks the texts people read, and writes them
+│   │       └── catalogs.py    # reads the translations
+│   ├── locales/           # the translations, one folder for each language
 │   ├── modules/           # the domain, one package per module
 │   │   └── health/
 │   └── integrations/      # clients for outside services, one package each
@@ -31,7 +36,8 @@ api/
 │   ├── e2e/               # tests through HTTP, in the same places as the subjects
 │   └── unit/              # tests of one function or class
 ├── scripts/
-│   └── export_openapi.py  # writes openapi.json
+│   ├── export_openapi.py  # writes openapi.json
+│   └── messages.py        # updates and checks the files in src/locales/
 ├── alembic.ini
 ├── openapi.json           # the API contract, generated and committed
 ├── pyproject.toml
@@ -105,15 +111,47 @@ Every error the API returns has the same shape:
 { "error": { "code": "not_found", "message": "Resource not found.", "details": null } }
 ```
 
-To return an error, raise a subclass of `AppError` from `src.core.errors.exceptions` (`BadRequestError`, `UnauthorizedError`, `ForbiddenError`, `NotFoundError`, `ConflictError`, `ServiceUnavailableError`), or add a subclass with its own `code` to the `exceptions.py` of your subject:
+`message` is for the person to read, in [their language](#messages-and-languages). `code` is for the client to decide by, so it never changes meaning.
+
+To return an error, raise a subclass of `AppError` from `src.core.errors.exceptions` (`BadRequestError`, `UnauthorizedError`, `ForbiddenError`, `NotFoundError`, `ConflictError`, `ServiceUnavailableError`), or add a subclass with its own `code` and `message` to the `exceptions.py` of your subject:
 
 ```python
 class EmailInUseError(ConflictError):
     code = "email_in_use"
-    message = "This email already has an account."
+    message = _("This email already has an account.")
 ```
 
 `ErrorResource` describes that shape. To show an error in the contract, declare it on the route: `responses={503: {"model": ErrorResource}}`.
+
+## Messages and languages
+
+People read the messages of the errors and the emails, so [the API translates them](decisions/0008-translate-messages-in-the-api-with-gettext.md). The language comes from `Accept-Language`, through `src/core/i18n/language.py`: Portuguese or English, and English for any other. An error says which one it is in, in `Content-Language`.
+
+The English text is in the code, marked with one of two functions from `src/core/i18n/texts.py`. Both give a `Text`, and `to(language)` writes it:
+
+```python
+_("Your confirmation code is {code}", code=code)
+ngettext("Try again in {count} minute.", "Try again in {count} minutes.", minutes)
+```
+
+The error handlers call `to()` for the errors. An email does it in its `emails.py`, with the language that the route got from `LanguageDep`. Write the text itself inside the function, never a variable or an f-string: the files are made from what is there.
+
+The translations are in `src/locales/<language>/`, one file for each module: a text of `src/modules/health/` is in `health.po`. A module with several subjects has one file for all of them. What is in `core/` is in `core.po`, and the integrations share `integrations.po`. The API reads all of them when it starts.
+
+**To add or change a text:**
+
+1. Write it in the code, in English.
+2. Run `make messages`. It adds the text to the file of its module, such as `src/locales/pt/health.po`, and says what is not translated.
+3. Translate it there, with the same placeholders. If the text only changed, its old translation is marked `fuzzy`: correct it and delete the mark.
+4. Restart the API to see it, because the dev server reloads only for Python files.
+
+Portuguese is Brazilian, and speaks as the app does: short sentences, everyday words, "você".
+
+**To add a language,** add it to `Language` in `src/core/i18n/language.py`, run `make messages` and translate the new files.
+
+`make messages` also creates the file of a new module, removes one that has no texts left, and takes the translations along when code moves to another module. Never create or move these files by hand.
+
+`make check` and CI fail when a file is out of date, or when a translation is missing, is `fuzzy` or has other placeholders. They also fail when a text that two modules have is translated in two ways, because only one of them would show.
 
 ## Database
 

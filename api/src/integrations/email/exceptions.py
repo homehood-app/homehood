@@ -1,9 +1,10 @@
 from src.core.errors.exceptions import ServiceUnavailableError
+from src.core.i18n.texts import _
 
 
 class EmailNotSentError(ServiceUnavailableError):
     code = "email_not_sent"
-    message = "The email could not be sent. Try again later."
+    message = _("We could not send the email. Try again in a little while.")
 
 
 class EmailDisabledError(RuntimeError):

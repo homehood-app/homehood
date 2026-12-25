@@ -2,15 +2,16 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Homehood API",
+    "description": "Every error has the same body, with a `code` to decide by and a `message` to show to the person.\n\nSend `Accept-Language` to choose the language of the messages and of the emails: English (`en`) or\nPortuguese (`pt`). Without it, or with others, they are in English.",
     "version": "0.1.0"
   },
   "paths": {
     "/health": {
       "get": {
         "tags": [
-          "health"
+          "Health"
         ],
-        "summary": "Get Health",
+        "summary": "Check that the API is up",
         "description": "Report that the API is up.",
         "operationId": "get_health",
         "responses": {
@@ -30,9 +31,9 @@
     "/health/ready": {
       "get": {
         "tags": [
-          "health"
+          "Health"
         ],
-        "summary": "Get Readiness",
+        "summary": "Check that the API can serve requests",
         "description": "Report that the API is ready to serve requests: it is up and reaches its database.",
         "operationId": "get_readiness",
         "responses": {
@@ -66,11 +67,13 @@
         "properties": {
           "code": {
             "type": "string",
-            "title": "Code"
+            "title": "Code",
+            "description": "What happened. It never changes, so decide by it."
           },
           "message": {
             "type": "string",
-            "title": "Message"
+            "title": "Message",
+            "description": "What happened, for the person to read, in the language of Accept-Language."
           },
           "details": {
             "title": "Details"
@@ -110,5 +113,11 @@
         "title": "HealthResource"
       }
     }
-  }
+  },
+  "tags": [
+    {
+      "name": "Health",
+      "description": "Whether the API is running."
+    }
+  ]
 }

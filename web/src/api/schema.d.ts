@@ -12,7 +12,7 @@ export interface paths {
       cookie?: never
     }
     /**
-     * Get Health
+     * Check that the API is up
      * @description Report that the API is up.
      */
     get: operations['get_health']
@@ -32,7 +32,7 @@ export interface paths {
       cookie?: never
     }
     /**
-     * Get Readiness
+     * Check that the API can serve requests
      * @description Report that the API is ready to serve requests: it is up and reaches its database.
      */
     get: operations['get_readiness']
@@ -50,9 +50,15 @@ export interface components {
   schemas: {
     /** ErrorDetail */
     ErrorDetail: {
-      /** Code */
+      /**
+       * Code
+       * @description What happened. It never changes, so decide by it.
+       */
       code: string
-      /** Message */
+      /**
+       * Message
+       * @description What happened, for the person to read, in the language of Accept-Language.
+       */
       message: string
       /** Details */
       details: unknown

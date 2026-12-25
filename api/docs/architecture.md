@@ -58,11 +58,11 @@ A topic of `core/` with one file is that file. When it needs a second one it bec
 
 ## Modules and subjects
 
-A **subject** is one thing the API takes care of, such as the sessions of an account. It is one package, with one router, one service and usually one entity. A module with one subject is that package. A module with several holds one package for each, and at its top only what they all share. See [the decision](decisions/0007-organize-the-modules-by-subject.md).
+A **subject** is one thing the API takes care of, such as the sessions of an account. It is one package, with one router, one group in the contract, one service and usually one entity. A module with one subject is that package. A module with several holds one package for each, and at its top only what they all share. See [the decision](decisions/0007-organize-the-modules-by-subject.md).
 
-| Subject | What it takes care of |
-| --- | --- |
-| `health` | Whether the API is running |
+| Subject | What it takes care of | Group in the contract |
+| --- | --- | --- |
+| `health` | Whether the API is running | Health |
 
 Every subject uses the same file names, and has only the files it needs:
 
@@ -88,9 +88,9 @@ A specific job gets a file named after it.
 
 1. Create its package: `src/modules/<module>/`, or `src/modules/<module>/<subject>/` when the module has several. When a second subject appears in a module that is one package, move the first one into a package of its own too.
 2. Add the files it needs. Alembic finds `entities.py` on its own.
-3. Create the router with a prefix and one tag: `APIRouter(prefix="/tasks", tags=["Tasks"])`. Include it in `create_app()`, in `src/main.py`.
+3. Create the router with a prefix and one tag: `APIRouter(prefix="/tasks", tags=["Tasks"])`. Include it in `create_app()`, in `src/main.py`, and describe the tag in `TAGS`, which also sets the order of the groups.
    A path is plural for what the caller has several of, such as `/sessions`, and singular for the one they are dealing with, such as `/account` and `/sign-up`. The id of something that belongs to no account yet goes in the body, not in the path.
-4. Declare the errors of each route in the contract.
+4. Give each route a `summary`, and declare its errors in the contract.
 5. Test it in `tests/e2e/`, in a file with the same place and name.
 
 A second service, a second router or an entity that has nothing to do with the first is the sign of another subject.
@@ -111,7 +111,7 @@ Every error the API returns has the same shape:
 { "error": { "code": "not_found", "message": "Resource not found.", "details": null } }
 ```
 
-`message` is for the person to read, in [their language](#messages-and-languages). `code` is for the client to decide by, so it never changes meaning.
+`message` is for the person to read, in [their language](#messages-and-languages). `code` is for the client to decide by, so it never changes meaning. When some fields are not valid, the answer is a 422 with the code `invalid_request`, and `details` lists the `field`, `code` and `message` of each one. It never repeats what was sent, which may be a password: the texts are ours, chosen by the type of the error in Pydantic, in `core/errors/handlers.py`. An address that does not exist and an unexpected error answer in the same shape.
 
 To return an error, raise a subclass of `AppError` from `src.core.errors.exceptions` (`BadRequestError`, `UnauthorizedError`, `ForbiddenError`, `NotFoundError`, `ConflictError`, `ServiceUnavailableError`), or add a subclass with its own `code` and `message` to the `exceptions.py` of your subject:
 

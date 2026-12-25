@@ -13,6 +13,19 @@ from src.core.i18n.catalogs import load_catalogs
 from src.core.logging import setup_logging
 from src.modules.health.router import router as health_router
 
+# What is true for every route.
+DESCRIPTION = """
+Every error has the same body, with a `code` to decide by and a `message` to show to the person.
+
+Send `Accept-Language` to choose the language of the messages and of the emails: English (`en`) or
+Portuguese (`pt`). Without it, or with others, they are in English.
+""".strip()
+
+# The groups of the contract, one per router, in the order the docs show them.
+TAGS = [
+    {"name": "Health", "description": "Whether the API is running."},
+]
+
 
 def operation_id(route: APIRoute) -> str:
     """Name each operation after its route function, so the contract reads `get_health`."""
@@ -31,9 +44,11 @@ def create_app() -> FastAPI:
 
     app = FastAPI(
         title=settings.app_name,
+        description=DESCRIPTION,
         debug=settings.debug,
         generate_unique_id_function=operation_id,
         lifespan=lifespan,
+        openapi_tags=TAGS,
     )
     register_exception_handlers(app)
 

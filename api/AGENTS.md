@@ -14,6 +14,7 @@ Python 3.14 and FastAPI, with uv, ruff, ty and pytest ([decision](docs/decisions
 - Use the file names in [docs/architecture.md](docs/architecture.md#modules-and-subjects): `router.py`, `requests.py`, `resources.py`, `service.py`, `entities.py`, `exceptions.py`, `dependencies.py`, and a file named after any other specific job. Name the service after the subject: `SessionsService`.
 - Keep routes thin: the rules go in the subject's `service.py`.
 - A subject uses another one through its service, never through its routes. Only its own service writes to its tables. Reading them in a join is fine.
+- Give every router one tag, described in `TAGS` in `src/main.py`, and every route a `summary`.
 - Every route returns a Pydantic model, so the contract is fully typed.
 - A route function's name becomes its operation id, so keep route function names unique across the API.
 - Raise an `AppError` subclass from `src.core.errors.exceptions` for an error the client should see.

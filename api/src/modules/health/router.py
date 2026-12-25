@@ -4,10 +4,10 @@ from src.core.errors.resources import ErrorResource
 from src.modules.health.dependencies import HealthServiceDep
 from src.modules.health.resources import HealthResource
 
-router = APIRouter(prefix="/health", tags=["health"])
+router = APIRouter(prefix="/health", tags=["Health"])
 
 
-@router.get("")
+@router.get("", summary="Check that the API is up")
 async def get_health() -> HealthResource:
     """Report that the API is up."""
     return HealthResource()
@@ -15,6 +15,7 @@ async def get_health() -> HealthResource:
 
 @router.get(
     "/ready",
+    summary="Check that the API can serve requests",
     responses={
         status.HTTP_503_SERVICE_UNAVAILABLE: {
             "model": ErrorResource,

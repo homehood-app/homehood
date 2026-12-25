@@ -14,6 +14,7 @@ class AppError(Exception):
 
     def __init__(self, *, details: Any = None) -> None:
         self.details = details
+        self.headers: dict[str, str] = {}
         super().__init__(self.code)
 
 
@@ -39,6 +40,12 @@ class NotFoundError(AppError):
     status_code = status.HTTP_404_NOT_FOUND
     code = "not_found"
     message = _("Resource not found.")
+
+
+class MethodNotAllowedError(AppError):
+    status_code = status.HTTP_405_METHOD_NOT_ALLOWED
+    code = "method_not_allowed"
+    message = _("This address does not accept this method.")
 
 
 class ConflictError(AppError):

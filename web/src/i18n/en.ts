@@ -3,12 +3,46 @@ import type { Translation } from './translation'
 /** Every text of the app, in English. `pt.ts` explains how to write them. */
 export const en: Translation = {
   common: {
+    loading: 'Loading…',
     tryAgain: 'Try again',
+    comingSoon: 'Coming soon',
+  },
+  navigation: {
+    label: 'Main',
+    home: 'Home',
+    tasks: 'Tasks',
+    calendar: 'Calendar',
+    routines: 'Routines',
+    household: 'Your household',
+    noHousehold: 'None yet',
+    open: 'Open the menu',
+    close: 'Close the menu',
+  },
+  /** Before signing in they are on the top of the page, and after it in the user menu. */
+  preferences: {
+    language: 'Language',
+    theme: 'Theme',
+    themes: {
+      device: 'Device',
+      light: 'Light',
+      dark: 'Dark',
+    },
   },
   home: {
-    checking: 'Checking the API…',
-    up: 'The API is up.',
-    down: 'The API is not reachable.',
+    greeting: '{{greeting}}, {{name}}',
+    greetings: {
+      morning: 'Good morning',
+      afternoon: 'Good afternoon',
+      evening: 'Good evening',
+    },
+    search: 'Search tasks',
+    notifications: 'Notifications',
+    newTask: 'New task',
+    emptyTitle: 'You are not in a household yet',
+    emptyText: 'Once you join one, its tasks show up on this screen.',
+  },
+  account: {
+    title: 'Your account',
   },
   notFound: {
     title: 'This page does not exist',

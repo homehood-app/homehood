@@ -1,28 +1,78 @@
-import { screen } from '@testing-library/react'
+import { act, screen, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { api } from '@/api/client'
+import { i18n } from '@/i18n'
+import { anAccount, answer, fail, late, ok, unreachable } from '@/test/fake-api'
+import { GREETING } from '@/test/greeting'
 import { renderApp, resetDevice } from '@/test/render-app'
 
-vi.mock('@/api/client', () => ({
-  api: { GET: vi.fn() },
-}))
+vi.mock('@/api/client', () => import('@/test/fake-api'))
 
 describe('The home page', () => {
-  beforeEach(() => resetDevice('en'))
+  beforeEach(() => resetDevice())
 
-  it('says the API is up when the health check passes', async () => {
-    vi.mocked(api.GET).mockResolvedValue({ data: { status: 'ok' } } as never)
+  it('greets the person and says there is no household yet', async () => {
+    answer('GET /account', ok(anAccount()))
+    renderApp('/', { signedIn: true })
 
-    renderApp('/')
-
-    expect(await screen.findByText('The API is up.')).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: GREETING })).toBeInTheDocument()
+    expect(screen.getByText('Você ainda não tem uma casa aqui')).toBeInTheDocument()
   })
 
-  it('says the API is not reachable when the request fails', async () => {
-    vi.mocked(api.GET).mockRejectedValue(new TypeError('Failed to fetch'))
+  it('shows skeletons while it loads, and then the whole greeting at once', async () => {
+    const account = late(ok(anAccount()))
+    answer('GET /account', account.answer)
+    renderApp('/', { signedIn: true })
 
-    renderApp('/')
+    const title = await screen.findByRole('heading', { level: 1, name: 'Início' })
+    expect(title).toHaveAttribute('aria-busy', 'true')
+    expect(screen.queryByText(/^(Bom dia|Boa tarde|Boa noite)/)).not.toBeInTheDocument()
+    expect(within(screen.getByRole('main')).getByRole('status')).toHaveTextContent('Carregando')
+    // Whose account it is, on the sidebar.
+    expect(screen.getByRole('button', { name: 'Sua conta' })).toHaveAttribute('aria-busy', 'true')
+    // The date does not wait for the API.
+    expect(screen.getAllByText(/\d+ de \w+/)[0]).toBeInTheDocument()
 
-    expect(await screen.findByText('The API is not reachable.')).toBeInTheDocument()
+    account.arrive()
+
+    expect(await screen.findByRole('heading', { name: GREETING })).toBe(title)
+    expect(document.querySelector('[aria-busy], .skeleton')).toBeNull()
+  })
+
+  it('says when it cannot load, keeps the person signed in and tries again', async () => {
+    answer('GET /account', unreachable, unreachable, unreachable, ok(anAccount()))
+    const { user, address } = renderApp('/', { signedIn: true })
+
+    const tryAgain = await screen.findByRole(
+      'button',
+      { name: 'Tentar de novo' },
+      { timeout: 5000 },
+    )
+    expect(address()).toBe('/')
+    await user.click(tryAgain)
+
+    expect(await screen.findByRole('heading', { name: GREETING })).toBeInTheDocument()
+  })
+
+  it('asks again when the language changes, so its error is not in the other one', async () => {
+    answer(
+      'GET /account',
+      fail(403, 'forbidden', { message: 'Você não tem permissão.', language: 'pt' }),
+      fail(403, 'forbidden', { message: 'You do not have permission.', language: 'en' }),
+    )
+    renderApp('/', { signedIn: true })
+    expect(await screen.findByRole('alert')).toHaveTextContent('Você não tem permissão.')
+
+    await act(() => i18n.changeLanguage('en'))
+
+    expect(await screen.findByText('You do not have permission.')).toBeInTheDocument()
+    expect(screen.queryByText('Você não tem permissão.')).not.toBeInTheDocument()
+  })
+
+  it('says when a page does not exist', async () => {
+    renderApp('/nowhere')
+
+    expect(
+      await screen.findByRole('heading', { name: 'Esta página não existe' }),
+    ).toBeInTheDocument()
   })
 })

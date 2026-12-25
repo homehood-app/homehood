@@ -1,9 +1,12 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/plus-jakarta-sans';
 
+/* Only for whoever is using the keyboard: see `followFocusOutline`. */
+@custom-variant focus-visible (:where(:root:not([data-pointer])) &:focus-visible);
+
 /*
  * The tokens of the design system, each with its light and its dark value. `color-scheme`
- * decides which one applies: the device's, unless the person chose one.
+ * decides which one applies: the device's, unless the person chose one in the user menu.
  */
 :root {
   color-scheme: light dark;
@@ -81,6 +84,24 @@
   --shadow-xs: var(--shadow-quiet);
   --shadow-md: var(--shadow-floating);
 
+  /*
+   * How tooltips and menus appear. They leave at once: Radix keeps a menu that is still leaving on
+   * the page with the focus in it, so Enter would choose an item, and its button would not reopen it.
+   */
+  --animate-fade-in: fade-in 0.16s ease-out;
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  --animate-slide-in-left: slide-in-left 0.2s ease-out;
+  @keyframes slide-in-left {
+    from {
+      transform: translateX(-100%);
+    }
+  }
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -124,6 +145,69 @@
   --color-overlay: var(--overlay);
 }
 
+/*
+ * The user menu slides out from behind the edge of the sidebar or, where it opens above its button,
+ * from behind the button. Both are 8px from where it stops. What hides it behind that edge is a clip
+ * on the box that Radix puts around it, which does not move. An animated clip on the menu itself
+ * would look the same, but Chrome does not let anyone press a row until it ends.
+ */
+@keyframes from-the-left {
+  from {
+    transform: translateX(calc(-100% - 8px));
+  }
+}
+
+@keyframes from-below {
+  from {
+    transform: translateY(calc(100% + 8px));
+  }
+}
+
+@utility slide-from-behind {
+  @media (prefers-reduced-motion: no-preference) {
+    &[data-side='right'] {
+      animation: from-the-left 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    &[data-side='top'] {
+      animation: from-below 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+  }
+}
+
+/* On the other sides, the clip leaves room for the shadow. */
+[data-radix-popper-content-wrapper]:has(> .slide-from-behind[data-side='right']) {
+  clip-path: inset(-40px -40px -40px -8px);
+}
+
+[data-radix-popper-content-wrapper]:has(> .slide-from-behind[data-side='top']) {
+  clip-path: inset(-40px -40px -8px -40px);
+}
+
+/*
+ * What a skeleton does while something loads. It waits before it shows, because most answers come
+ * sooner than that: the space is there, and the content fills it. Then it pulses slowly.
+ */
+@keyframes skeleton-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes skeleton-pulse {
+  50% {
+    opacity: 0.6;
+  }
+}
+
+@utility skeleton {
+  animation: skeleton-in 1ms 0.15s both;
+  @media (prefers-reduced-motion: no-preference) {
+    animation:
+      skeleton-in 0.2s ease-out 0.15s both,
+      skeleton-pulse 2s ease-in-out 0.35s infinite;
+  }
+}
+
 @layer base {
   * {
     border-color: var(--border);
@@ -147,6 +231,11 @@
   :focus-visible {
     outline: 3px solid var(--ring);
     outline-offset: 2px;
+  }
+
+  /* With the mouse. Fields always show that they have the focus, with a style of their own. */
+  [data-pointer] :focus-visible:not(input) {
+    outline: none;
   }
 
   /* Titles that get the focus so a screen reader reads them. Nobody can act on them. */

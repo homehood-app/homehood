@@ -6,12 +6,46 @@
  */
 export const pt = {
   common: {
+    loading: 'Carregando…',
     tryAgain: 'Tentar de novo',
+    comingSoon: 'Em breve',
+  },
+  navigation: {
+    label: 'Principal',
+    home: 'Início',
+    tasks: 'Tarefas',
+    calendar: 'Agenda',
+    routines: 'Rotinas',
+    household: 'Sua casa',
+    noHousehold: 'Nenhuma ainda',
+    open: 'Abrir o menu',
+    close: 'Fechar o menu',
+  },
+  /** Before signing in they are on the top of the page, and after it in the user menu. */
+  preferences: {
+    language: 'Idioma',
+    theme: 'Tema',
+    themes: {
+      device: 'Aparelho',
+      light: 'Claro',
+      dark: 'Escuro',
+    },
   },
   home: {
-    checking: 'Verificando a API…',
-    up: 'A API está no ar.',
-    down: 'Não conseguimos falar com a API.',
+    greeting: '{{greeting}}, {{name}}',
+    greetings: {
+      morning: 'Bom dia',
+      afternoon: 'Boa tarde',
+      evening: 'Boa noite',
+    },
+    search: 'Buscar tarefas',
+    notifications: 'Notificações',
+    newTask: 'Nova tarefa',
+    emptyTitle: 'Você ainda não tem uma casa aqui',
+    emptyText: 'Quando você participar de uma, as tarefas dela aparecem nesta tela.',
+  },
+  account: {
+    title: 'Sua conta',
   },
   notFound: {
     title: 'Esta página não existe',

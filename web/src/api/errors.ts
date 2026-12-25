@@ -54,3 +54,12 @@ function toApiError(response: Response, body: unknown): ApiError {
 export async function errorFrom(response: Response): Promise<ApiError> {
   return toApiError(response, await response.json().catch(() => null))
 }
+
+type Result<Data> = { data?: Data; error?: unknown; response: Response }
+
+/** Gives the data of a call to `api`, or throws an ApiError. */
+export async function unwrap<Data>(call: Promise<Result<Data>>): Promise<Data> {
+  const { data, error, response } = await call
+  if (!response.ok) throw toApiError(response, error)
+  return data as Data
+}

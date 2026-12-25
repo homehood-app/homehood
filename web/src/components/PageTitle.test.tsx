@@ -1,24 +1,41 @@
 import { screen, waitFor } from '@testing-library/react'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { chooseLanguage } from '@/i18n'
+import { anAccount, answer, late, ok } from '@/test/fake-api'
+import { GREETING } from '@/test/greeting'
 import { renderApp, resetDevice } from '@/test/render-app'
 
+vi.mock('@/api/client', () => import('@/test/fake-api'))
+
 describe('The title of the tab', () => {
-  beforeEach(() => resetDevice())
+  beforeEach(async () => {
+    await resetDevice()
+    answer('GET /account', ok(anAccount()))
+  })
   afterEach(() => chooseLanguage('device'))
 
-  it('names the page', async () => {
-    renderApp('/nowhere')
+  it.each([
+    ['/', true, 'Início'],
+    ['/nowhere', false, 'Esta página não existe'],
+  ])('names the page at %s', async (address, signedIn, name) => {
+    renderApp(address, { signedIn })
 
     await screen.findByRole('heading', { level: 1 })
-    expect(document.title).toBe('Esta página não existe · Homehood')
+    expect(document.title).toBe(`${name} · Homehood`)
   })
 
-  it('follows the language', async () => {
-    renderApp('/nowhere')
-    await screen.findByRole('heading', { level: 1 })
+  it('does not wait for the account, and follows the language', async () => {
+    const account = late(ok(anAccount()))
+    answer('GET /account', account.answer)
+    renderApp('/', { signedIn: true })
+
+    await screen.findByRole('heading', { level: 1, name: 'Início' })
+    expect(document.title).toBe('Início · Homehood')
+    account.arrive()
+    await screen.findByRole('heading', { name: GREETING })
+    expect(document.title).toBe('Início · Homehood')
 
     chooseLanguage('en')
-    await waitFor(() => expect(document.title).toBe('This page does not exist · Homehood'))
+    await waitFor(() => expect(document.title).toBe('Home · Homehood'))
   })
 })

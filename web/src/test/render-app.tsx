@@ -4,10 +4,15 @@ import userEvent from '@testing-library/user-event'
 import { onTestFinished } from 'vitest'
 import { createApp } from '@/app'
 import { i18n, type Language } from '@/i18n'
+import { currentSession, endSession, startSession } from '@/session/store'
 import { chooseTheme } from '@/theme/theme'
+import { aSignedIn, resetFakeApi } from './fake-api'
 
-/** Leaves the device as new: following its own theme, and in Portuguese. */
+/** Leaves the device as new: signed out, following its own theme, and in Portuguese. */
 export async function resetDevice(language: Language = 'pt-BR') {
+  resetFakeApi()
+  const session = currentSession()
+  if (session) endSession(session.id, { onPurpose: false })
   chooseTheme('device')
   localStorage.clear()
   sessionStorage.clear()
@@ -15,7 +20,8 @@ export async function resetDevice(language: Language = 'pt-BR') {
 }
 
 /** Opens the whole app at an address, as a person would. */
-export function renderApp(address: string) {
+export function renderApp(address: string, { signedIn }: { signedIn?: boolean } = {}) {
+  if (signedIn) startSession(aSignedIn())
   const { app, router, stop } = createApp(createMemoryHistory({ initialEntries: [address] }))
   onTestFinished(stop)
   render(app)

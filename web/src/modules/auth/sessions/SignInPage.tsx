@@ -6,6 +6,7 @@ import { ErrorAlert } from '@/components/ErrorAlert'
 import { GuestPage } from '@/components/GuestPage'
 import { PasswordField } from '@/components/PasswordField'
 import { TextField } from '@/components/TextField'
+import { TextLink } from '@/components/TextLink'
 import { Button } from '@/components/ui/button'
 import { describeProblem, problem, refusedFields, showRefusedFields } from '@/lib/forms'
 import { accountFields, passwordTooLong } from '@/modules/accounts/fields'
@@ -61,6 +62,9 @@ export function SignInPage() {
           {t('signIn.submit')}
         </Button>
       </form>
+      <p className="text-center text-muted-foreground">
+        {t('signIn.noAccount')} <TextLink to="/sign-up">{t('signIn.signUp')}</TextLink>
+      </p>
     </GuestPage>
   )
 }

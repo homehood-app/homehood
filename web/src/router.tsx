@@ -10,6 +10,9 @@ import { BrokenPage } from '@/components/BrokenPage'
 import { NotFoundPage } from '@/components/NotFoundPage'
 import { AppLayout } from '@/layout/AppLayout'
 import { SignInPage } from '@/modules/auth/sessions/SignInPage'
+import { SignUpCodePage } from '@/modules/auth/sign-up/SignUpCodePage'
+import { SignUpPage } from '@/modules/auth/sign-up/SignUpPage'
+import { waitingSignUp } from '@/modules/auth/sign-up/waiting-sign-up'
 import { HomePage } from '@/modules/home/HomePage'
 import { currentSession } from '@/session/store'
 
@@ -34,6 +37,21 @@ const signInRoute = createRoute({
   component: SignInPage,
 })
 
+const signUpRoute = createRoute({
+  getParentRoute: () => guestRoute,
+  path: '/sign-up',
+  component: SignUpPage,
+})
+
+const signUpCodeRoute = createRoute({
+  getParentRoute: () => guestRoute,
+  path: '/sign-up/code',
+  beforeLoad: () => {
+    if (!waitingSignUp.read()) throw redirect({ to: '/sign-up', replace: true })
+  },
+  component: SignUpCodePage,
+})
+
 /** The pages for whoever is signed in. */
 const signedInRoute = createRoute({
   getParentRoute: () => rootRoute,
@@ -51,7 +69,7 @@ const homeRoute = createRoute({
 })
 
 const routeTree = rootRoute.addChildren([
-  guestRoute.addChildren([signInRoute]),
+  guestRoute.addChildren([signInRoute, signUpRoute, signUpCodeRoute]),
   signedInRoute.addChildren([homeRoute]),
 ])
 

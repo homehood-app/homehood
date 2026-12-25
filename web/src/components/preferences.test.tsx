@@ -23,6 +23,28 @@ describe('Before signing in', () => {
     expect(localStorage.getItem('homehood.theme')).toBe('dark')
   })
 
+  it('changes the language of what is wrong too, and keeps what was typed', async () => {
+    const { user } = renderApp('/sign-up')
+    await user.type(await screen.findByLabelText('Nome'), 'Ana')
+    await user.type(screen.getByLabelText('Senha'), 'curta')
+    await user.click(screen.getByRole('button', { name: 'Criar conta' }))
+    expect(screen.getByLabelText('Senha')).toHaveAccessibleDescription(
+      'Senha muito curta Pelo menos 8 caracteres',
+    )
+
+    await user.click(screen.getByRole('button', { name: 'Idioma, Português' }))
+    await user.click(await screen.findByRole('menuitemradio', { name: 'English' }))
+
+    expect(await screen.findByRole('button', { name: 'Language, English' })).toBeInTheDocument()
+    expect(localStorage.getItem('homehood.language')).toBe('en')
+    expect(screen.getByLabelText('Name')).toHaveValue('Ana')
+    expect(screen.getByLabelText('Password')).toHaveValue('curta')
+    expect(screen.getByLabelText('Password')).toHaveAccessibleDescription(
+      'Password is too short At least 8 characters',
+    )
+    expect(screen.getByLabelText('Email')).toHaveAccessibleDescription('Enter your email')
+  })
+
   it('does not leave an error of the API in the other language', async () => {
     answer(
       'POST /sessions',

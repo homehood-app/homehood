@@ -1,6 +1,6 @@
 import { PageTitle } from '@/components/PageTitle'
 
-/** The title of signing in, with a line that says what comes next. */
+/** The title of signing in and signing up, with a line that says what comes next. */
 export function WelcomeTitle({
   children,
   name,

@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { onTestFinished } from 'vitest'
 import { createApp } from '@/app'
 import { i18n, type Language } from '@/i18n'
+import { waitingSignUp } from '@/modules/auth/sign-up/waiting-sign-up'
 import { currentSession, endSession, startSession } from '@/session/store'
 import { chooseTheme } from '@/theme/theme'
 import { aSignedIn, resetFakeApi } from './fake-api'
@@ -13,6 +14,7 @@ export async function resetDevice(language: Language = 'pt-BR') {
   resetFakeApi()
   const session = currentSession()
   if (session) endSession(session.id, { onPurpose: false })
+  waitingSignUp.clear()
   chooseTheme('device')
   localStorage.clear()
   sessionStorage.clear()

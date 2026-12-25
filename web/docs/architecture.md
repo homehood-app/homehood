@@ -21,7 +21,9 @@ web/
 │   ├── modules/           # the pages, one folder for each part of the product
 │   │   ├── accounts/      # the account in use
 │   │   ├── auth/          # a module with several subjects
-│   │   │   └── sessions/
+│   │   │   ├── confirmation-codes/
+│   │   │   ├── sessions/
+│   │   │   └── sign-up/
 │   │   └── home/
 │   ├── layout/            # the sidebar with the user menu, and the top bar, around the pages
 │   ├── components/        # what more than one module uses
@@ -41,22 +43,25 @@ web/
 
 ## Modules and subjects
 
-A **subject** is one thing the app takes care of, such as signing in. It is one folder, with [the same name here and in the API](decisions/0009-organize-the-modules-by-subject.md). A module with one subject is that folder. A module with several holds one folder for each, and at its top only what they share, such as `WelcomeTitle`.
+A **subject** is one thing the app takes care of, such as signing up. It is one folder, with [the same name here and in the API](decisions/0009-organize-the-modules-by-subject.md): `auth/sign_up` there is `auth/sign-up` here. A module with one subject is that folder. A module with several holds one folder for each, and at its top only what they share, such as `WelcomeTitle`.
 
-| Subject         | What it takes care of                          |
-| --------------- | ---------------------------------------------- |
-| `accounts`      | The account in use, and what its fields accept |
-| `auth/sessions` | Signing in and out                             |
-| `home`          | The home page                                  |
+| Subject                   | What it takes care of                              |
+| ------------------------- | -------------------------------------------------- |
+| `accounts`                | The account in use, and what its fields accept     |
+| `auth/sign-up`            | Signing up and its code, until there is an account |
+| `auth/sessions`           | Signing in and out                                 |
+| `auth/confirmation-codes` | Typing a code, for whoever needs one               |
+| `home`                    | The home page                                      |
 
 Every subject uses the same names, and has only the files it needs:
 
 | File                  | What it holds                                                       |
 | --------------------- | ------------------------------------------------------------------- |
 | `SignInPage.tsx`      | A page that a route opens. Its name ends in `Page`                  |
-| `WelcomeTitle.tsx`    | A component that this subject has, or that the pages of others show |
+| `CodeForm.tsx`        | A component that this subject has, or that the pages of others show |
 | `queries.ts`          | The requests, as TanStack queries and mutations                     |
 | `fields.ts`           | What the fields of its forms accept, with zod                       |
+| `waiting-code.ts`     | A specific job, named after it                                      |
 | `SignInPage.test.tsx` | The tests, beside what they test                                    |
 
 A subject may use the queries, the fields and the components of another one. What more than one module needs and belongs to no subject goes in `src/components/` or `src/lib/`.
@@ -72,7 +77,7 @@ A subject may use the queries, the fields and the components of another one. Wha
 
 `src/router.tsx` holds [every route](decisions/0003-route-with-tanstack-router.md), under one of two groups:
 
-- **`guest`**: signing in. Somebody who is signed in goes home.
+- **`guest`**: signing in and signing up. Somebody who is signed in goes home.
 - **`signed-in`**: everything else, inside `AppLayout`. Somebody who is signed out goes to `/sign-in`.
 
 A page never checks by itself whether somebody is signed in, and signing in or out never navigates: when the session changes, `app.tsx` asks the router to check its routes again.
@@ -108,11 +113,13 @@ The [access token stays in memory](decisions/0008-keep-the-access-token-in-memor
 
 ## Forms
 
-Forms use [React Hook Form and zod](decisions/0005-validate-forms-with-react-hook-form-and-zod.md), with `TextField` and `PasswordField`, which tie the label, the hint and the error to the field. Submitting with something wrong focuses the first field that needs attention. The error of a field shows on the right of its label, and its hint stays under the input. The texts of these errors are in `fields`, short and with no period, to fit in that line on a phone: nothing on the page may move when one shows.
+Forms use [React Hook Form and zod](decisions/0005-validate-forms-with-react-hook-form-and-zod.md), with `TextField`, `PasswordField` and `CodeField`, which tie the label, the hint and the error to the field. Submitting with something wrong focuses the first field that needs attention. The error of a field shows on the right of its label, and its hint stays under the input. The texts of these errors are in `fields`, short and with no period, to fit in that line on a phone: nothing on the page may move when one shows.
 
 What a field accepts is in the `fields.ts` of its subject, and `src/lib/forms.ts` has what every form uses. The message of a rule is a `problem`, the name of a text with its numbers, and `describeProblem` turns it into text when it shows. That way an error on the screen changes with the language.
 
 A button that is waiting keeps the focus and says so to screen readers (`isPending`). It is not disabled, so the form itself ignores a second submit.
+
+The code pages survive a reload: `waitingCode` keeps in the tab which sign-up is waiting. A password is never stored.
 
 ## Look and themes
 
@@ -134,7 +141,7 @@ A page of whoever is signed in is a `TopBar`, with its title and what can be don
 
 The icon of the brand is a house, drawn in `LogoIcon`: green on light backgrounds, white on dark ones and on the sidebar. `public/favicon.svg` and `public/apple-touch-icon.png` have the same house, for the browser tab and the home screen of phones. Changing the house means changing the three. The one for phones is white on a green square, 180 px wide: they paint a transparent icon black, and round the corners themselves.
 
-`AuthIllustration` is the window beside sign-in, drawn in code with its colors at the top of the file.
+`AuthIllustration` is the window beside sign-in and sign-up, drawn in code with its colors at the top of the file.
 
 ## Loading
 

@@ -24,6 +24,9 @@ export function describeProblem(t: TFunction, error: FieldError | undefined): st
   return t(`fields.${name}`, values)
 }
 
+/** Counts characters as a person does, and as the API does: an emoji is one, not two. */
+export const count = (text: string) => [...text].length
+
 /** Which of these fields the API refused. */
 export function refusedFields<Name extends string>(error: unknown, names: Name[]): Name[] {
   return error instanceof ApiError ? names.filter((name) => error.fields.includes(name)) : []

@@ -16,6 +16,7 @@ describe('The title of the tab', () => {
 
   it.each([
     ['/sign-in', false, 'Entrar'],
+    ['/sign-up', false, 'Crie sua conta'],
     ['/', true, 'Início'],
     ['/nowhere', false, 'Esta página não existe'],
   ])('names the page at %s', async (address, signedIn, name) => {

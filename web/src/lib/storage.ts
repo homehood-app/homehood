@@ -1,6 +1,6 @@
 /**
- * localStorage that never throws: a browser can block it, or it can be full. What cannot be kept is
- * then lost when the page reloads, and everything else works.
+ * localStorage and sessionStorage that never throw: a browser can block them, or be full. What
+ * cannot be kept is then lost when the page reloads, and everything else works.
  */
 function safely<T>(action: () => T): T | null {
   try {
@@ -20,3 +20,6 @@ function storage(get: () => Storage) {
 
 /** Kept on the device, and shared by its tabs. */
 export const deviceStorage = storage(() => window.localStorage)
+
+/** Kept while the tab is open, through reloads. */
+export const tabStorage = storage(() => window.sessionStorage)

@@ -6,6 +6,7 @@
  */
 export const pt = {
   common: {
+    back: 'Voltar',
     loading: 'Carregando…',
     tryAgain: 'Tentar de novo',
     comingSoon: 'Em breve',
@@ -33,16 +34,27 @@ export const pt = {
   },
   /** The errors show in the line of the label, so they are short and have no period. */
   fields: {
+    name: 'Nome',
+    namePlaceholder: 'Como a casa chama você',
+    nameRequired: 'Digite seu nome',
+    nameTooLong: 'Use até {{max}} caracteres',
+    nameInvalid: 'Nome com caractere inválido',
     email: 'E-mail',
     emailPlaceholder: 'voce@exemplo.com',
     emailRequired: 'Digite seu e-mail',
     emailInvalid: 'E-mail inválido',
+    emailInUse: 'E-mail já em uso',
     password: 'Senha',
     passwordPlaceholder: 'Sua senha',
+    newPasswordPlaceholder: 'Crie uma senha',
     passwordRequired: 'Digite sua senha',
+    passwordHint: 'Pelo menos {{min}} caracteres',
+    passwordTooShort: 'Senha muito curta',
     passwordTooLong: 'Use até {{max}} caracteres',
     showPassword: 'Mostrar a senha',
     hidePassword: 'Esconder a senha',
+    code: 'Código',
+    codeInvalid: 'Digite os {{length}} números',
   },
   /** What the side of the window says before signing in. The tasks are examples. */
   welcome: {
@@ -65,6 +77,29 @@ export const pt = {
     title: 'Que bom ter você de volta',
     explanation: 'Entre para ver o que tem para hoje na sua casa.',
     submit: 'Entrar',
+    noAccount: 'Ainda não tem conta?',
+    signUp: 'Criar conta',
+  },
+  signUp: {
+    title: 'Crie sua conta',
+    explanation: 'Depois é só criar a sua casa ou entrar em uma.',
+    submit: 'Criar conta',
+    hasAccount: 'Já tem conta?',
+    signIn: 'Entrar',
+  },
+  code: {
+    title: 'Digite o código',
+    sent: 'Enviado para <email>{{email}}</email>',
+    hint: 'Vale por 15 minutos',
+    submit: 'Confirmar',
+    sendAnother: 'Enviar outro código',
+    sentAnother: 'Enviamos outro código. O anterior não vale mais.',
+    correctEmail: 'Corrigir o e-mail',
+  },
+  correctEmail: {
+    title: 'Qual é o e-mail certo?',
+    explanation: 'Vamos mandar outro código para ele.',
+    submit: 'Enviar o código',
   },
   home: {
     greeting: '{{greeting}}, {{name}}',

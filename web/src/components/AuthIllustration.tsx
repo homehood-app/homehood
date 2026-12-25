@@ -51,7 +51,7 @@ const LEAVES = [
 ]
 
 /**
- * The picture beside signing in, on computers: a window with curtains and a plant.
+ * The picture beside signing in and signing up, on computers: a window with curtains and a plant.
  * The window is always whole: the drawing shrinks to fit the space it gets, and the wall and the
  * floor fill the rest.
  */

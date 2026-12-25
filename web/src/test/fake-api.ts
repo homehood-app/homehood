@@ -92,6 +92,7 @@ export const api = createClient<paths>({ baseUrl: 'http://homehood.test', fetch:
 
 const ACCOUNT_ID = '01a2a854-0000-7000-8000-000000000001'
 const SESSION_ID = '01a2a854-0000-7000-8000-000000000002'
+export const SIGN_UP_ID = '01a2a854-0000-7000-8000-000000000003'
 
 export function anAccount(changes: Partial<Schemas['AccountResource']> = {}) {
   return {
@@ -111,4 +112,13 @@ export function aSignedIn(account = anAccount(), sessionId = SESSION_ID) {
     access_token_expires_in: 600,
     account,
   } satisfies Schemas['SignedInResource']
+}
+
+export function aWaitingSignUp(email = 'ana@example.com') {
+  return {
+    status: 'waiting_for_code',
+    sign_up_id: SIGN_UP_ID,
+    email,
+    code_expires_at: new Date(Date.now() + 15 * 60_000).toISOString(),
+  } satisfies Schemas['PendingSignUpResource']
 }

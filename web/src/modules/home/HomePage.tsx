@@ -1,15 +1,11 @@
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { api } from '@/api/client'
 
 type ApiStatus = 'checking' | 'up' | 'down'
 
-const statusText: Record<ApiStatus, string> = {
-  checking: 'Checking the API…',
-  up: 'The API is up.',
-  down: 'The API is not reachable.',
-}
-
 export function HomePage() {
+  const { t } = useTranslation()
   const [status, setStatus] = useState<ApiStatus>('checking')
 
   useEffect(() => {
@@ -22,7 +18,7 @@ export function HomePage() {
   return (
     <main>
       <h1>Homehood</h1>
-      <p role="status">{statusText[status]}</p>
+      <p role="status">{t(`home.${status}`)}</p>
     </main>
   )
 }

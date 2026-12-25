@@ -4,12 +4,13 @@ Read the [root AGENTS.md](../AGENTS.md) first, then [docs/architecture.md](docs/
 
 ## Stack
 
-React 19 and TypeScript on Vite, with TanStack Router, and Tailwind CSS with shadcn/ui. Checked with oxlint, Prettier, Vitest and Testing Library. The reasons are in the [decisions](docs/README.md#decisions). TypeScript stays on 6.x for now: see [why](docs/decisions/0002-stay-on-typescript-6-for-now.md).
+React 19 and TypeScript on Vite, with TanStack Router, zod, Tailwind CSS with shadcn/ui, and i18next. Checked with oxlint, Prettier, Vitest and Testing Library. The reasons are in the [decisions](docs/README.md#decisions). TypeScript stays on 6.x for now: see [why](docs/decisions/0002-stay-on-typescript-6-for-now.md).
 
 ## Rules
 
 - Call the API only through `api` from `src/api/client.ts`.
 - Never edit `src/api/schema.d.ts` by hand. It is generated from `api/openapi.json`.
+- Every text a person reads goes in both `src/i18n/pt.ts` and `src/i18n/en.ts`. The errors of the API come translated, so they have no text here: show them with `ErrorAlert`.
 - Use the color names of `src/index.css`, never a color. Check both themes.
 - Before adding a component to `src/components/ui/`, see if one there fits. Copy from shadcn/ui only what is used, and adapt it to the design system.
 - In tests, open the page with `renderApp` and mock `@/api/client` rather than `fetch`.

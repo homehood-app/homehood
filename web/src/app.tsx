@@ -1,4 +1,6 @@
 import { RouterProvider, type RouterHistory } from '@tanstack/react-router'
+import { I18nextProvider } from 'react-i18next'
+import { followLanguage, i18n } from './i18n'
 import { createAppRouter } from './router'
 import { followTheme } from './theme/theme'
 
@@ -6,9 +8,12 @@ import { followTheme } from './theme/theme'
 export function createApp(history?: RouterHistory) {
   const router = createAppRouter(history)
 
-  return {
-    app: <RouterProvider router={router} />,
-    router,
-    stop: followTheme(),
-  }
+  const stops = [followTheme(), followLanguage()]
+
+  const app = (
+    <I18nextProvider i18n={i18n}>
+      <RouterProvider router={router} />
+    </I18nextProvider>
+  )
+  return { app, router, stop: () => stops.forEach((stop) => stop()) }
 }

@@ -11,3 +11,4 @@ How the Homehood web app is built. For the repository as a whole, see the [root 
 - [0002. Stay on TypeScript 6 for now](decisions/0002-stay-on-typescript-6-for-now.md)
 - [0003. Route with TanStack Router](decisions/0003-route-with-tanstack-router.md)
 - [0006. Style with Tailwind CSS and shadcn/ui](decisions/0006-style-with-tailwind-and-shadcn-ui.md)
+- [0007. Translate with i18next](decisions/0007-translate-with-i18next.md)

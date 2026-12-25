@@ -8,7 +8,7 @@ vi.mock('@/api/client', () => ({
 }))
 
 describe('The home page', () => {
-  beforeEach(() => resetDevice())
+  beforeEach(() => resetDevice('en'))
 
   it('says the API is up when the health check passes', async () => {
     vi.mocked(api.GET).mockResolvedValue({ data: { status: 'ok' } } as never)

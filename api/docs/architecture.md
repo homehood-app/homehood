@@ -168,7 +168,7 @@ The translations are in `src/locales/<language>/`, one file for each module: a t
 
 Portuguese is Brazilian, and speaks as the app does: short sentences, everyday words, "você".
 
-**To add a language,** add it to `Language` in `src/core/i18n/language.py`, run `make messages` and translate the new files.
+**To add a language,** add it to `Language` in `src/core/i18n/language.py`, run `make messages` and translate the new files. The web app needs the language too: see [its docs](../../web/docs/architecture.md#languages).
 
 `make messages` also creates the file of a new module, removes one that has no texts left, and takes the translations along when code moves to another module. Never create or move these files by hand.
 

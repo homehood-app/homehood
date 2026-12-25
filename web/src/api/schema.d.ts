@@ -185,6 +185,28 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/sessions/on-this-device': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * List the accounts signed in on this device
+     * @description List the accounts that somebody holding this device can switch to, by its cookies.
+     *
+     *     It needs no access token and replaces no cookie. The cookies of sessions that ended go away.
+     */
+    get: operations['list_accounts_on_device']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/sessions/current': {
     parameters: {
       query?: never
@@ -376,6 +398,34 @@ export interface paths {
 export type webhooks = Record<string, never>
 export interface components {
   schemas: {
+    /**
+     * AccountOnDeviceResource
+     * @description An account signed in on this device, for whoever chooses which one to use.
+     */
+    AccountOnDeviceResource: {
+      /**
+       * Session Id
+       * Format: uuid
+       * @description What to refresh or open, to put the account in use.
+       */
+      session_id: string
+      /**
+       * Account Id
+       * Format: uuid
+       */
+      account_id: string
+      /** Name */
+      name: string
+      /** Email */
+      email: string
+      /** Has Pin */
+      has_pin: boolean
+      /**
+       * Is Open
+       * @description False when only the PIN or the password opens the account. True does not mean that this tab can use it: when the account has a PIN, refreshing needs the key.
+       */
+      is_open: boolean
+    }
     /**
      * AccountResource
      * @description The account in use, as its holder sees it.
@@ -1151,6 +1201,26 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['ErrorResource']
+        }
+      }
+    }
+  }
+  list_accounts_on_device: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['AccountOnDeviceResource'][]
         }
       }
     }

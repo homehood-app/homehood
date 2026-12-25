@@ -65,6 +65,13 @@ class SignedIn:
 
 
 @dataclass(frozen=True)
+class AccountOnDevice(SignedIn):
+    """An account signed in on a device, whether or not it is the one in use."""
+
+    is_open: bool = field(kw_only=True)
+
+
+@dataclass(frozen=True)
 class OpenedSession:
     """A session that can be used from now on: just started, refreshed or opened."""
 
@@ -212,6 +219,28 @@ class SessionsService:
         device_session, account, pin = row
         self.pins.check_opening(pin, token.opening_id)
         return SignedIn(account, device_session, pin)
+
+    async def list_on_device(self, device: Device) -> tuple[list[AccountOnDevice], list[UUID]]:
+        """List the accounts signed in on a device, and the sessions it holds that have ended."""
+        if not device.refresh_tokens:
+            return [], []
+        statement = (
+            select(DeviceSession, Account, Pin)
+            .join(Account)
+            .outerjoin(Pin)
+            .where(col(DeviceSession.id).in_(device.refresh_tokens))
+            .order_by(col(DeviceSession.id))
+        )
+        rows = (await self.session.exec(statement)).all()
+        ended = device.refresh_tokens.keys() - {device_session.id for device_session, _, _ in rows}
+        # One with an old token is left out, and only refreshing decides what it means: another tab
+        # may have replaced the token just now.
+        accounts = [
+            AccountOnDevice(account, device_session, pin, is_open=self.pins.is_open(pin))
+            for device_session, account, pin in rows
+            if _is_held(device_session, device.refresh_tokens[device_session.id])
+        ]
+        return accounts, sorted(ended)
 
     async def list_devices(self, account_id: UUID) -> Sequence[DeviceSession]:
         """List the devices signed in to an account, the last used first."""

@@ -17,6 +17,7 @@ from tests.e2e.conftest import NewDevice
 from tests.e2e.helpers import (
     EMAIL,
     bearer,
+    close_account,
     error_code,
     get_account,
     refresh,
@@ -380,6 +381,81 @@ async def test_the_devices_of_somebody_else_cannot_be_signed_out(
     assert response.status_code == 404
     assert error_code(response) == "device_not_found"
     assert (await get_account(other_device, eva)).status_code == 200
+
+
+# --- The accounts on the device ---
+
+
+async def test_the_accounts_on_a_device_are_listed(
+    client: AsyncClient, new_device: NewDevice
+) -> None:
+    ana = (await sign_up(client)).json()
+    eva = await sign_up_with_pin(client, name="Eva", email="eva@example.com")
+    bia = await sign_up_with_pin(client, name="Bia", email="bia@example.com")
+    await close_account(client, bia)
+    await sign_up(new_device(), name="Léo", email="leo@example.com")
+    before = dict(client.cookies)
+
+    response = await client.get("/sessions/on-this-device")
+
+    assert response.status_code == 200
+    expected = [
+        (ana, "Ana", "ana@example.com", False, True),
+        (eva, "Eva", "eva@example.com", True, True),
+        (bia, "Bia", "bia@example.com", True, False),
+    ]
+    assert response.json() == [
+        {
+            "session_id": signed_in["session_id"],
+            "account_id": signed_in["account"]["id"],
+            "name": name,
+            "email": email,
+            "has_pin": has_pin,
+            "is_open": is_open,
+        }
+        for signed_in, name, email, has_pin, is_open in expected
+    ]
+    # Nothing was replaced or erased, and no proxy may keep the answer.
+    assert "set-cookie" not in response.headers
+    assert dict(client.cookies) == before
+    assert response.headers["cache-control"] == "no-store"
+
+
+async def test_listing_the_accounts_erases_the_cookies_of_sessions_that_ended(
+    client: AsyncClient, new_device: NewDevice
+) -> None:
+    ana = (await sign_up(client)).json()
+    eva = (await sign_up(client, name="Eva", email="eva@example.com")).json()
+    phone = new_device()
+    on_phone = (await sign_in(phone)).json()
+    await phone.delete(f"/sessions/{ana['session_id']}", headers=bearer(on_phone))
+
+    response = await client.get("/sessions/on-this-device")
+
+    assert [account["name"] for account in response.json()] == ["Eva"]
+    assert list(client.cookies) == [cookie_name(eva)]
+
+
+async def test_a_session_is_not_listed_for_whoever_only_knows_its_id(
+    client: AsyncClient, new_device: NewDevice
+) -> None:
+    ana = (await sign_up(client)).json()
+
+    response = await new_device().get(
+        "/sessions/on-this-device", headers={"Cookie": f"{cookie_name(ana)}=guess"}
+    )
+
+    assert response.json() == []
+    # Not erased: another tab may have just replaced the token. Refreshing decides.
+    assert "set-cookie" not in response.headers
+    assert (await refresh(client, ana)).status_code == 200
+
+
+async def test_a_device_without_accounts_lists_none(client: AsyncClient) -> None:
+    response = await client.get("/sessions/on-this-device")
+
+    assert response.status_code == 200
+    assert response.json() == []
 
 
 @pytest.mark.parametrize(

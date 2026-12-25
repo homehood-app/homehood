@@ -16,6 +16,7 @@ from src.modules.auth.sessions.dependencies import (
 )
 from src.modules.auth.sessions.requests import RefreshRequest, SignInRequest
 from src.modules.auth.sessions.resources import (
+    AccountOnDeviceResource,
     DeviceResource,
     SignedInResource,
 )
@@ -127,6 +128,22 @@ async def report_activity(signed_in: SignedInDep, service: SessionsServiceDep) -
     minute, and only when the person did something since the last time.
     """
     await service.keep_open(signed_in)
+
+
+@router.get("/on-this-device", summary="List the accounts signed in on this device")
+async def list_accounts_on_device(
+    device: DeviceDep, service: SessionsServiceDep, cookies: SessionCookiesDep, response: Response
+) -> list[AccountOnDeviceResource]:
+    """List the accounts that somebody holding this device can switch to, by its cookies.
+
+    It needs no access token and replaces no cookie. The cookies of sessions that ended go away.
+    """
+    accounts, ended = await service.list_on_device(device)
+    for session_id in ended:
+        cookies.delete(response, session_id)
+    # The answer depends on the cookies, and names people.
+    response.headers["Cache-Control"] = "no-store"
+    return [AccountOnDeviceResource.of(account) for account in accounts]
 
 
 @router.get("", summary="List the devices signed in", responses=errors(ACCOUNT_IN_USE))

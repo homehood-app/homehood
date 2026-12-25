@@ -698,6 +698,32 @@
         ]
       }
     },
+    "/sessions/on-this-device": {
+      "get": {
+        "tags": [
+          "Sessions"
+        ],
+        "summary": "List the accounts signed in on this device",
+        "description": "List the accounts that somebody holding this device can switch to, by its cookies.\n\nIt needs no access token and replaces no cookie. The cookies of sessions that ended go away.",
+        "operationId": "list_accounts_on_device",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AccountOnDeviceResource"
+                  },
+                  "type": "array",
+                  "title": "Response List Accounts On Device"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/sessions/current": {
       "delete": {
         "tags": [
@@ -1375,6 +1401,49 @@
   },
   "components": {
     "schemas": {
+      "AccountOnDeviceResource": {
+        "properties": {
+          "session_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Session Id",
+            "description": "What to refresh or open, to put the account in use."
+          },
+          "account_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Account Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "email": {
+            "type": "string",
+            "title": "Email"
+          },
+          "has_pin": {
+            "type": "boolean",
+            "title": "Has Pin"
+          },
+          "is_open": {
+            "type": "boolean",
+            "title": "Is Open",
+            "description": "False when only the PIN or the password opens the account. True does not mean that this tab can use it: when the account has a PIN, refreshing needs the key."
+          }
+        },
+        "type": "object",
+        "required": [
+          "session_id",
+          "account_id",
+          "name",
+          "email",
+          "has_pin",
+          "is_open"
+        ],
+        "title": "AccountOnDeviceResource",
+        "description": "An account signed in on this device, for whoever chooses which one to use."
+      },
       "AccountResource": {
         "properties": {
           "id": {

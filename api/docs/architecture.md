@@ -81,7 +81,7 @@ A **subject** is one thing the API takes care of, such as the sessions of an acc
 | --- | --- | --- |
 | `accounts` | The accounts themselves | Account |
 | `auth/sign_up` | Signing up, until there is an account | Sign-up |
-| `auth/sessions` | Signing in and out, the devices signed in, and opening and closing the accounts of one device | Sessions |
+| `auth/sessions` | Signing in and out, the devices signed in, and the accounts on one device: which there are, opening and closing them | Sessions |
 | `auth/pins` | Keeping PINs and checking them, and what is open, for `sessions` and `pin_setup` | |
 | `auth/pin_setup` | Turning a PIN on, changing it and turning it off | PIN |
 | `auth/confirmation_codes` | Sending codes by email and checking them, for whoever needs one | |
@@ -230,7 +230,7 @@ Where the installation confirms email addresses, `POST /sign-up` returns `waitin
 
 ### Several accounts and PINs
 
-A device can be signed in to several accounts, each with its own session and cookie. Which one is in use is up to the client: the API only sees whose access token comes with each request.
+A device can be signed in to several accounts, each with its own session and cookie. `GET /sessions/on-this-device` lists them by the cookies, for whoever chooses which one to use. Which one is in use is up to the client: the API only sees whose access token comes with each request.
 
 An account can have a PIN on a device. The API enforces it, so the cookie alone does not get past it. See [the decision](decisions/0009-enforce-pins-in-the-api.md).
 

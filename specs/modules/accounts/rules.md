@@ -30,7 +30,8 @@
 ## A device can be signed in to several accounts
 
 - A device can be signed in to any number of accounts, full and minor
-- One account is in use at a time, and everything done on the device is done by that account
+- At most one account is in use at a time, and everything done on the device is done by that account
+- Asking to switch accounts leaves the account in use. To go back to it, the person picks it again, and gives its PIN if it has one
 - Anybody holding the device can switch to another account that is signed in on it. An account with a PIN on that device asks for the PIN first. See [Switch accounts on a device](use-cases/04-switch-accounts-on-a-device.md)
 - Signing one account out leaves the others signed in
 

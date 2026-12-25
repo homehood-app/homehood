@@ -1,6 +1,6 @@
 ---
 status: draft
-updated: 2026-12-24
+updated: 2026-12-25
 superseded-by:
 ---
 
@@ -12,21 +12,26 @@ As a person sharing a device, I want to switch to my account so that what I do o
 
 ## Pre-conditions
 
-- The device is signed in to more than one account
+- The device is signed in to at least one account
 
 ## Main flow
 
-1. The person opens the list of accounts on the device. Each one shows its name, and its picture if it has one.
-2. The person picks one.
-3. The system asks for the PIN of that account.
-4. The person types it.
-5. The system puts that account in use.
+1. The person asks to switch accounts.
+2. The system leaves the account in use and shows every account signed in on the device, including the one it left. Each one shows its name, and its picture if it has one.
+3. The person picks one.
+4. The system asks for the PIN of that account.
+5. The person types it.
+6. The system puts that account in use.
 
 ## Alternative flows
 
 ### The account has no PIN
 
 1. The system puts the account in use at once.
+
+### The person goes back to the account they left
+
+1. The person picks it from the list, like any other account. If it has a PIN, the system asks for it.
 
 ### The person forgot the PIN of a full account
 
@@ -43,17 +48,17 @@ As a person sharing a device, I want to switch to my account so that what I do o
 ### The PIN is wrong
 
 1. The system refuses and asks again.
-2. The account that was in use stays in use.
+2. No account is in use until the person opens one.
 
 ### The PIN of a full account is wrong 5 times in a row
 
 1. The system stops accepting the PIN and asks for the password.
-2. The account that was in use stays in use.
+2. No account is in use until the person opens one.
 
 ### The PIN of a minor account is wrong 5 times in a row
 
 1. The system refuses to open the account on that device for 5 minutes.
-2. The account that was in use stays in use.
+2. No account is in use until the person opens one.
 
 ## Post-conditions
 
@@ -62,5 +67,5 @@ As a person sharing a device, I want to switch to my account so that what I do o
 
 ## Applied business rules
 
-- [A device can be signed in to several accounts](../rules.md#a-device-can-be-signed-in-to-several-accounts): one account is in use at a time
+- [A device can be signed in to several accounts](../rules.md#a-device-can-be-signed-in-to-several-accounts): at most one account is in use at a time
 - [A PIN protects an account on one device](../rules.md#a-pin-protects-an-account-on-one-device): when the PIN is asked for, and what happens when it is wrong

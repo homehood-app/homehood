@@ -12,6 +12,7 @@ import { PageContent } from '@/layout/PageContent'
 import { TopBar } from '@/layout/TopBar'
 import { useNow } from '@/lib/use-now'
 import { accountQuery } from '@/modules/accounts/queries'
+import { ConfirmEmailNotice } from '@/modules/auth/email-confirmation/ConfirmEmailNotice'
 import { describeToday, greetingAt } from './greeting'
 
 export function HomePage() {
@@ -45,11 +46,16 @@ export function HomePage() {
       </TopBar>
       <PageContent>
         {account ? (
-          <Card className="flex flex-col items-center gap-3 py-10 text-center">
-            <IconChip icon={faHouse} size="lg" />
-            <h2 className="text-xl font-semibold">{t('home.emptyTitle')}</h2>
-            <p className="max-w-[34ch] text-balance text-muted-foreground">{t('home.emptyText')}</p>
-          </Card>
+          <>
+            {account.needs_email_confirmation && <ConfirmEmailNotice email={account.email} />}
+            <Card className="flex flex-col items-center gap-3 py-10 text-center">
+              <IconChip icon={faHouse} size="lg" />
+              <h2 className="text-xl font-semibold">{t('home.emptyTitle')}</h2>
+              <p className="max-w-[34ch] text-balance text-muted-foreground">
+                {t('home.emptyText')}
+              </p>
+            </Card>
+          </>
         ) : (
           <Loading error={error} onRetry={() => void refetch()}>
             <Card className="flex flex-col items-center gap-3 py-10">

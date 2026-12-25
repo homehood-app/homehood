@@ -22,6 +22,7 @@ web/
 │   │   ├── accounts/      # the account itself, and the page Your account
 │   │   ├── auth/          # a module with several subjects
 │   │   │   ├── confirmation-codes/
+│   │   │   ├── email-confirmation/
 │   │   │   ├── sessions/
 │   │   │   └── sign-up/
 │   │   └── home/
@@ -45,13 +46,14 @@ web/
 
 A **subject** is one thing the app takes care of, such as signing up. It is one folder, with [the same name here and in the API](decisions/0009-organize-the-modules-by-subject.md): `auth/sign_up` there is `auth/sign-up` here. A module with one subject is that folder. A module with several holds one folder for each, and at its top only what they share, such as `WelcomeTitle`.
 
-| Subject                   | What it takes care of                                                 |
-| ------------------------- | --------------------------------------------------------------------- |
-| `accounts`                | The account in use, what its fields accept, and the page Your account |
-| `auth/sign-up`            | Signing up and its code, until there is an account                    |
-| `auth/sessions`           | Signing in and out, and the devices signed in                         |
-| `auth/confirmation-codes` | Typing a code, for whoever needs one                                  |
-| `home`                    | The home page                                                         |
+| Subject                   | What it takes care of                                                             |
+| ------------------------- | --------------------------------------------------------------------------------- |
+| `accounts`                | The account in use, what its fields accept, and the page Your account             |
+| `auth/sign-up`            | Signing up and its code, until there is an account                                |
+| `auth/sessions`           | Signing in and out, and the devices signed in                                     |
+| `auth/confirmation-codes` | Typing a code, for whoever needs one                                              |
+| `auth/email-confirmation` | Confirming the address of an account that already exists, and the notice about it |
+| `home`                    | The home page                                                                     |
 
 Every subject uses the same names, and has only the files it needs:
 
@@ -119,7 +121,7 @@ What a field accepts is in the `fields.ts` of its subject, and `src/lib/forms.ts
 
 A button that is waiting keeps the focus and says so to screen readers (`isPending`). It is not disabled, so the form itself ignores a second submit.
 
-The code pages survive a reload: `waitingCode` keeps in the tab which sign-up is waiting. A password is never stored.
+The code pages survive a reload: `waitingCode` keeps in the tab which sign-up or account is waiting. A password is never stored.
 
 ## Look and themes
 

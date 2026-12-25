@@ -12,6 +12,8 @@ import { NotFoundPage } from '@/components/NotFoundPage'
 import { AppLayout } from '@/layout/AppLayout'
 import { returnAddress } from '@/lib/return-address'
 import { AccountPage } from '@/modules/accounts/AccountPage'
+import { ConfirmEmailPage } from '@/modules/auth/email-confirmation/ConfirmEmailPage'
+import { waitingAccount } from '@/modules/auth/email-confirmation/waiting-account'
 import { SignInPage } from '@/modules/auth/sessions/SignInPage'
 import { SignUpCodePage } from '@/modules/auth/sign-up/SignUpCodePage'
 import { SignUpPage } from '@/modules/auth/sign-up/SignUpPage'
@@ -85,9 +87,20 @@ const accountRoute = createRoute({
   component: AccountPage,
 })
 
+const confirmEmailRoute = createRoute({
+  getParentRoute: () => signedInRoute,
+  path: '/account/confirm-email',
+  beforeLoad: () => {
+    if (waitingAccount.read()?.accountId !== currentSession()?.accountId) {
+      throw redirect({ to: '/', replace: true })
+    }
+  },
+  component: ConfirmEmailPage,
+})
+
 const routeTree = rootRoute.addChildren([
   guestRoute.addChildren([signInRoute, signUpRoute, signUpCodeRoute]),
-  signedInRoute.addChildren([homeRoute, accountRoute]),
+  signedInRoute.addChildren([homeRoute, accountRoute, confirmEmailRoute]),
 ])
 
 export function createAppRouter(history?: RouterHistory) {

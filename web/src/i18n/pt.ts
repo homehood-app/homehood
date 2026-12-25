@@ -117,6 +117,9 @@ export const pt = {
     newTask: 'Nova tarefa',
     emptyTitle: 'Você ainda não tem uma casa aqui',
     emptyText: 'Quando você participar de uma, as tarefas dela aparecem nesta tela.',
+    confirmTitle: 'Confirme seu e-mail',
+    confirmText: 'Ainda não sabemos se {{email}} é mesmo seu.',
+    confirmSubmit: 'Receber o código',
   },
   account: {
     title: 'Sua conta',

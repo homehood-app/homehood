@@ -16,6 +16,7 @@ describe('The home page', () => {
 
     expect(await screen.findByRole('heading', { name: GREETING })).toBeInTheDocument()
     expect(screen.getByText('Você ainda não tem uma casa aqui')).toBeInTheDocument()
+    expect(screen.queryByText('Confirme seu e-mail')).not.toBeInTheDocument()
   })
 
   it('shows skeletons while it loads, and then the whole greeting at once', async () => {

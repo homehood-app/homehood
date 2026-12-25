@@ -113,6 +113,9 @@ export const en: Translation = {
     newTask: 'New task',
     emptyTitle: 'You are not in a household yet',
     emptyText: 'Once you join one, its tasks show up on this screen.',
+    confirmTitle: 'Confirm your email',
+    confirmText: 'We do not know yet if {{email}} is really yours.',
+    confirmSubmit: 'Get the code',
   },
   account: {
     title: 'Your account',

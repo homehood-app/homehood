@@ -25,6 +25,11 @@ export async function resetDevice(language: Language = 'pt-BR') {
   await i18n.changeLanguage(language)
 }
 
+/** Says that somebody was using the device a moment ago, so an account with a PIN is still open. */
+export function justUsed() {
+  localStorage.setItem('homehood.last-use', String(Date.now()))
+}
+
 /** Opens the whole app at an address, as a person would. */
 export function renderApp(address: string, { signedIn }: { signedIn?: boolean } = {}) {
   if (signedIn) startSession(aSignedIn())

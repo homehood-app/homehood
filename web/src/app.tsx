@@ -6,6 +6,7 @@ import { TooltipProvider } from './components/ui/tooltip'
 import { followLanguage, i18n } from './i18n'
 import { followFocusOutline } from './lib/focus-outline'
 import { createAppRouter } from './router'
+import { followUse } from './modules/auth/sessions/idle'
 import { followSessions, onSessionChange } from './session/store'
 import { followTheme } from './theme/theme'
 
@@ -31,6 +32,7 @@ export function createApp(history?: RouterHistory) {
     followLanguage(),
     followFocusOutline(),
     followSessions(),
+    followUse(),
     onSessionChange(() => {
       // Nothing of one account may show in another, and the routes decide where to go now.
       queryClient.clear()

@@ -17,7 +17,7 @@ import {
   unreachable,
 } from '@/test/fake-api'
 import { GREETING } from '@/test/greeting'
-import { renderApp, resetDevice } from '@/test/render-app'
+import { justUsed, renderApp, resetDevice } from '@/test/render-app'
 
 vi.mock('@/api/client', () => import('@/test/fake-api'))
 
@@ -31,6 +31,7 @@ describe('Opening an account with a PIN', () => {
     answer('GET /account', ok(anAccount()))
     answer('GET /sessions', ok([aDevice()]))
     answer('POST /sessions/{session_id}/close', noContent)
+    answer('POST /sessions/current/activity', noContent)
     answer(
       'GET /sessions/on-this-device',
       ok([
@@ -60,6 +61,7 @@ describe('Opening an account with a PIN', () => {
 
   it('shows nothing of the account when it closes', async () => {
     startSession(ana)
+    justUsed()
     renderApp('/')
     expect(await screen.findByRole('heading', { name: GREETING })).toBeInTheDocument()
 

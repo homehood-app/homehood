@@ -47,15 +47,15 @@ web/
 
 A **subject** is one thing the app takes care of, such as signing up. It is one folder, with [the same name here and in the API](decisions/0009-organize-the-modules-by-subject.md): `auth/sign_up` there is `auth/sign-up` here. A module with one subject is that folder. A module with several holds one folder for each, and at its top only what they share, such as `WelcomeTitle`.
 
-| Subject                   | What it takes care of                                                                         |
-| ------------------------- | --------------------------------------------------------------------------------------------- |
-| `accounts`                | The account in use, what its fields accept, and the page Your account                         |
-| `auth/sign-up`            | Signing up and its code, until there is an account                                            |
-| `auth/sessions`           | Signing in and out, the devices signed in, switching accounts, and opening one that has a PIN |
-| `auth/pins`               | Typing a PIN, or the password in its place, for `sessions`                                    |
-| `auth/confirmation-codes` | Typing a code, for whoever needs one                                                          |
-| `auth/email-confirmation` | Confirming the address of an account that already exists, and the notice about it             |
-| `home`                    | The home page                                                                                 |
+| Subject                   | What it takes care of                                                                                                 |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `accounts`                | The account in use, what its fields accept, and the page Your account                                                 |
+| `auth/sign-up`            | Signing up and its code, until there is an account                                                                    |
+| `auth/sessions`           | Signing in and out, the devices signed in, switching accounts, opening one that has a PIN, and closing it without use |
+| `auth/pins`               | Typing a PIN, or the password in its place, for `sessions`                                                            |
+| `auth/confirmation-codes` | Typing a code, for whoever needs one                                                                                  |
+| `auth/email-confirmation` | Confirming the address of an account that already exists, and the notice about it                                     |
+| `home`                    | The home page                                                                                                         |
 
 Every subject uses the same names, and has only the files it needs:
 
@@ -124,7 +124,7 @@ What the device asks for, and not an account, goes through `deviceApi`, the same
 A device can be signed in to several accounts, and at most one of them is in use. `currentSession` is that one, and `openSession` is the same when this tab can use it: it has no PIN, or [the tab has the key](decisions/0010-keep-the-pin-key-in-the-tab.md).
 
 - **Switching** starts by leaving the account in use, in every tab (`leaveAccount`), and closes it in the API when it has a PIN. No account is in use until the person picks one, the same or another: it opens at once, or after its PIN.
-- **Closing** an account does not sign it out. It happens in every tab, when the API answers `pin_required` and a refresh does not help.
+- **Closing** an account does not sign it out. It happens 5 minutes after the last use (`idle.ts`), in every tab, or when the API answers `pin_required` and a refresh does not help.
 - **Nothing of one account shows in another.** When the session in use changes or closes, `app.tsx` empties the query cache, and `AppLayout` shows nothing until there is an open account, with a new page for each one. A mutation that writes in the cache by itself has to check that its account is still the one in use.
 - **The API knows the accounts of the device better** than what is stored. Whenever their list comes, `learnSessions` corrects the store. Only a refresh or the person ends the session in use.
 

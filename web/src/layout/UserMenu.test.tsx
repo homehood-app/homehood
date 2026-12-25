@@ -17,7 +17,7 @@ import {
   unreachable,
 } from '@/test/fake-api'
 import { GREETING } from '@/test/greeting'
-import { renderApp, resetDevice } from '@/test/render-app'
+import { justUsed, renderApp, resetDevice } from '@/test/render-app'
 
 vi.mock('@/api/client', () => import('@/test/fake-api'))
 
@@ -65,8 +65,10 @@ describe('The user menu', () => {
 
   it('closes in the API the account that is left, when it has a PIN', async () => {
     startSession(aSignedIn(undefined, undefined, 'key'))
+    justUsed()
     answer('GET /sessions/on-this-device', ok([anAccountOnDevice(undefined, { hasPin: true })]))
     answer('POST /sessions/{session_id}/close', noContent)
+    answer('POST /sessions/current/activity', noContent)
     const { user } = renderApp('/account')
     answer('GET /sessions', ok([aDevice()]))
     await user.click(await screen.findByRole('button', { name: /^Ana Ribeiro/ }))

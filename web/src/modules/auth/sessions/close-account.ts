@@ -1,5 +1,11 @@
 import { deviceApi } from '@/api/client'
-import { currentSession, leaveSession } from '@/session/store'
+import { currentSession, leaveSession, requirePin } from '@/session/store'
+
+/** Asks for the PIN of an account again, in every tab. */
+export function closeAccount(sessionId: string) {
+  requirePin(sessionId)
+  closeInApi(sessionId)
+}
 
 /** Leaves the account in use, so that somebody can pick another one, or the same one again. */
 export function leaveAccount() {

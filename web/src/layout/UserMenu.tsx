@@ -3,13 +3,14 @@ import {
   faChevronUp,
   faGear,
   faLanguage,
+  faLock,
   faRightLeft,
   faRightFromBracket,
   type IconDefinition,
 } from '@fortawesome/free-solid-svg-icons'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { useRef, type ComponentProps, type ReactNode } from 'react'
+import { useRef, useState, type ComponentProps, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Avatar } from '@/components/Avatar'
 import { ErrorAlert } from '@/components/ErrorAlert'
@@ -29,8 +30,10 @@ import { LANGUAGE_NAMES, type Language } from '@/i18n'
 import { Skeleton, SkeletonLine } from '@/components/ui/skeleton'
 import { useHasSidebar } from '@/lib/use-media-query'
 import { accountQuery } from '@/modules/accounts/queries'
+import { PinDialog, type PinAction } from '@/modules/auth/pin-setup/PinDialog'
 import { leaveAccount } from '@/modules/auth/sessions/close-account'
 import { useSignOut } from '@/modules/auth/sessions/queries'
+import { useOpenSession } from '@/session/store'
 import { THEME_ICONS } from '@/theme/icons'
 import { useTheme } from '@/theme/theme'
 
@@ -40,6 +43,9 @@ export function UserMenu({ onNavigate }: { onNavigate?: () => void }) {
   const theme = useTheme()
   const { data: account, isPending } = useQuery(accountQuery)
   const signOut = useSignOut()
+  const hasPin = useOpenSession()?.hasPin ?? false
+  const [pinAction, setPinAction] = useState<PinAction>()
+  const button = useRef<HTMLButtonElement>(null)
   const hasSidebar = useHasSidebar()
   const hasNavigated = useRef(false)
 
@@ -57,6 +63,7 @@ export function UserMenu({ onNavigate }: { onNavigate?: () => void }) {
         }}
       >
         <DropdownMenuTrigger
+          ref={button}
           aria-busy={isPending || undefined}
           className="flex min-h-14 w-full items-center gap-2.5 rounded-md px-3 py-2 text-left text-[13px] leading-[1.35] hover:bg-sidebar-active focus-visible:outline-sidebar-foreground data-[state=open]:bg-sidebar-active"
         >
@@ -131,6 +138,20 @@ export function UserMenu({ onNavigate }: { onNavigate?: () => void }) {
               {t('userMenu.settings')}
             </Link>
           </DropdownMenuItem>
+          {hasPin ? (
+            <SettingMenu icon={faLock} label={t('userMenu.pin')} current={t('userMenu.pinOn')}>
+              <DropdownMenuItem onSelect={() => setPinAction('change')}>
+                {t('pin.change')}
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => setPinAction('turn-off')}>
+                {t('pin.turnOff')}
+              </DropdownMenuItem>
+            </SettingMenu>
+          ) : (
+            <DropdownMenuItem onSelect={() => setPinAction('create')}>
+              <SettingRow icon={faLock} label={t('userMenu.pin')} current={t('userMenu.pinOff')} />
+            </DropdownMenuItem>
+          )}
           <SettingMenu
             icon={faLanguage}
             label={t('preferences.language')}
@@ -152,6 +173,15 @@ export function UserMenu({ onNavigate }: { onNavigate?: () => void }) {
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
+      <PinDialog
+        action={pinAction}
+        onClose={() => setPinAction(undefined)}
+        // The row of the menu that opened it is gone.
+        onCloseAutoFocus={(event) => {
+          event.preventDefault()
+          button.current?.focus()
+        }}
+      />
     </>
   )
 }

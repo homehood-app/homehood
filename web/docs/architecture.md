@@ -23,6 +23,7 @@ web/
 │   │   ├── auth/          # a module with several subjects
 │   │   │   ├── confirmation-codes/
 │   │   │   ├── email-confirmation/
+│   │   │   ├── pin-setup/
 │   │   │   ├── pins/
 │   │   │   ├── sessions/
 │   │   │   └── sign-up/
@@ -52,7 +53,8 @@ A **subject** is one thing the app takes care of, such as signing up. It is one 
 | `accounts`                | The account in use, what its fields accept, and the page Your account                                                 |
 | `auth/sign-up`            | Signing up and its code, until there is an account                                                                    |
 | `auth/sessions`           | Signing in and out, the devices signed in, switching accounts, opening one that has a PIN, and closing it without use |
-| `auth/pins`               | Typing a PIN, or the password in its place, for `sessions`                                                            |
+| `auth/pins`               | Typing a PIN, or the password in its place, for `sessions` and `pin-setup`                                            |
+| `auth/pin-setup`          | Creating a PIN, changing it and turning it off                                                                        |
 | `auth/confirmation-codes` | Typing a code, for whoever needs one                                                                                  |
 | `auth/email-confirmation` | Confirming the address of an account that already exists, and the notice about it                                     |
 | `home`                    | The home page                                                                                                         |
@@ -138,7 +140,7 @@ Forms use [React Hook Form and zod](decisions/0005-validate-forms-with-react-hoo
 
 What a field accepts is in the `fields.ts` of its subject, and `src/lib/forms.ts` has what every form uses. The message of a rule is a `problem`, the name of a text with its numbers, and `describeProblem` turns it into text when it shows. That way an error on the screen changes with the language.
 
-A PIN shows as dots. When the title already says what to type, it is a `PinBoxes`, with the line of its error always under it.
+A PIN shows as dots. When the title already says what to type, it is a `PinBoxes`, with the line of its error always under it. When it is one more field, it is a `CodeField` with `isSecret`.
 
 A button that is waiting keeps the focus and says so to screen readers (`isPending`). It is not disabled, so the form itself ignores a second submit.
 
@@ -158,7 +160,9 @@ A page of whoever is signed out is a `GuestPage`. On top it has the buttons for 
 
 Those cards are placed by points of the drawing, in the units of its `viewBox`, so they follow the window as it shrinks to fit the panel. A card that would leave the panel moves inwards. `WelcomePanel` asks for its own size, not the window's: the cards need 620 px of height, and the sentence 600 px. Cards are smaller in a panel narrower than 630 px. After changing the drawing, a card or its text, look at the page at 1024 by 650, 1280 by 650 and 1280 by 800 in both languages: nothing may cover the sun or the plant.
 
-A page of whoever is signed in is a `TopBar`, with its title and what can be done there, and a `PageContent`. `AppLayout` puts the `Sidebar` beside them. Below 1024 px the `TopBar` has a button that opens the same sidebar over the page. The sidebar ends in `UserMenu`, with what belongs to the person rather than to the household: their account, switching to another, the language, the theme and signing out. Its menu slides out from behind the sidebar, with `slide-from-behind` in `index.css`. The other menus only fade in, and all of them leave at once.
+A page of whoever is signed in is a `TopBar`, with its title and what can be done there, and a `PageContent`. `AppLayout` puts the `Sidebar` beside them. Below 1024 px the `TopBar` has a button that opens the same sidebar over the page. The sidebar ends in `UserMenu`, with what belongs to the person rather than to the household: their account, switching to another, its PIN, the language, the theme and signing out. Its menu slides out from behind the sidebar, with `slide-from-behind` in `index.css`. The other menus only fade in, and all of them leave at once.
+
+A question that does not need a page is a `Dialog`. Each of its steps is a `DialogForm`, with a title, the fields and the buttons. It keeps the focus while it is open. When what opened it is gone after it closes, as the row of a menu, `onCloseAutoFocus` says what takes the focus.
 
 `ComingSoon` goes around a button whose part of the product does not exist yet, such as the search. The button looks as it will and stays within reach of the keyboard, but pressing it only says "Coming soon". When the part is ready, take `ComingSoon` away.
 

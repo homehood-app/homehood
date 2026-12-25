@@ -10,7 +10,7 @@ import createClient from 'openapi-fetch'
 import type { components, paths } from '@/api/schema'
 
 type Schemas = components['schemas']
-type Method = 'GET' | 'POST' | 'DELETE'
+type Method = 'GET' | 'POST' | 'PUT' | 'DELETE'
 type Route = `${Method} ${keyof paths & string}`
 type Answer = { status: number; body?: unknown; headers?: Record<string, string> }
 

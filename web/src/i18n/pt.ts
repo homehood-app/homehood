@@ -7,6 +7,9 @@
 export const pt = {
   common: {
     back: 'Voltar',
+    cancel: 'Cancelar',
+    close: 'Fechar',
+    continue: 'Continuar',
     loading: 'Carregando…',
     tryAgain: 'Tentar de novo',
     comingSoon: 'Em breve',
@@ -25,6 +28,9 @@ export const pt = {
   },
   userMenu: {
     settings: 'Configurações da conta',
+    pin: 'PIN deste aparelho',
+    pinOn: 'Ligado',
+    pinOff: 'Desligado',
   },
   /** Before signing in they are on the top of the page, and after it in the user menu. */
   preferences: {
@@ -60,7 +66,9 @@ export const pt = {
     hidePassword: 'Esconder a senha',
     code: 'Código',
     codeInvalid: 'Digite os {{length}} números',
+    currentPin: 'PIN atual',
     pinWrong: 'PIN incorreto',
+    pinsDiffer: 'Os PINs não são iguais',
   },
   /** What the side of the window says before signing in. The tasks are examples. */
   welcome: {
@@ -108,6 +116,16 @@ export const pt = {
     title: 'Quem vai usar agora?',
     hasPin: 'Pede o PIN',
     another: 'Entrar com outra conta',
+  },
+  pin: {
+    createTitle: 'Criar um PIN',
+    createText: 'Proteja sua conta neste aparelho.',
+    repeatTitle: 'Repita o PIN',
+    repeatText: 'Digite os mesmos 4 números.',
+    turnOn: 'Ligar o PIN',
+    change: 'Trocar o PIN',
+    turnOff: 'Desligar o PIN',
+    turnOffText: 'Sua conta vai abrir direto neste aparelho.',
   },
   code: {
     title: 'Digite o código',

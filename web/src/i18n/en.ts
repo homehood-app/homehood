@@ -4,6 +4,9 @@ import type { Translation } from './translation'
 export const en: Translation = {
   common: {
     back: 'Back',
+    cancel: 'Cancel',
+    close: 'Close',
+    continue: 'Continue',
     loading: 'Loading…',
     tryAgain: 'Try again',
     comingSoon: 'Coming soon',
@@ -22,6 +25,9 @@ export const en: Translation = {
   },
   userMenu: {
     settings: 'Account settings',
+    pin: 'PIN on this device',
+    pinOn: 'On',
+    pinOff: 'Off',
   },
   /** Before signing in they are on the top of the page, and after it in the user menu. */
   preferences: {
@@ -56,7 +62,9 @@ export const en: Translation = {
     hidePassword: 'Hide the password',
     code: 'Code',
     codeInvalid: 'Enter the {{length}} numbers',
+    currentPin: 'Current PIN',
     pinWrong: 'Wrong PIN',
+    pinsDiffer: 'The PINs are not the same',
   },
   /** What the side of the window says before signing in. The tasks are examples. */
   welcome: {
@@ -104,6 +112,16 @@ export const en: Translation = {
     title: 'Who is using it now?',
     hasPin: 'Asks for the PIN',
     another: 'Use another account',
+  },
+  pin: {
+    createTitle: 'Create a PIN',
+    createText: 'Protect your account on this device.',
+    repeatTitle: 'Repeat the PIN',
+    repeatText: 'Enter the same 4 numbers.',
+    turnOn: 'Turn the PIN on',
+    change: 'Change the PIN',
+    turnOff: 'Turn the PIN off',
+    turnOffText: 'Your account will open right away on this device.',
   },
   code: {
     title: 'Enter the code',

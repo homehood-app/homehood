@@ -8,10 +8,10 @@ from sqlmodel.ext.asyncio.session import AsyncSession
 
 from src.core.clock import utc_now
 from src.core.i18n.language import Language
-from src.core.security.codes import create_code, hash_code
 from src.core.security.hashes import same_hash
 from src.integrations.email.client import EmailClient
 from src.integrations.email.exceptions import EmailNotSentError
+from src.modules.auth.confirmation_codes.codes import create_code, hash_code
 from src.modules.auth.confirmation_codes.emails import send_confirmation_code
 from src.modules.auth.confirmation_codes.entities import ConfirmationCode
 from src.modules.auth.confirmation_codes.exceptions import WrongCodeError

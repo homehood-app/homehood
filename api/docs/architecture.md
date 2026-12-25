@@ -27,8 +27,6 @@ api/
 │   │   │   └── catalogs.py    # reads the translations
 │   │   └── security/
 │   │       ├── passwords.py   # hashes of passwords
-│   │       ├── tokens.py      # access and refresh tokens
-│   │       ├── codes.py       # the codes a person types
 │   │       └── hashes.py      # hashes with a key, and comparing them
 │   ├── locales/           # the translations, one folder for each language
 │   ├── modules/           # the domain, one package per module
@@ -67,7 +65,7 @@ api/
 
 **`core/`** holds what is central to the application but is not part of the domain: configuration, database access, logging and error handling. Anything in `core/` may be used from anywhere.
 
-`core/` knows nothing of the domain: it never imports from `modules/` or `integrations/`, which a test checks, and it never names what is theirs either, such as an account, a PIN or an email that was not sent. What several subjects share still belongs to one of them, and the others import it from there.
+`core/` knows nothing of the domain: it never imports from `modules/` or `integrations/`, which a test checks, and it never names what is theirs either, such as an account, a PIN or an email that was not sent. What several subjects share still belongs to one of them, and the others import it from there. So `core/security/` has the generic parts, such as a hash with a key, and each subject makes its own codes, keys and tokens with them.
 
 A topic of `core/` with one file is that file. When it needs a second one it becomes a folder, and each file in it has one job and is named after it. Import from the file itself, such as `src.core.database.session`: the `__init__.py` files are empty.
 
@@ -103,7 +101,7 @@ Every subject uses the same file names, and has only the files it needs:
 | `exceptions.py` | The errors, each with its own `code` |
 | `dependencies.py` | FastAPI dependencies, such as building the service |
 
-A specific job gets a file named after it: `limits.py` for how often something can be tried, `emails.py` for the emails it sends, `cookies.py` in `sessions`, and `fields.py` in `accounts`, for what a name, an address and a password accept.
+A specific job gets a file named after it: `limits.py` for how often something can be tried, `emails.py` for the emails it sends, `cookies.py` and `tokens.py` in `sessions`, `codes.py` in `confirmation_codes`, `hashes.py` in `pins`, and `fields.py` in `accounts`, for what a name, an address and a password accept.
 
 ### Between subjects
 
@@ -119,7 +117,7 @@ A specific job gets a file named after it: `limits.py` for how often something c
 2. Add the files it needs. Alembic finds `entities.py` on its own.
 3. Create the router with a prefix and one tag: `APIRouter(prefix="/tasks", tags=["Tasks"])`. Include it in `create_app()`, in `src/main.py`, and describe the tag in `TAGS`, which also sets the order of the groups.
    A path is plural for what the caller has several of, such as `/sessions`, and singular for the one they are dealing with, such as `/account` and `/sign-up`. The id of something that belongs to no account yet goes in the body, not in the path.
-4. Give each route a `summary`, and declare the exceptions it can raise with `errors()` from `src/core/errors/contract.py`. The exceptions stay in the subject: nothing about it goes in `core/`.
+4. Give each route a `summary`, and declare the exceptions it can raise with `errors()` from `src/core/errors/contract.py`. The exceptions, and whatever is made with `core/security/`, stay in the subject: nothing about it goes in `core/`.
 5. Test it in `tests/e2e/`, in a file with the same place and name: `tests/e2e/auth/test_sessions.py`.
 
 A second service, a second router or an entity that has nothing to do with the first is the sign of another subject.

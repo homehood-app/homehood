@@ -12,10 +12,10 @@ from sqlmodel import col, select, update
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 from src.core.errors.exceptions import UnauthorizedError
-from src.core.security.tokens import create_pin_key
 from src.modules.accounts.service import AccountsService
 from src.modules.auth.passwords.service import PasswordsService
 from src.modules.auth.pins.entities import Pin
+from src.modules.auth.pins.hashes import create_pin_key
 from src.modules.auth.pins.service import PinsService
 from src.modules.rate_limits.service import RateLimitsService
 from tests.e2e.conftest import NewDevice

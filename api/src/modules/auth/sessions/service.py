@@ -10,12 +10,6 @@ from sqlmodel.ext.asyncio.session import AsyncSession
 from src.core.clock import utc_now
 from src.core.logging import get_logger
 from src.core.security.hashes import same_hash
-from src.core.security.tokens import (
-    AccessToken,
-    create_refresh_token,
-    hash_refresh_token,
-    read_access_token,
-)
 from src.modules.accounts.entities import Account
 from src.modules.auth.passwords.service import PasswordsService
 from src.modules.auth.pins.entities import Pin
@@ -29,6 +23,12 @@ from src.modules.auth.sessions.exceptions import (
     WrongCredentialsError,
 )
 from src.modules.auth.sessions.requests import SignInRequest
+from src.modules.auth.sessions.tokens import (
+    AccessToken,
+    create_refresh_token,
+    hash_refresh_token,
+    read_access_token,
+)
 
 # Two tabs can refresh at the same moment with the same token. Within this time, the second
 # one is not a sign of anything.

@@ -4,10 +4,14 @@ from uuid import UUID
 
 from pydantic import BaseModel, Field
 
-from src.core.security.tokens import ACCESS_TOKEN_LIFETIME, AccessToken, create_access_token
 from src.modules.accounts.resources import AccountResource
 from src.modules.auth.sessions.entities import DeviceSession
 from src.modules.auth.sessions.service import AccountOnDevice, OpenedSession
+from src.modules.auth.sessions.tokens import (
+    ACCESS_TOKEN_LIFETIME,
+    AccessToken,
+    create_access_token,
+)
 
 
 class SignedInResource(BaseModel):

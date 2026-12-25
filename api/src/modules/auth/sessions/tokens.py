@@ -9,7 +9,6 @@ from uuid import UUID
 import jwt
 
 from src.core.config import settings
-from src.core.security.hashes import keyed_hash
 
 ACCESS_TOKEN_LIFETIME = timedelta(minutes=10)
 ACCESS_TOKEN_ALGORITHM = "HS256"
@@ -66,12 +65,3 @@ def create_refresh_token() -> str:
 def hash_refresh_token(token: str) -> str:
     """Hash a refresh token. It is long and random, so it needs no slow hash and no key."""
     return hashlib.sha256(token.encode()).hexdigest()
-
-
-def create_pin_key(opening_id: UUID) -> str:
-    """Make the key that keeps an account with a PIN open.
-
-    It is always the same for one opening, so every tab that opens the account gets it. Only the
-    id is stored, and it is in the access tokens: without AUTH_SECRET it does not give the key.
-    """
-    return keyed_hash("pin-key", str(opening_id))

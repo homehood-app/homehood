@@ -10,9 +10,7 @@ from sqlmodel.ext.asyncio.session import AsyncSession
 from src.core.clock import utc_now
 from src.core.database.session import release_connection
 from src.core.errors.exceptions import UnauthorizedError
-from src.core.security.codes import hash_pin
 from src.core.security.hashes import same_hash
-from src.core.security.tokens import create_pin_key
 from src.modules.auth.passwords.service import PasswordsService
 from src.modules.auth.pins.entities import Pin
 from src.modules.auth.pins.exceptions import (
@@ -23,6 +21,7 @@ from src.modules.auth.pins.exceptions import (
     WrongPasswordError,
     WrongPinError,
 )
+from src.modules.auth.pins.hashes import create_pin_key, hash_pin
 from src.modules.auth.pins.requests import ChangePinRequest, PinOrPasswordRequest
 
 MAX_WRONG_TRIES = 5

@@ -1,6 +1,6 @@
 ---
 status: draft
-updated: 2026-12-24
+updated: 2026-12-25
 superseded-by:
 ---
 
@@ -25,6 +25,7 @@ As a person sharing a device, I want a PIN on my account there so that nobody el
 ### The person ignores the warning
 
 1. Nothing changes. The person can turn on a PIN later.
+2. The system does not show the warning again for that account on that device.
 
 ### The person changes the PIN or turns it off
 

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="14 13 72 72">
+  <!-- The house is the one of src/components/LogoIcon.tsx. Change them together. -->
+  <style>
+    .top { stop-color: #6b9080 }
+    .bottom { stop-color: #304b42 }
+    /* On a dark tab the end of the gradient would not show. */
+    @media (prefers-color-scheme: dark) {
+      .top { stop-color: #8fb8a5 }
+      .bottom { stop-color: #749a88 }
+    }
+  </style>
+  <linearGradient id="h" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="16" y2="82">
+    <stop class="top"/>
+    <stop class="bottom" offset="1"/>
+  </linearGradient>
+  <mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">
+    <rect width="100" height="100" fill="#fff"/>
+    <path fill="none" stroke="#000" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" d="M39 40V92M39 68.5a11.5 11.5 0 0 1 23 0V92"/>
+  </mask>
+  <g mask="url(#m)" fill="url(#h)" stroke="url(#h)" stroke-linejoin="round">
+    <path stroke-width="6" d="M50 19 81 45H75V79H25V45H19Z"/>
+    <path stroke-width="3" d="M65.5 19H72.5V38H65.5Z"/>
+  </g>
+</svg>

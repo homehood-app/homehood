@@ -9,3 +9,4 @@ How the Homehood web app is built. For the repository as a whole, see the [root 
 
 - [0001. Use React and TypeScript on Vite](decisions/0001-use-react-and-typescript-on-vite.md)
 - [0002. Stay on TypeScript 6 for now](decisions/0002-stay-on-typescript-6-for-now.md)
+- [0006. Style with Tailwind CSS and shadcn/ui](decisions/0006-style-with-tailwind-and-shadcn-ui.md)

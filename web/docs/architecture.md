@@ -4,14 +4,22 @@
 
 ```
 web/
+├── public/
+│   └── theme.js           # applies the chosen theme before the page is painted
 ├── src/
 │   ├── main.tsx           # mounts the app
 │   ├── App.tsx
 │   ├── App.test.tsx       # tests sit next to the file they test
+│   ├── index.css          # the colors, sizes and font of the design system
 │   ├── api/
 │   │   ├── client.ts      # the typed API client
 │   │   └── schema.d.ts    # API types, generated from api/openapi.json
+│   ├── theme/
+│   ├── components/        # what more than one module uses
+│   │   └── ui/            # the basic components, copied from shadcn/ui and adapted
+│   ├── lib/               # small functions that know nothing about Homehood's screens
 │   └── test-setup.ts      # Testing Library setup for Vitest
+├── components.json        # settings of the shadcn command
 ├── index.html
 ├── vite.config.ts         # dev server, API proxy, type generation plugin, Vitest
 ├── tsconfig.app.json      # TypeScript settings for src/
@@ -19,6 +27,8 @@ web/
 ├── .oxlintrc.json
 └── .prettierrc.json
 ```
+
+`@/` stands for `src/` in imports.
 
 There is no router or state management library yet. They come with the first feature that needs them, each with its own decision.
 
@@ -35,6 +45,16 @@ The client's base URL is `/api`. In development, the Vite dev server forwards `/
 ### The generated types
 
 `src/api/schema.d.ts` is generated from `api/openapi.json` by openapi-typescript and is never edited by hand. While the dev server runs, the `homehood:api-types` plugin in `vite.config.ts` watches `api/openapi.json` and regenerates the types whenever it changes, and once when the server starts. Outside the dev server, `make api-types` does the same. See [the root docs](../../docs/monorepo.md#the-api-contract) for the whole flow.
+
+## Look and themes
+
+The [design system](decisions/0006-style-with-tailwind-and-shadcn-ui.md) is in `src/index.css`: every color has a name, with its light and its dark value. Use the names (`bg-card`, `text-muted-foreground`), never a color.
+
+Without a choice, the CSS follows the device by itself. Choosing a theme keeps it in `localStorage` and in the `data-theme` attribute of `<html>`, and `public/theme.js` puts it back before the page is painted.
+
+Pages are drawn for phones first. The width where most of them change is `lg:` (1024 px).
+
+The icon of the brand is a house, drawn in `LogoIcon`: green on light backgrounds, white on dark ones and on the sidebar. `public/favicon.svg` and `public/apple-touch-icon.png` have the same house, for the browser tab and the home screen of phones. Changing the house means changing the three. The one for phones is white on a green square, 180 px wide: they paint a transparent icon black, and round the corners themselves.
 
 ## Tests
 

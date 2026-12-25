@@ -7,13 +7,12 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from src.core.config import settings
 from src.core.database.session import SessionDep
 from src.core.errors.exceptions import UnauthorizedError
-from src.modules.accounts.dependencies import AccountsServiceDep
 from src.modules.accounts.entities import Account
+from src.modules.auth.passwords.dependencies import PasswordsServiceDep
 from src.modules.auth.pins.dependencies import PinsServiceDep
 from src.modules.auth.sessions.cookies import SessionCookies
 from src.modules.auth.sessions.exceptions import SessionEndedError
 from src.modules.auth.sessions.service import Device, SessionsService, SignedIn
-from src.modules.rate_limits.dependencies import RateLimitsServiceDep
 
 access_token = HTTPBearer(scheme_name="AccessToken", auto_error=False)
 
@@ -47,12 +46,9 @@ RefreshTokenDep = Annotated[str, Depends(get_refresh_token)]
 
 
 def get_sessions_service(
-    session: SessionDep,
-    accounts: AccountsServiceDep,
-    pins: PinsServiceDep,
-    rate_limits: RateLimitsServiceDep,
+    session: SessionDep, passwords: PasswordsServiceDep, pins: PinsServiceDep
 ) -> SessionsService:
-    return SessionsService(session, accounts=accounts, pins=pins, rate_limits=rate_limits)
+    return SessionsService(session, passwords=passwords, pins=pins)
 
 
 SessionsServiceDep = Annotated[SessionsService, Depends(get_sessions_service)]

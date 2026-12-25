@@ -36,7 +36,7 @@ api/
 │   │   ├── auth/          # a module with several subjects
 │   │   │   ├── confirmation_codes/
 │   │   │   ├── email_confirmation/
-│   │   │   ├── pin_setup/
+│   │   │   ├── passwords/
 │   │   │   ├── pins/
 │   │   │   ├── sessions/
 │   │   │   └── sign_up/
@@ -82,8 +82,8 @@ A **subject** is one thing the API takes care of, such as the sessions of an acc
 | `accounts` | The accounts themselves | Account |
 | `auth/sign_up` | Signing up, until there is an account | Sign-up |
 | `auth/sessions` | Signing in and out, the devices signed in, and the accounts on one device: which there are, opening and closing them | Sessions |
-| `auth/pins` | Keeping PINs and checking them, and what is open, for `sessions` and `pin_setup` | |
-| `auth/pin_setup` | Turning a PIN on, changing it and turning it off | PIN |
+| `auth/pins` | Turning a PIN on, changing it and turning it off. Checking PINs, and what is open, for `sessions` | PIN |
+| `auth/passwords` | Checking the password of an account, with its limits, for `sessions` and `pins` | |
 | `auth/confirmation_codes` | Sending codes by email and checking them, for whoever needs one | |
 | `auth/email_confirmation` | Confirming the address of an account that already exists | Email confirmation |
 | `health` | Whether the API is running | Health |
@@ -107,7 +107,9 @@ A specific job gets a file named after it: `limits.py` for how often something c
 
 - A subject uses another one through its service. It never calls its routes.
 - Only a subject's own service writes to its tables. Another one may receive its entities, and read them in a join when that saves a query: `sessions` does it with `accounts` and `pins`, on every request.
-- Dependencies go one way: `sign_up` uses `sessions`, `confirmation_codes` and `accounts`, `email_confirmation` uses `confirmation_codes` and `accounts`, `pin_setup` uses `sessions` and `pins`, and `sessions` uses `pins` and `accounts`. `pins` knows only the ids of the sessions. The exception is the routers: any of them may ask `auth.sessions` for `CurrentAccountDep`.
+- Dependencies go one way: `sign_up` uses `sessions`, `confirmation_codes` and `accounts`, `email_confirmation` uses `confirmation_codes` and `accounts`, `sessions` uses `pins`, `passwords` and `accounts`, `pins` uses `passwords`, and `passwords` uses `accounts`. `pins` knows only the ids of the sessions. The exception is the routers: any of them may ask `auth.sessions` who is signed in, with `CurrentAccountDep` or `SignedInDep`, and the one of `pins` also answers with its `SignedInResource`.
+- When two subjects need each other, look for what both need and give it a subject of its own, as `passwords` is for `sessions` and `pins`.
+- Rows are always locked in the same order, so that two requests never wait for each other: the limits, then the session, then its PIN. Before checking a password, which uses the limits, nothing else stays locked.
 
 ### Adding a subject
 
@@ -250,7 +252,7 @@ Minor accounts do not exist in the API yet, and neither do their rules: the 5 mi
 
 `src/modules/rate_limits/` counts attempts in Postgres. See [the decision](decisions/0006-limit-attempts-in-postgres.md). Whoever goes past a limit gets a 429 with the code `too_many_attempts` and a `Retry-After` header, in seconds.
 
-These are technical protections, so they are here and not in the specs. The numbers are in [`auth/sessions/limits.py`](../src/modules/auth/sessions/limits.py) and [`auth/confirmation_codes/limits.py`](../src/modules/auth/confirmation_codes/limits.py). Whoever changes one there changes this table too:
+These are technical protections, so they are here and not in the specs. The numbers are in [`auth/passwords/limits.py`](../src/modules/auth/passwords/limits.py) and [`auth/confirmation_codes/limits.py`](../src/modules/auth/confirmation_codes/limits.py). Whoever changes one there changes this table too:
 
 | What | For | In a row | Then one more every |
 | --- | --- | --- | --- |

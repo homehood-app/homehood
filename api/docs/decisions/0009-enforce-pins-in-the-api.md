@@ -17,7 +17,7 @@ The device stays signed in all that time, so its browser holds the cookie that g
 - **Opening gives a key**, which the client sends to refresh. The web app keeps it in `sessionStorage`: it survives a reload and goes away with the tab.
 - **The key is not stored.** Each opening has a random id, in the database and in the access tokens it gives. The key is a hash of that id made with `AUTH_SECRET`, so neither the database nor an access token gives it away. Opening again what is open gives the same key, so several tabs can use the account.
 - **The client says when the person is active.** Requests do not keep an account open, because the page makes them on its own. The API counts the 5 minutes from the last time the client said it.
-- **The PIN is a row of its own**, `pins`, with one session. Its hash is made with `AUTH_SECRET` and the id of that row, and not the one of the session, so it can move when signing in again replaces the session. It counts its own wrong tries, with the session locked, so tries at the same moment are counted one by one.
+- **The PIN is a row of its own**, `pins`, with one session. Its hash is made with `AUTH_SECRET` and the id of that row, and not the one of the session, so it can move when signing in again replaces the session. It counts its own wrong tries, with that row locked, so tries at the same moment are counted one by one.
 - **The password has the limits of [signing in](0006-limit-attempts-in-postgres.md)**, and shares their counts.
 - **Changing the PIN or turning it off takes the current one, or the password**, even with the account open: somebody who finds it open cannot leave it without protection.
 

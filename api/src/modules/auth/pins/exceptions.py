@@ -18,6 +18,12 @@ class PinBlockedError(BadRequestError):
     message = _("The PIN was wrong too many times. Use the password of the account.")
 
 
+class WrongPasswordError(BadRequestError):
+    # In place of a PIN. Signing in has its own, which does not say which of the two is wrong.
+    code = "wrong_password"
+    message = _("The password is wrong. Check it and try again.")
+
+
 class PinAlreadyOnError(ConflictError):
     code = "pin_already_on"
     message = _("This account already has a PIN on this device.")

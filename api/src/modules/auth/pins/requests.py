@@ -1,10 +1,14 @@
 from typing import Annotated, Self
 
-from pydantic import BaseModel, StringConstraints, model_validator
+from pydantic import BaseModel, Field, StringConstraints, model_validator
 
 from src.modules.accounts.fields import Password
 
 PinDigits = Annotated[str, StringConstraints(strip_whitespace=True, pattern=r"^[0-9]{4}$")]
+
+
+class NewPinRequest(BaseModel):
+    pin: PinDigits
 
 
 class PinOrPasswordRequest(BaseModel):
@@ -18,3 +22,10 @@ class PinOrPasswordRequest(BaseModel):
         if (self.pin is None) == (self.password is None):
             raise ValueError("send the PIN or the password")
         return self
+
+
+class ChangePinRequest(PinOrPasswordRequest):
+    """The new PIN, with the current one or the password."""
+
+    pin: PinDigits | None = Field(default=None, description="The current one.")
+    new_pin: PinDigits

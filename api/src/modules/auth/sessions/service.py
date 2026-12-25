@@ -1,17 +1,15 @@
 from collections.abc import Mapping, Sequence
+from contextlib import suppress
 from dataclasses import dataclass, field
 from datetime import timedelta
 from uuid import UUID
 
-from pydantic import SecretStr
 from sqlmodel import col, delete, select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 from src.core.clock import utc_now
-from src.core.database.session import release_connection
 from src.core.logging import get_logger
 from src.core.security.hashes import same_hash
-from src.core.security.passwords import verify_password
 from src.core.security.tokens import (
     AccessToken,
     create_refresh_token,
@@ -19,8 +17,9 @@ from src.core.security.tokens import (
     read_access_token,
 )
 from src.modules.accounts.entities import Account
-from src.modules.accounts.service import AccountsService
+from src.modules.auth.passwords.service import PasswordsService
 from src.modules.auth.pins.entities import Pin
+from src.modules.auth.pins.exceptions import NoPinError, WrongPinError
 from src.modules.auth.pins.requests import PinOrPasswordRequest
 from src.modules.auth.pins.service import Opening, PinsService
 from src.modules.auth.sessions.entities import USER_AGENT_MAX_LENGTH, DeviceSession
@@ -28,15 +27,8 @@ from src.modules.auth.sessions.exceptions import (
     DeviceNotFoundError,
     SessionEndedError,
     WrongCredentialsError,
-    WrongPasswordError,
-)
-from src.modules.auth.sessions.limits import (
-    SIGN_IN_FROM_NETWORK,
-    SIGN_IN_TO_ADDRESS,
-    SIGN_IN_TO_ADDRESS_FROM_NETWORK,
 )
 from src.modules.auth.sessions.requests import SignInRequest
-from src.modules.rate_limits.service import RateLimitsService
 
 # Two tabs can refresh at the same moment with the same token. Within this time, the second
 # one is not a sign of anything.
@@ -62,6 +54,10 @@ class SignedIn:
     session: DeviceSession
     # None when the account has no PIN on this device.
     pin: Pin | None = None
+
+    def opened_with(self, opening: Opening) -> OpenedSession:
+        """Give the session as it is once a PIN is turned on: open for whoever did it."""
+        return OpenedSession(self.account, self.session, refresh_token=None, opening=opening)
 
 
 @dataclass(frozen=True)
@@ -92,18 +88,16 @@ class SessionsService:
         self,
         session: AsyncSession,
         *,
-        accounts: AccountsService,
+        passwords: PasswordsService,
         pins: PinsService,
-        rate_limits: RateLimitsService,
     ) -> None:
         self.session = session
-        self.accounts = accounts
+        self.passwords = passwords
         self.pins = pins
-        self.rate_limits = rate_limits
 
     async def sign_in(self, data: SignInRequest, device: Device, network: str) -> OpenedSession:
         """Start a session for whoever knows the password."""
-        account = await self._find_by_password(data.email, data.password, network)
+        account = await self.passwords.find_account(data.email, data.password, network)
         if account is None:
             raise WrongCredentialsError
         return await self.start(account, device)
@@ -145,12 +139,20 @@ class SessionsService:
     ) -> OpenedSession:
         """Open an account that has a PIN, for whoever knows the PIN or the password."""
         held = await self._lock_held(session_id, token)
+        proven: Pin | None = None
+        if held.pin is not None:
+            # When somebody turned it off meanwhile, there is nothing to ask for.
+            with suppress(NoPinError):
+                proven = await self.pins.check(session_id, held.account.email, proof, network)
+            # That left the PIN locked, and a session is always locked before its PIN.
+            await self.session.commit()
+            held = await self._lock_held(session_id, token)
         if held.pin is None:
-            # Somebody turned the PIN off meanwhile, so there is nothing to ask for.
             return await self._renew(held, token, None)
-        await self.prove(held, proof, network)
-        held = await self._lock_held(session_id, token)
-        return await self._renew(held, token, self.pins.open(held.pin) if held.pin else None)
+        if proven is None or held.pin.id != proven.id:
+            # Somebody turned on another one meanwhile.
+            raise WrongPinError
+        return await self._renew(held, token, self.pins.open(held.pin))
 
     async def close(self, session_id: UUID, token: str) -> None:
         """Ask for the PIN of an account again, on this device. Without a PIN nothing changes."""
@@ -164,39 +166,6 @@ class SessionsService:
         if signed_in.pin is not None:
             await self.pins.keep_open(signed_in.pin)
             await self.session.commit()
-
-    async def prove(self, signed_in: SignedIn, proof: PinOrPasswordRequest, network: str) -> None:
-        """Check the PIN or the password of an account that has a PIN, and lock its session.
-
-        Raise WrongPinError, PinBlockedError or WrongPasswordError. The caller commits.
-        """
-        session_id = signed_in.session.id
-        if proof.pin is not None:
-            await self.lock(session_id)
-            await self.pins.check(session_id, proof.pin)
-            return
-        assert proof.password is not None
-        email = signed_in.account.email
-        if await self._find_by_password(email, proof.password, network) is None:
-            raise WrongPasswordError
-        await self.lock(session_id)
-        await self.pins.accept_again(session_id)
-
-    async def lock(self, session_id: UUID) -> SignedIn:
-        """Get a session as it is now, and keep other requests from changing it or its PIN."""
-        statement = (
-            select(DeviceSession, Account)
-            .join(Account)
-            .where(DeviceSession.id == session_id)
-            .with_for_update(of=DeviceSession)
-            .execution_options(populate_existing=True)
-        )
-        row = (await self.session.exec(statement)).first()
-        if row is None:
-            raise SessionEndedError
-        device_session, account = row
-        # After the lock, or it could be the PIN from before another request changed it.
-        return SignedIn(account, device_session, await self.pins.find(session_id))
 
     async def authenticate(self, access_token: str) -> SignedIn | None:
         """Find who an access token belongs to, as long as the device is still signed in.
@@ -272,41 +241,34 @@ class SessionsService:
         )
         await self.session.commit()
 
-    async def _find_by_password(
-        self, email: str, password: SecretStr, network: str
-    ) -> Account | None:
-        """Find the account with this address and this password. The caller commits.
-
-        Only failures count for the limits. It ends the transaction.
-        """
-        attempts = (
-            SIGN_IN_TO_ADDRESS_FROM_NETWORK.of(email, network),
-            SIGN_IN_TO_ADDRESS.of(email),
-            SIGN_IN_FROM_NETWORK.of(network),
-        )
-        # Before looking for the account, so the answer is the same whether it exists or not.
-        await self.rate_limits.use(*attempts)
-        account = await self.accounts.find_by_email(email)
-        await release_connection(self.session)
-        password_hash = account.password_hash if account else None
-        if not await verify_password(password.get_secret_value(), password_hash):
-            return None
-        await self.rate_limits.give_back(*attempts)
-        return account
-
     async def _lock_held(self, session_id: UUID, token: str) -> SignedIn:
         """Lock a session for the device that holds it, or raise SessionEndedError.
 
         Each token is good for one exchange, so a token seen again was copied, or its answer
         never arrived. See docs/decisions/0005 for how the two are told apart.
         """
-        held = await self.lock(session_id)
+        held = await self._lock(session_id)
         if not _is_held(held.session, token):
             await self.session.delete(held.session)
             await self.session.commit()
             logger.warning("Ended session %s: it was used with an old token", session_id)
             raise SessionEndedError
         return held
+
+    async def _lock(self, session_id: UUID) -> SignedIn:
+        """Get a session as it is now, and keep other requests from changing it or its PIN."""
+        statement = (
+            select(DeviceSession, Account)
+            .join(Account)
+            .where(DeviceSession.id == session_id)
+            .with_for_update(of=DeviceSession)
+            .execution_options(populate_existing=True)
+        )
+        row = (await self.session.exec(statement)).first()
+        if row is None:
+            raise SessionEndedError
+        device_session, account = row
+        return SignedIn(account, device_session, await self.pins.lock(session_id))
 
     async def _renew(self, held: SignedIn, token: str, opening: Opening | None) -> OpenedSession:
         """Replace the refresh token of a locked session, and save everything done so far."""

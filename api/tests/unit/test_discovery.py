@@ -14,6 +14,8 @@ def test_the_entities_of_every_subject_are_found() -> None:
     files = {Path(str(module.__file__)) for module in autodiscover("src.modules", "entities")}
 
     assert files == set(MODULES.rglob("entities.py"))
+    # At least one of them is inside a module, and not at its top.
+    assert MODULES / "auth" / "sessions" / "entities.py" in files
 
 
 async def test_every_table_of_the_database_has_an_entity(session: AsyncSession) -> None:

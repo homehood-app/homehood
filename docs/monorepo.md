@@ -66,7 +66,7 @@ The `Makefile` wraps every command in `docker compose run`, so `make check` runs
 
 ### Configuration
 
-`.env.development` holds the values the containers use, such as the database credentials and the mail server. It is committed and ready to use, so there is nothing to configure.
+`.env.development` holds the values the containers use, such as the database credentials, the mail server and the secret that signs the access tokens. That secret is public, so never use it anywhere people have real accounts. It is committed and ready to use, so there is nothing to configure.
 
 To change something on your machine only, create a `.env` file at the root with just the values that differ. Git ignores it, and its values win. For example:
 

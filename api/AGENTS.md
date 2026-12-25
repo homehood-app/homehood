@@ -4,13 +4,13 @@ Read the [root AGENTS.md](../AGENTS.md) first, then [docs/architecture.md](docs/
 
 ## Stack
 
-Python 3.14 and FastAPI, with uv, ruff, ty and pytest ([decision](docs/decisions/0001-use-fastapi-with-uv-ruff-ty-and-pytest.md)). Postgres with SQLModel, asyncpg and Alembic ([decision](docs/decisions/0003-use-postgres-with-sqlmodel-and-alembic.md)). Email through a provider, SMTP with aiosmtplib ([decision](docs/decisions/0004-send-email-over-smtp.md)).
+Python 3.14 and FastAPI, with uv, ruff, ty and pytest ([decision](docs/decisions/0001-use-fastapi-with-uv-ruff-ty-and-pytest.md)). Postgres with SQLModel, asyncpg and Alembic ([decision](docs/decisions/0003-use-postgres-with-sqlmodel-and-alembic.md)). Signing in with short access tokens and sessions in the database ([decision](docs/decisions/0005-sign-in-with-access-tokens-and-sessions.md)). Email through a provider, SMTP with aiosmtplib ([decision](docs/decisions/0004-send-email-over-smtp.md)).
 
 ## Rules
 
 - `src/` is the application package: import with `from src.<...> import ...`.
 - Put central infrastructure in `src/core/`, domain code in `src/modules/`, and clients for outside services in `src/integrations/`. A topic of `src/core/` becomes a folder when it needs a second file. Integrations never import from modules.
-- Divide `src/modules/` by subject ([decision](docs/decisions/0007-organize-the-modules-by-subject.md)): one package per subject, with one router, one service and usually one entity. A module with several subjects holds one package for each. When a subject wants a second service or router, make another subject.
+- Divide `src/modules/` by subject ([decision](docs/decisions/0007-organize-the-modules-by-subject.md)): one package per subject, with one router, one service and usually one entity. A module with several subjects holds one package for each, as `auth` does. When a subject wants a second service or router, make another subject.
 - Use the file names in [docs/architecture.md](docs/architecture.md#modules-and-subjects): `router.py`, `requests.py`, `resources.py`, `service.py`, `entities.py`, `exceptions.py`, `dependencies.py`, and a file named after any other specific job. Name the service after the subject: `SessionsService`.
 - Keep routes thin: the rules go in the subject's `service.py`.
 - A subject uses another one through its service, never through its routes. Only its own service writes to its tables. Reading them in a join is fine.
@@ -20,6 +20,7 @@ Python 3.14 and FastAPI, with uv, ruff, ty and pytest ([decision](docs/decisions
 - Raise an `AppError` subclass from `src.core.errors.exceptions` for an error the client should see.
 - Give each error a `code` of its own, for clients to decide by, and a `message` for the person to read.
 - Write what people read in English, marked with `_` or `ngettext` from `src.core.i18n.texts`, then run `make messages` and translate it in the file of its module, in `src/locales/pt/`. Never write another language in the code. See [docs/architecture.md](docs/architecture.md#messages-and-languages).
+- Never log a password, code, token or email address.
 - Send every email in the language of the person, from `LanguageDep` in `src.core.i18n.language`.
 - Read configuration through `settings` from `src.core.config`, never from `os.environ` directly.
 - Send email through `EmailClientDep` from `src.integrations.email.dependencies`, and only when `settings.sends_email` is true.

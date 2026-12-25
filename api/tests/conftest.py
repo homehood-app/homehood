@@ -6,6 +6,7 @@ os.environ["ENVIRONMENT"] = "test"
 os.environ["POSTGRES_DB"] = (
     os.environ.get("POSTGRES_DB", "homehood").removesuffix("_test") + "_test"
 )
+os.environ["AUTH_SECRET"] = "a-secret-that-only-the-tests-use-0123456789"
 # The tests never send real email. Empty rather than removed, so api/.env cannot set them either.
 os.environ["EMAIL_PROVIDER"] = ""
 os.environ["EMAIL_FROM"] = ""

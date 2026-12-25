@@ -8,6 +8,7 @@ api/
 │   ├── main.py            # create_app(): builds the FastAPI app and includes every router
 │   ├── migrate.py         # applies the pending migrations
 │   ├── core/              # what the whole application relies on
+│   │   ├── clock.py       # the time now
 │   │   ├── config.py      # settings
 │   │   ├── logging.py     # logging setup
 │   │   ├── database/
@@ -18,12 +19,20 @@ api/
 │   │   │   ├── exceptions.py  # AppError and the errors any subject can raise
 │   │   │   ├── handlers.py    # turns errors into answers
 │   │   │   └── resources.py   # the body of an error
-│   │   └── i18n/
-│   │       ├── language.py    # Portuguese or English, from the request
-│   │       ├── texts.py       # marks the texts people read, and writes them
-│   │       └── catalogs.py    # reads the translations
+│   │   ├── i18n/
+│   │   │   ├── language.py    # Portuguese or English, from the request
+│   │   │   ├── texts.py       # marks the texts people read, and writes them
+│   │   │   └── catalogs.py    # reads the translations
+│   │   └── security/
+│   │       ├── passwords.py   # hashes of passwords
+│   │       ├── tokens.py      # access and refresh tokens
 │   ├── locales/           # the translations, one folder for each language
 │   ├── modules/           # the domain, one package per module
+│   │   ├── accounts/      # the accounts themselves
+│   │   ├── auth/          # a module with several subjects
+│   │   │   ├── confirmation_codes/
+│   │   │   ├── sessions/
+│   │   │   └── sign_up/
 │   │   └── health/
 │   └── integrations/      # clients for outside services, one package each
 │       └── email/         # sends email: the client, and a provider per service
@@ -76,7 +85,7 @@ Every subject uses the same file names, and has only the files it needs:
 | `exceptions.py` | The errors, each with its own `code` |
 | `dependencies.py` | FastAPI dependencies, such as building the service |
 
-A specific job gets a file named after it.
+A specific job gets a file named after it: `fields.py` in `accounts`, for what a name, an address and a password accept.
 
 ### Between subjects
 
@@ -136,12 +145,12 @@ ngettext("Try again in {count} minute.", "Try again in {count} minutes.", minute
 
 The error handlers call `to()` for the errors. An email does it in its `emails.py`, with the language that the route got from `LanguageDep`. Write the text itself inside the function, never a variable or an f-string: the files are made from what is there.
 
-The translations are in `src/locales/<language>/`, one file for each module: a text of `src/modules/health/` is in `health.po`. A module with several subjects has one file for all of them. What is in `core/` is in `core.po`, and the integrations share `integrations.po`. The API reads all of them when it starts.
+The translations are in `src/locales/<language>/`, one file for each module: a text of `src/modules/auth/` is in `auth.po`, with the ones of every subject of `auth`. What is in `core/` is in `core.po`, and the integrations share `integrations.po`. The API reads all of them when it starts.
 
 **To add or change a text:**
 
 1. Write it in the code, in English.
-2. Run `make messages`. It adds the text to the file of its module, such as `src/locales/pt/health.po`, and says what is not translated.
+2. Run `make messages`. It adds the text to the file of its module, such as `src/locales/pt/auth.po`, and says what is not translated.
 3. Translate it there, with the same placeholders. If the text only changed, its old translation is marked `fuzzy`: correct it and delete the mark.
 4. Restart the API to see it, because the dev server reloads only for Python files.
 
@@ -175,6 +184,17 @@ The tables change only through the migrations in `migrations/versions/`. To chan
 
 `make up` applies the pending migrations before the API starts. Constraints and indexes get their names from the naming convention in `src/core/database/engine.py`, so a later migration can refer to them.
 
+## Accounts and signing in
+
+`src/modules/accounts/` holds the accounts, and `src/modules/auth/` how people get one and prove it is theirs. The rules are in [the specs](../../specs/modules/accounts/rules.md), and the reasons for the design in [the decision](decisions/0005-sign-in-with-access-tokens-and-sessions.md).
+
+| Table | What it holds |
+| --- | --- |
+| `accounts` | The full accounts |
+| `device_sessions` | Each account signed in on each device, with the hash of its refresh token |
+| `pending_sign_ups` | Sign-ups that wait for their code. Erased after a day, when somebody else signs up |
+| `confirmation_codes` | The last code sent for a sign-up or for an account, as a keyed hash |
+
 ## Email
 
 `src/integrations/email/` sends email, in two parts:
@@ -206,11 +226,17 @@ The `session` fixture opens a transaction and rolls it back after the test, so t
 
 ## Configuration
 
-`src/core/config.py` reads settings from environment variables, or from `api/.env` when it exists. Code reads them through the `settings` object, never from `os.environ`. Tests set `ENVIRONMENT=test` and the test database in `tests/conftest.py` before anything imports `src`, because settings are read once, at import time.
+`src/core/config.py` reads settings from environment variables, or from `api/.env` when it exists. Code reads them through the `settings` object, never from `os.environ`. Tests set `ENVIRONMENT=test`, a secret of their own and the test database in `tests/conftest.py` before anything imports `src`, because settings are read once, at import time.
 
 The `POSTGRES_*` settings say where the database is. Their defaults match the development credentials.
 
 In development, `compose.yaml` passes the containers the values in the root `.env.development`, then the ones in an optional root `.env`. Both win over `api/.env`. See [the root docs](../../docs/monorepo.md#configuration).
+
+The settings of the accounts:
+
+| Setting | Meaning |
+| --- | --- |
+| `AUTH_SECRET` | Required, with at least 32 characters. Signs the access tokens. Generate one with `openssl rand -base64 48`. Changing it signs nobody out |
 
 The email settings say how the installation sends email:
 

@@ -113,3 +113,22 @@ def test_settings_do_not_show_the_smtp_password(monkeypatch: pytest.MonkeyPatch)
     monkeypatch.setenv("SMTP_PASSWORD", "s3cret")
 
     assert "s3cret" not in repr(Settings())
+
+
+@pytest.mark.parametrize("secret", [None, "", "too-short-to-be-a-secret"])
+def test_the_auth_secret_is_required_and_long(
+    monkeypatch: pytest.MonkeyPatch, secret: str | None
+) -> None:
+    if secret is None:
+        monkeypatch.delenv("AUTH_SECRET")
+    else:
+        monkeypatch.setenv("AUTH_SECRET", secret)
+
+    with pytest.raises(ValidationError, match="AUTH_SECRET is required") as raised:
+        Settings()
+
+    assert "too-short" not in str(raised.value)
+
+
+def test_settings_do_not_show_the_auth_secret() -> None:
+    assert settings.auth_secret.get_secret_value() not in repr(settings)

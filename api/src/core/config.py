@@ -10,6 +10,9 @@ Environment = Literal["local", "test", "staging", "production"]
 EmailProviderName = Literal["smtp"]
 SmtpSecurity = Literal["starttls", "tls", "none"]
 
+# As long as the hash it is used with, which is what RFC 7518 asks for HS256.
+AUTH_SECRET_MIN_LENGTH = 32
+
 
 class Settings(BaseSettings):
     """Configuration read from environment variables, or from a .env file in api/."""
@@ -36,6 +39,10 @@ class Settings(BaseSettings):
     database_echo: bool = False
     database_pool_size: int = 5
     database_max_overflow: int = 10
+
+    # Signs the access tokens. It has no default, so no installation runs with a secret that
+    # anybody can read here.
+    auth_secret: SecretStr = SecretStr("")
 
     # The service that delivers email. Without one, the installation sends no email.
     email_provider: EmailProviderName | None = None
@@ -76,6 +83,15 @@ class Settings(BaseSettings):
                 "or Homehood <homehood@example.com>"
             )
         return value
+
+    @model_validator(mode="after")
+    def _check_auth_secret(self) -> Self:
+        if len(self.auth_secret.get_secret_value()) < AUTH_SECRET_MIN_LENGTH:
+            raise ValueError(
+                f"AUTH_SECRET is required, with at least {AUTH_SECRET_MIN_LENGTH} characters. "
+                "Generate one with: openssl rand -base64 48"
+            )
+        return self
 
     @model_validator(mode="after")
     def _check_email_settings(self) -> Self:

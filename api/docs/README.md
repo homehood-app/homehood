@@ -11,5 +11,6 @@ How the Homehood API is built. For the repository as a whole, see the [root docs
 - [0002. Organize the code in core, modules and integrations](decisions/0002-organize-the-code-in-core-modules-and-integrations.md) (superseded by 0007)
 - [0003. Use Postgres with SQLModel and Alembic](decisions/0003-use-postgres-with-sqlmodel-and-alembic.md)
 - [0004. Send email over SMTP](decisions/0004-send-email-over-smtp.md)
+- [0005. Sign in with access tokens and sessions](decisions/0005-sign-in-with-access-tokens-and-sessions.md)
 - [0007. Organize the modules by subject](decisions/0007-organize-the-modules-by-subject.md)
 - [0008. Translate messages in the API, with gettext](decisions/0008-translate-messages-in-the-api-with-gettext.md)

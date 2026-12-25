@@ -1,0 +1,11 @@
+# The texts of one module. After changing one in the code, run `make messages`.
+msgid ""
+msgstr ""
+"Language: pt\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "This email already has an account."
+msgstr "Esse e-mail já tem uma conta."

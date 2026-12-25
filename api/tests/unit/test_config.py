@@ -132,3 +132,25 @@ def test_the_auth_secret_is_required_and_long(
 
 def test_settings_do_not_show_the_auth_secret() -> None:
     assert settings.auth_secret.get_secret_value() not in repr(settings)
+
+
+@pytest.mark.parametrize(
+    ("provider", "confirmation", "expected"),
+    [("smtp", "", True), ("smtp", "true", True), ("smtp", "false", False), ("", "", False)],
+)
+def test_an_installation_that_sends_email_confirms_it_unless_told_not_to(
+    monkeypatch: pytest.MonkeyPatch, provider: str, confirmation: str, expected: bool
+) -> None:
+    monkeypatch.setenv("EMAIL_PROVIDER", provider)
+    monkeypatch.setenv("SMTP_HOST", "mail.example.com")
+    monkeypatch.setenv("EMAIL_FROM", "homehood@example.com")
+    monkeypatch.setenv("EMAIL_CONFIRMATION", confirmation)
+
+    assert Settings().confirms_email is expected
+
+
+def test_confirmation_needs_email(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("EMAIL_CONFIRMATION", "true")
+
+    with pytest.raises(ValidationError, match="EMAIL_PROVIDER is required"):
+        Settings()

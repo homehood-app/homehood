@@ -1,0 +1,37 @@
+# The texts of one module. After changing one in the code, run `make messages`.
+msgid ""
+msgstr ""
+"Language: pt\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid ""
+"The code is wrong or no longer works. Check the numbers or ask for "
+"another."
+msgstr "O código está errado ou não vale mais. Confira os números ou peça outro."
+
+msgid "This sign-up no longer works. Start again to get another code."
+msgstr "Esse cadastro não vale mais. Comece de novo para receber outro código."
+
+msgid "Your Homehood confirmation code"
+msgstr "Seu código de confirmação do Homehood"
+
+#, python-brace-format
+msgid ""
+"Your confirmation code is {code}\n"
+"\n"
+"Type it in Homehood to confirm this email address. It works once, for "
+"{minutes} minutes.\n"
+"\n"
+"If you did not ask for it, ignore this email. Do not give the code to "
+"anybody.\n"
+msgstr ""
+"Seu código de confirmação é {code}\n"
+"\n"
+"Digite-o no Homehood para confirmar este endereço de e-mail. Ele funciona"
+" uma vez, por {minutes} minutos.\n"
+"\n"
+"Se você não pediu este código, ignore este e-mail. Não passe o código "
+"para ninguém.\n"

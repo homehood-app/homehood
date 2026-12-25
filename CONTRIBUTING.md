@@ -20,7 +20,7 @@ This starts:
 - the web app at http://localhost:5173
 - the API at http://localhost:8000, with interactive docs at http://localhost:8000/docs
 - the database, Postgres, at `localhost:5432`, with its tables up to date
-- Mailpit at http://localhost:8025, where you read the emails Homehood sends. None of them leaves your machine
+- Mailpit at http://localhost:8025, where you read the emails Homehood sends, such as the code to confirm a new account. None of them leaves your machine
 
 The web app and the API reload when you save a file. Everything runs in the background: follow the logs with `make logs`, or `make logs s=api` for one service, and stop it all with `make down`. If `make up` fails, the logs say why.
 

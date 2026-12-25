@@ -19,7 +19,8 @@ api/
 │   │   ├── errors/
 │   │   │   ├── exceptions.py  # AppError and the errors any subject can raise
 │   │   │   ├── handlers.py    # turns errors into answers
-│   │   │   └── resources.py   # the body of an error
+│   │   │   ├── resources.py   # the body of an error
+│   │   │   └── contract.py    # how routes declare their errors in the contract
 │   │   ├── i18n/
 │   │   │   ├── language.py    # Portuguese or English, from the request
 │   │   │   ├── texts.py       # marks the texts people read, and writes them
@@ -27,6 +28,7 @@ api/
 │   │   └── security/
 │   │       ├── passwords.py   # hashes of passwords
 │   │       ├── tokens.py      # access and refresh tokens
+│   │       ├── codes.py       # the codes a person types
 │   │       └── hashes.py      # hashes with a key, and comparing them
 │   ├── locales/           # the translations, one folder for each language
 │   ├── modules/           # the domain, one package per module
@@ -74,6 +76,10 @@ A **subject** is one thing the API takes care of, such as the sessions of an acc
 
 | Subject | What it takes care of | Group in the contract |
 | --- | --- | --- |
+| `accounts` | The accounts themselves | Account |
+| `auth/sign_up` | Signing up, until there is an account | Sign-up |
+| `auth/sessions` | The devices signed in to an account | |
+| `auth/confirmation_codes` | Sending codes by email and checking them, for whoever needs one | |
 | `health` | Whether the API is running | Health |
 | `rate_limits` | How often something can be tried | |
 
@@ -89,13 +95,13 @@ Every subject uses the same file names, and has only the files it needs:
 | `exceptions.py` | The errors, each with its own `code` |
 | `dependencies.py` | FastAPI dependencies, such as building the service |
 
-A specific job gets a file named after it: `limits.py` for how often something can be tried, and `fields.py` in `accounts`, for what a name, an address and a password accept.
+A specific job gets a file named after it: `limits.py` for how often something can be tried, `emails.py` for the emails it sends, `cookies.py` in `sessions`, and `fields.py` in `accounts`, for what a name, an address and a password accept.
 
 ### Between subjects
 
 - A subject uses another one through its service. It never calls its routes.
-- Only a subject's own service writes to its tables. Another one may receive its entities, and read them in a join when that saves a query.
-- Dependencies go one way: when one subject uses another, the other never uses it back.
+- Only a subject's own service writes to its tables. Another one may receive its entities, and read them in a join when that saves a query: `sessions` does it with `accounts`, on every request.
+- Dependencies go one way: `sign_up` uses `sessions`, `confirmation_codes` and `accounts`, and `sessions` uses `accounts`. The exception is the routers: any of them may ask `auth.sessions` for `CurrentAccountDep`.
 
 ### Adding a subject
 
@@ -103,8 +109,8 @@ A specific job gets a file named after it: `limits.py` for how often something c
 2. Add the files it needs. Alembic finds `entities.py` on its own.
 3. Create the router with a prefix and one tag: `APIRouter(prefix="/tasks", tags=["Tasks"])`. Include it in `create_app()`, in `src/main.py`, and describe the tag in `TAGS`, which also sets the order of the groups.
    A path is plural for what the caller has several of, such as `/sessions`, and singular for the one they are dealing with, such as `/account` and `/sign-up`. The id of something that belongs to no account yet goes in the body, not in the path.
-4. Give each route a `summary`, and declare its errors in the contract.
-5. Test it in `tests/e2e/`, in a file with the same place and name.
+4. Give each route a `summary`, and declare its errors with `errors()` from `src/core/errors/contract.py`.
+5. Test it in `tests/e2e/`, in a file with the same place and name: `tests/e2e/auth/test_sessions.py`.
 
 A second service, a second router or an entity that has nothing to do with the first is the sign of another subject.
 
@@ -134,7 +140,7 @@ class EmailInUseError(ConflictError):
     message = _("This email already has an account.")
 ```
 
-`ErrorResource` describes that shape. To show an error in the contract, declare it on the route: `responses={503: {"model": ErrorResource}}`.
+`ErrorResource` describes that shape. To show errors in the contract, declare them on the route: `responses=errors(SIGNED_OUT | {404: "No such task."})`. `errors()` and the ones that many routes have are in `src/core/errors/contract.py`.
 
 ## Messages and languages
 
@@ -190,7 +196,19 @@ The tables change only through the migrations in `migrations/versions/`. To chan
 
 ## Accounts and signing in
 
-`src/modules/accounts/` holds the accounts, and `src/modules/auth/` how people get one and prove it is theirs. The rules are in [the specs](../../specs/modules/accounts/rules.md), and the reasons for the design in [the decision](decisions/0005-sign-in-with-access-tokens-and-sessions.md).
+`src/modules/accounts/` holds the accounts, and `src/modules/auth/` how people get one and prove it is theirs: signing up, the devices signed in, and confirming an email address. The rules are in [the specs](../../specs/modules/accounts/rules.md), and the reasons for the design in [the decision](decisions/0005-sign-in-with-access-tokens-and-sessions.md).
+
+A route that needs somebody signed in asks for their account, and answers 401 without one:
+
+```python
+async def list_tasks(
+    account: CurrentAccountDep, service: TasksServiceDep
+) -> list[TaskResource]: ...
+```
+
+- **The access token** is a JWT that lasts 10 minutes. The client keeps it in memory and sends it as `Authorization: Bearer <token>`.
+- **The refresh token** comes in a cookie that scripts cannot read, one cookie for each account signed in on the browser.
+- **A session** is a row in `device_sessions`: one account on one device. Every request checks that it still exists.
 
 | Table | What it holds |
 | --- | --- |
@@ -203,11 +221,31 @@ The tables change only through the migrations in `migrations/versions/`. To chan
 
 `src/modules/rate_limits/` counts attempts in Postgres. See [the decision](decisions/0006-limit-attempts-in-postgres.md). Whoever goes past a limit gets a 429 with the code `too_many_attempts` and a `Retry-After` header, in seconds.
 
-These are technical protections, so they are here and not in the specs.
+These are technical protections, so they are here and not in the specs. The numbers are in [`auth/confirmation_codes/limits.py`](../src/modules/auth/confirmation_codes/limits.py). Whoever changes one there changes this table too:
 
-A network is an IPv4 address or an IPv6 /64. No limit counts by account.
+| What | For | In a row | Then one more every |
+| --- | --- | --- | --- |
+| Signing up, or asking for a code | One network | 20 | 5 minutes |
+| Getting a code by email | One address | 5 | 30 minutes |
+| Trying a wrong code | One network | 20 | 5 minutes |
 
-Uses come back one at a time, never all together.
+A network is an IPv4 address or an IPv6 /64. An address is an email address, whether it has an account or not. No limit counts by account.
+
+Uses come back one at a time, never all together. Typing the right code gives its use back, and so does an email that could not be sent, to its address.
+
+### Other limits
+
+These do not count attempts over time, so they do not answer 429:
+
+| What | Limit | What happens after it | In the code |
+| --- | --- | --- | --- |
+| Wrong tries of one code | 5 | The code stops working, even the right one, and the person asks for another. It answers 400, the same as a wrong code | `MAX_WRONG_TRIES` in [`confirmation_codes/service.py`](../src/modules/auth/confirmation_codes/service.py) |
+| Life of a code | 15 minutes | The same. This one is a [rule of the product](../../specs/modules/accounts/rules.md) | `LIFETIME`, in the same file |
+| Life of a sign-up without its code | 24 hours | It answers 404, and the person signs up again. It holds a name, an address and the hash of a password, so it is not kept for longer than somebody may need to come back | `LIFETIME` in [`sign_up/service.py`](../src/modules/auth/sign_up/service.py) |
+| Length of a password | 8 to 256 characters | It answers 422. The maximum is far beyond any real password: it only keeps somebody from sending megabytes to hash | [`accounts/fields.py`](../src/modules/accounts/fields.py) |
+| Length of a name | 1 to 100 characters, in one line | It answers 422. A name goes to lists, notifications and emails | The same file |
+| Length of an email address | 254 characters | It answers 422. It is the longest that email itself allows | The same file |
+| Passwords hashed at once | 4 in each process | The others wait. Each hash takes 64 MiB of memory | [`core/security/passwords.py`](../src/core/security/passwords.py) |
 
 ### Behind a proxy
 
@@ -244,7 +282,9 @@ In development, every email goes to Mailpit at http://localhost:8025.
 
 The tests run against a real Postgres, always in the `homehood_test` database: `tests/conftest.py` sets `POSTGRES_DB` to a name that ends in `_test` before anything imports `src`. The migrations are applied once per run.
 
-Email is off in the tests. The ones for the email client use a fake provider, the ones for the SMTP provider start their own server, and a test of a module replaces `get_email_client` through `app.dependency_overrides`.
+A test of requests that happen at the same time uses `parallel_client`, which gives each request its own session, really saves, and erases the accounts at the end.
+
+Email is off in the tests. The `inbox` fixture turns it on and keeps what the API sends. The ones for the email client use a fake provider, the ones for the SMTP provider start their own server, and a test of a module replaces `get_email_client` through `app.dependency_overrides`.
 
 The `session` fixture opens a transaction and rolls it back after the test, so tests never see each other's data. A `commit()` in the code under test only releases a savepoint inside that transaction. The `client` fixture gives the API that same session, so a test can prepare data with `session` and read it through HTTP. Tests are async functions, and the whole run shares one event loop.
 
@@ -260,8 +300,10 @@ The settings of the accounts:
 
 | Setting | Meaning |
 | --- | --- |
-| `AUTH_SECRET` | Required, with at least 32 characters. Signs the access tokens. Generate one with `openssl rand -base64 48`. Changing it signs nobody out |
+| `AUTH_SECRET` | Required, with at least 32 characters. Signs the access tokens and protects the codes. Generate one with `openssl rand -base64 48`. Changing it signs nobody out, but cancels the codes on their way |
 | `FORWARDED_ALLOW_IPS` | The proxies whose `X-Forwarded-For` header is trusted. Read by uvicorn, not by `config.py`. See [Behind a proxy](#behind-a-proxy) |
+| `SESSION_COOKIE_SECURE` | On by default, so browsers send the session cookie only over HTTPS. Turn it off to use http on a home network. Changing it signs every browser out |
+| `EMAIL_CONFIRMATION` | Whether signing up asks to confirm the email address. By default, it does when the installation sends email |
 
 The email settings say how the installation sends email:
 

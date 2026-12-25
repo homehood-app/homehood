@@ -72,6 +72,7 @@ To change something on your machine only, create a `.env` file at the root with 
 
 - `POSTGRES_HOST_PORT` and `MAILPIT_HOST_PORT` change the ports on your machine. They are not in `.env.development`: Compose needs them before it creates the containers, so their defaults are in `compose.yaml`.
 - An empty `EMAIL_PROVIDER=` runs the API without email. For a real mail server, set `SMTP_PORT` and `SMTP_SECURITY` along with `SMTP_HOST`, because the development values are Mailpit's. [The API docs](../api/docs/architecture.md#configuration) list every email setting.
+- `EMAIL_CONFIRMATION=false` creates accounts without asking for the code sent by email.
 - `POSTGRES_USER`, `POSTGRES_PASSWORD` and `POSTGRES_DB` only apply when the database's volume is created.
 
 Variables set in the shell change the ports, but not the values inside the containers: use `.env` for those. The optional `.env` needs Docker Compose 2.24 or later. The reasons are in [decision 0006](decisions/0006-keep-the-development-configuration-in-env-development.md).

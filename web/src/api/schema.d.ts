@@ -4,6 +4,89 @@
  */
 
 export interface paths {
+  '/sign-up': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Sign up
+     * @description Sign up for a full account.
+     *
+     *     Where the installation asks to confirm the email address, this sends a code and there is no
+     *     account until it is confirmed. Elsewhere, the account exists at once and is signed in.
+     */
+    post: operations['sign_up']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/sign-up/code': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Send a new code
+     * @description Send a new code, to the same address or to a corrected one. The last one stops working.
+     */
+    post: operations['send_new_sign_up_code']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/sign-up/confirm': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Confirm the code and create the account
+     * @description Confirm the email address of a sign-up. This creates the account and signs it in.
+     */
+    post: operations['confirm_sign_up']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/account': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Get the account in use
+     * @description Get the account in use.
+     */
+    get: operations['get_current_account']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/health': {
     parameters: {
       query?: never
@@ -48,6 +131,31 @@ export interface paths {
 export type webhooks = Record<string, never>
 export interface components {
   schemas: {
+    /**
+     * AccountResource
+     * @description The account in use, as its holder sees it.
+     */
+    AccountResource: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string
+      /** Name */
+      name: string
+      /** Email */
+      email: string
+    }
+    /** ConfirmSignUpRequest */
+    ConfirmSignUpRequest: {
+      /** Code */
+      code: string
+      /**
+       * Sign Up Id
+       * Format: uuid
+       */
+      sign_up_id: string
+    }
     /** ErrorDetail */
     ErrorDetail: {
       /**
@@ -79,6 +187,84 @@ export interface components {
        */
       status: 'ok'
     }
+    /** NewCodeRequest */
+    NewCodeRequest: {
+      /**
+       * Sign Up Id
+       * Format: uuid
+       */
+      sign_up_id: string
+      /**
+       * Email
+       * @description The corrected address, when the first one was wrong.
+       */
+      email?: string | null
+    }
+    /**
+     * PendingSignUpResource
+     * @description A sign-up that waits for its confirmation code. There is no account yet.
+     */
+    PendingSignUpResource: {
+      /**
+       * Email
+       * @description Where the code was sent.
+       */
+      email: string
+      /**
+       * Code Expires At
+       * Format: date-time
+       */
+      code_expires_at: string
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      status: 'waiting_for_code'
+      /**
+       * Sign Up Id
+       * Format: uuid
+       */
+      sign_up_id: string
+    }
+    /** SignUpRequest */
+    SignUpRequest: {
+      /** Name */
+      name: string
+      /**
+       * Email
+       * Format: email
+       */
+      email: string
+      /**
+       * Password
+       * Format: password
+       */
+      password: string
+    }
+    /**
+     * SignedInResource
+     * @description An account signed in on this device. The refresh token comes in a cookie, not here.
+     */
+    SignedInResource: {
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      status: 'signed_in'
+      /**
+       * Session Id
+       * Format: uuid
+       */
+      session_id: string
+      /** Access Token */
+      access_token: string
+      /**
+       * Access Token Expires In
+       * @description In seconds.
+       */
+      access_token_expires_in: number
+      account: components['schemas']['AccountResource']
+    }
   }
   responses: never
   parameters: never
@@ -88,6 +274,241 @@ export interface components {
 }
 export type $defs = Record<string, never>
 export interface operations {
+  sign_up: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SignUpRequest']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json':
+            | components['schemas']['SignedInResource']
+            | components['schemas']['PendingSignUpResource']
+        }
+      }
+      /** @description The email address already has an account. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResource']
+        }
+      }
+      /** @description Some fields are not valid. */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResource']
+        }
+      }
+      /** @description Too many attempts. The Retry-After header says how many seconds to wait. */
+      429: {
+        headers: {
+          /** @description In seconds. */
+          'Retry-After'?: number
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResource']
+        }
+      }
+      /** @description The email could not be sent. Nothing changed. */
+      503: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResource']
+        }
+      }
+    }
+  }
+  send_new_sign_up_code: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['NewCodeRequest']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['PendingSignUpResource']
+        }
+      }
+      /** @description The sign-up does not exist, or is more than a day old. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResource']
+        }
+      }
+      /** @description The email address already has an account. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResource']
+        }
+      }
+      /** @description Some fields are not valid. */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResource']
+        }
+      }
+      /** @description Too many attempts. The Retry-After header says how many seconds to wait. */
+      429: {
+        headers: {
+          /** @description In seconds. */
+          'Retry-After'?: number
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResource']
+        }
+      }
+      /** @description The email could not be sent. Nothing changed. */
+      503: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResource']
+        }
+      }
+    }
+  }
+  confirm_sign_up: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ConfirmSignUpRequest']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['SignedInResource']
+        }
+      }
+      /** @description The code is wrong, expired, or was tried too many times. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResource']
+        }
+      }
+      /** @description The sign-up does not exist, or is more than a day old. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResource']
+        }
+      }
+      /** @description The email address already has an account. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResource']
+        }
+      }
+      /** @description Some fields are not valid. */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResource']
+        }
+      }
+      /** @description Too many attempts. The Retry-After header says how many seconds to wait. */
+      429: {
+        headers: {
+          /** @description In seconds. */
+          'Retry-After'?: number
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResource']
+        }
+      }
+    }
+  }
+  get_current_account: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['AccountResource']
+        }
+      }
+      /** @description The access token is missing or expired, or the device was signed out. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResource']
+        }
+      }
+    }
+  }
   get_health: {
     parameters: {
       query?: never

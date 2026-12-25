@@ -1,46 +1,14 @@
-from collections.abc import AsyncIterator
 from datetime import timedelta
 
 import pytest
 from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
-from pydantic import BaseModel, Field
 
-from src.core.errors.exceptions import UnauthorizedError
 from src.core.errors.handlers import register_exception_handlers
 from src.modules.rate_limits.exceptions import TooManyAttemptsError
+from tests.e2e.helpers import sign_up
 
 PORTUGUESE = {"Accept-Language": "pt-BR,pt;q=0.9,en;q=0.8"}
-
-
-class Person(BaseModel):
-    name: str = Field(min_length=2, max_length=5)
-
-
-@pytest.fixture
-async def failing_client() -> AsyncIterator[AsyncClient]:
-    """A client for an API whose routes fail in different ways."""
-    app = FastAPI()
-    register_exception_handlers(app)
-
-    @app.get("/private")
-    async def private() -> None:
-        raise UnauthorizedError
-
-    @app.get("/broken")
-    async def broken() -> None:
-        raise RuntimeError("a secret of ours")
-
-    @app.get("/busy")
-    async def busy() -> None:
-        raise TooManyAttemptsError(timedelta(minutes=5))
-
-    @app.post("/people")
-    async def add_person(person: Person) -> None: ...
-
-    transport = ASGITransport(app=app, raise_app_exceptions=False)
-    async with AsyncClient(transport=transport, base_url="http://test") as client:
-        yield client
 
 
 @pytest.mark.parametrize(
@@ -52,11 +20,13 @@ async def failing_client() -> AsyncIterator[AsyncClient]:
     ],
 )
 async def test_an_error_is_in_the_language_of_the_person(
-    failing_client: AsyncClient, header: str, language: str, message: str
+    client: AsyncClient, header: str, language: str, message: str
 ) -> None:
-    response = await failing_client.get("/private", headers={"Accept-Language": header})
+    response = await client.get("/account", headers={"Accept-Language": header})
 
-    assert response.json()["error"] == {"code": "unauthorized", "message": message, "details": None}
+    error = response.json()["error"]
+    assert error["code"] == "unauthorized"
+    assert error["message"] == message
     assert response.headers["Content-Language"] == language
     assert response.headers["Vary"] == "Accept-Language"
 
@@ -86,23 +56,28 @@ async def test_a_method_that_is_not_accepted_says_which_are(client: AsyncClient)
 
 
 @pytest.mark.parametrize(
-    ("name", "message"),
+    ("changes", "field", "message"),
     [
-        (None, "Isso precisa ser um texto."),
-        ("s", "Use pelo menos 2 caracteres."),
-        ("secret", "Use no máximo 5 caracteres."),
+        ({"name": None}, "name", "Isso precisa ser um texto."),
+        ({"name": " "}, "name", "Use pelo menos 1 caractere."),
+        ({"name": "x" * 101}, "name", "Use no máximo 100 caracteres."),
+        ({"name": "secret\u0000"}, "name", "Esse valor não é válido."),
+        ({"email": "secret"}, "email", "Esse valor não é válido."),
+        ({"password": "secret"}, "password", "Use pelo menos 8 caracteres."),
     ],
 )
 async def test_a_wrong_field_is_explained_without_repeating_it(
-    failing_client: AsyncClient, name: str | None, message: str
+    client: AsyncClient, changes: dict[str, str | None], field: str, message: str
 ) -> None:
-    response = await failing_client.post("/people", json={"name": name}, headers=PORTUGUESE)
+    client.headers.update(PORTUGUESE)
+
+    response = await sign_up(client, **changes)
 
     assert response.status_code == 422
     error = response.json()["error"]
     assert error["message"] == "Alguns campos não estão certos."
     assert [(detail["field"], detail["message"]) for detail in error["details"]] == [
-        ("name", message)
+        (field, message)
     ]
     assert "secret" not in response.text
 
@@ -116,10 +91,10 @@ async def test_a_wrong_field_is_explained_without_repeating_it(
     ],
 )
 async def test_a_body_that_cannot_be_read_is_explained(
-    failing_client: AsyncClient, content: bytes, status: int, message: str
+    client: AsyncClient, content: bytes, status: int, message: str
 ) -> None:
-    response = await failing_client.post(
-        "/people", content=content, headers={**PORTUGUESE, "Content-Type": "application/json"}
+    response = await client.post(
+        "/sign-up", content=content, headers={**PORTUGUESE, "Content-Type": "application/json"}
     )
 
     assert response.status_code == status
@@ -127,20 +102,31 @@ async def test_a_body_that_cannot_be_read_is_explained(
     assert message == (error["details"][0]["message"] if error["details"] else error["message"])
 
 
-async def test_an_unexpected_error_tells_nothing_about_itself(failing_client: AsyncClient) -> None:
-    response = await failing_client.get("/broken", headers=PORTUGUESE)
+async def test_unexpected_errors_and_headers_of_their_own() -> None:
+    app = FastAPI()
+    register_exception_handlers(app)
 
-    assert response.status_code == 500
-    assert response.json()["error"] == {
-        "code": "internal_error",
-        "message": "Algo deu errado do nosso lado. Tente de novo daqui a pouco.",
-        "details": None,
-    }
+    @app.get("/broken")
+    async def broken() -> None:
+        raise RuntimeError("a secret of ours")
 
+    @app.get("/busy")
+    async def busy() -> None:
+        raise TooManyAttemptsError(timedelta(minutes=5))
 
-async def test_an_error_can_have_headers_of_its_own(failing_client: AsyncClient) -> None:
-    response = await failing_client.get("/busy", headers=PORTUGUESE)
+    transport = ASGITransport(app=app, raise_app_exceptions=False)
+    async with AsyncClient(
+        transport=transport, base_url="https://test", headers=PORTUGUESE
+    ) as client:
+        response = await client.get("/broken")
+        assert response.status_code == 500
+        assert response.json()["error"] == {
+            "code": "internal_error",
+            "message": "Algo deu errado do nosso lado. Tente de novo daqui a pouco.",
+            "details": None,
+        }
 
-    assert response.headers["Retry-After"] == "300"
-    assert response.headers["Content-Language"] == "pt"
-    assert response.json()["error"]["message"].endswith("em 5 minutos.")
+        response = await client.get("/busy")
+        assert response.headers["Retry-After"] == "300"
+        assert response.headers["Content-Language"] == "pt"
+        assert response.json()["error"]["message"].endswith("em 5 minutos.")

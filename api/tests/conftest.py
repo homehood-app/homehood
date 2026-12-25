@@ -7,9 +7,11 @@ os.environ["POSTGRES_DB"] = (
     os.environ.get("POSTGRES_DB", "homehood").removesuffix("_test") + "_test"
 )
 os.environ["AUTH_SECRET"] = "a-secret-that-only-the-tests-use-0123456789"
+os.environ["SESSION_COOKIE_SECURE"] = "true"
 # The tests never send real email. Empty rather than removed, so api/.env cannot set them either.
 os.environ["EMAIL_PROVIDER"] = ""
 os.environ["EMAIL_FROM"] = ""
+os.environ["EMAIL_CONFIRMATION"] = ""
 os.environ["SMTP_HOST"] = ""
 os.environ["SMTP_USERNAME"] = ""
 os.environ["SMTP_PASSWORD"] = ""
@@ -61,6 +63,7 @@ async def session() -> AsyncIterator[AsyncSession]:
 async def client(app: FastAPI, session: AsyncSession) -> AsyncIterator[AsyncClient]:
     """An HTTP client for the API, sharing the test's session."""
     app.dependency_overrides[get_session] = lambda: session
-    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+    # https, because the session cookies are only sent over it.
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="https://test") as client:
         yield client
     app.dependency_overrides.clear()

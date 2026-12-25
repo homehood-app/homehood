@@ -40,14 +40,19 @@ class Settings(BaseSettings):
     database_pool_size: int = 5
     database_max_overflow: int = 10
 
-    # Signs the access tokens. It has no default, so no installation runs with a secret that
-    # anybody can read here.
+    # Signs the access tokens and protects the confirmation codes. It has no default, so no
+    # installation runs with a secret that anybody can read here.
     auth_secret: SecretStr = SecretStr("")
+    # Browsers send a secure cookie only over HTTPS. Turn it off to use http on a home network.
+    session_cookie_secure: bool = True
 
     # The service that delivers email. Without one, the installation sends no email.
     email_provider: EmailProviderName | None = None
     # An address, or a name and an address: `Homehood <homehood@example.com>`.
     email_from: str | None = None
+    # Whether a person confirms their email address to sign up. Unset, the installation asks
+    # for it when it sends email.
+    email_confirmation: bool | None = None
 
     # Only for the "smtp" provider. "starttls" starts in the clear and must switch to TLS,
     # usually on port 587; "tls" is encrypted from the start, usually on port 465; "none" is
@@ -62,6 +67,7 @@ class Settings(BaseSettings):
     @field_validator(
         "email_provider",
         "email_from",
+        "email_confirmation",
         "smtp_host",
         "smtp_username",
         "smtp_password",
@@ -101,12 +107,19 @@ class Settings(BaseSettings):
             raise ValueError("SMTP_HOST is required when EMAIL_PROVIDER is smtp")
         if (self.smtp_username is None) != (self.smtp_password is None):
             raise ValueError("SMTP_USERNAME and SMTP_PASSWORD must be set together")
+        if self.email_confirmation and not self.email_provider:
+            raise ValueError("EMAIL_PROVIDER is required when EMAIL_CONFIRMATION is on")
         return self
 
     @property
     def sends_email(self) -> bool:
         """Whether this installation sends email."""
         return self.email_provider is not None
+
+    @property
+    def confirms_email(self) -> bool:
+        """Whether this installation asks people to confirm their email address."""
+        return self.sends_email if self.email_confirmation is None else self.email_confirmation
 
     @property
     def database_url(self) -> URL:

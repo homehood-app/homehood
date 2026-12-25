@@ -17,7 +17,7 @@ As a person sharing a device, I want to switch to my account so that what I do o
 ## Main flow
 
 1. The person asks to switch accounts.
-2. The system leaves the account in use and shows every account signed in on the device, including the one it left. Each one shows its name, and its picture if it has one.
+2. The system leaves the account in use and shows every account signed in on the device, including the one it left. Each one shows its name, its picture if it has one, and its email address. A minor account has no email address, and is shown as a minor account.
 3. The person picks one.
 4. The system asks for the PIN of that account.
 5. The person types it.

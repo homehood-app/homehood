@@ -2,11 +2,13 @@ from uuid import UUID
 
 from fastapi import APIRouter, Response, status
 
-from src.core.errors.contract import ACCOUNT_IN_USE, CLOSED, INVALID, TOO_MANY, errors
+from src.core.errors.contract import errors
+from src.core.errors.exceptions import InvalidRequestError
 from src.core.network import NetworkDep
-from src.modules.auth.pins.exceptions import WRONG_PROOF
+from src.modules.auth.pins.exceptions import WRONG_PROOF, PinRequiredError
 from src.modules.auth.pins.requests import PinOrPasswordRequest
 from src.modules.auth.sessions.dependencies import (
+    ACCOUNT_IN_USE,
     CurrentAccountDep,
     DeviceDep,
     RefreshTokenDep,
@@ -14,23 +16,27 @@ from src.modules.auth.sessions.dependencies import (
     SessionsServiceDep,
     SignedInDep,
 )
+from src.modules.auth.sessions.exceptions import (
+    DeviceNotFoundError,
+    SessionEndedError,
+    WrongCredentialsError,
+)
 from src.modules.auth.sessions.requests import RefreshRequest, SignInRequest
 from src.modules.auth.sessions.resources import (
     AccountOnDeviceResource,
     DeviceResource,
     SignedInResource,
 )
+from src.modules.rate_limits.exceptions import TooManyAttemptsError
 
 router = APIRouter(prefix="/sessions", tags=["Sessions"])
-
-ENDED = {401: "`session_ended`: the device is signed out of the account."}
 
 
 @router.post(
     "",
     summary="Sign in",
     status_code=status.HTTP_201_CREATED,
-    responses=errors({401: "The email address or the password is wrong."} | INVALID | TOO_MANY),
+    responses=errors(WrongCredentialsError, InvalidRequestError, TooManyAttemptsError),
 )
 async def sign_in(
     data: SignInRequest,
@@ -49,7 +55,7 @@ async def sign_in(
 @router.post(
     "/{session_id}/refresh",
     summary="Get a new access token",
-    responses=errors(ENDED | CLOSED | INVALID),
+    responses=errors(SessionEndedError, PinRequiredError, InvalidRequestError),
 )
 async def refresh_session(
     session_id: UUID,
@@ -73,7 +79,7 @@ async def refresh_session(
 @router.post(
     "/{session_id}/open",
     summary="Open an account that has a PIN",
-    responses=errors(WRONG_PROOF | ENDED | INVALID | TOO_MANY),
+    responses=errors(*WRONG_PROOF, SessionEndedError, InvalidRequestError, TooManyAttemptsError),
 )
 async def open_session(
     session_id: UUID,
@@ -98,7 +104,7 @@ async def open_session(
     "/{session_id}/close",
     summary="Close an account that has a PIN",
     status_code=status.HTTP_204_NO_CONTENT,
-    responses=errors(ENDED | INVALID),
+    responses=errors(SessionEndedError, InvalidRequestError),
 )
 async def close_session(
     session_id: UUID,
@@ -119,7 +125,7 @@ async def close_session(
     "/current/activity",
     summary="Say that the person is using the account",
     status_code=status.HTTP_204_NO_CONTENT,
-    responses=errors(ACCOUNT_IN_USE),
+    responses=errors(*ACCOUNT_IN_USE),
 )
 async def report_activity(signed_in: SignedInDep, service: SessionsServiceDep) -> None:
     """Keep an account that has a PIN open for 5 more minutes.
@@ -146,7 +152,7 @@ async def list_accounts_on_device(
     return [AccountOnDeviceResource.of(account) for account in accounts]
 
 
-@router.get("", summary="List the devices signed in", responses=errors(ACCOUNT_IN_USE))
+@router.get("", summary="List the devices signed in", responses=errors(*ACCOUNT_IN_USE))
 async def list_devices(signed_in: SignedInDep, service: SessionsServiceDep) -> list[DeviceResource]:
     """List the devices signed in to the account, the last used first."""
     return [
@@ -159,7 +165,7 @@ async def list_devices(signed_in: SignedInDep, service: SessionsServiceDep) -> l
     "",
     summary="Sign out of every device",
     status_code=status.HTTP_204_NO_CONTENT,
-    responses=errors(ACCOUNT_IN_USE),
+    responses=errors(*ACCOUNT_IN_USE),
 )
 async def sign_out_everywhere(
     signed_in: SignedInDep,
@@ -177,7 +183,7 @@ async def sign_out_everywhere(
     "/current",
     summary="Sign out of this device",
     status_code=status.HTTP_204_NO_CONTENT,
-    responses=errors(ACCOUNT_IN_USE),
+    responses=errors(*ACCOUNT_IN_USE),
 )
 async def sign_out(
     signed_in: SignedInDep,
@@ -195,9 +201,7 @@ async def sign_out(
     "/{session_id}",
     summary="Sign out of another device",
     status_code=status.HTTP_204_NO_CONTENT,
-    responses=errors(
-        ACCOUNT_IN_USE | {404: "No such device is signed in to the account."} | INVALID
-    ),
+    responses=errors(*ACCOUNT_IN_USE, DeviceNotFoundError, InvalidRequestError),
 )
 async def sign_out_device(
     session_id: UUID, account: CurrentAccountDep, service: SessionsServiceDep

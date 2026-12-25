@@ -705,7 +705,7 @@ export interface operations {
             | components['schemas']['PendingSignUpResource']
         }
       }
-      /** @description The email address already has an account. */
+      /** @description `email_in_use`: This email already has an account. */
       409: {
         headers: {
           [name: string]: unknown
@@ -714,7 +714,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResource']
         }
       }
-      /** @description Some fields are not valid. */
+      /** @description `invalid_request`: Some fields are not valid. */
       422: {
         headers: {
           [name: string]: unknown
@@ -723,7 +723,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResource']
         }
       }
-      /** @description Too many attempts. The Retry-After header says how many seconds to wait. */
+      /** @description `too_many_attempts`: Too many attempts. The Retry-After header says how many seconds to wait. */
       429: {
         headers: {
           /** @description In seconds. */
@@ -734,7 +734,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResource']
         }
       }
-      /** @description The email could not be sent. Nothing changed. */
+      /** @description `email_not_sent`: We could not send the email. Try again in a little while. */
       503: {
         headers: {
           [name: string]: unknown
@@ -767,7 +767,7 @@ export interface operations {
           'application/json': components['schemas']['PendingSignUpResource']
         }
       }
-      /** @description The sign-up does not exist, or is more than a day old. */
+      /** @description `sign_up_not_found`: This sign-up no longer works. Start again to get another code. */
       404: {
         headers: {
           [name: string]: unknown
@@ -776,7 +776,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResource']
         }
       }
-      /** @description The email address already has an account. */
+      /** @description `email_in_use`: This email already has an account. */
       409: {
         headers: {
           [name: string]: unknown
@@ -785,7 +785,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResource']
         }
       }
-      /** @description Some fields are not valid. */
+      /** @description `invalid_request`: Some fields are not valid. */
       422: {
         headers: {
           [name: string]: unknown
@@ -794,7 +794,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResource']
         }
       }
-      /** @description Too many attempts. The Retry-After header says how many seconds to wait. */
+      /** @description `too_many_attempts`: Too many attempts. The Retry-After header says how many seconds to wait. */
       429: {
         headers: {
           /** @description In seconds. */
@@ -805,7 +805,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResource']
         }
       }
-      /** @description The email could not be sent. Nothing changed. */
+      /** @description `email_not_sent`: We could not send the email. Try again in a little while. */
       503: {
         headers: {
           [name: string]: unknown
@@ -838,7 +838,7 @@ export interface operations {
           'application/json': components['schemas']['SignedInResource']
         }
       }
-      /** @description The code is wrong, expired, or was tried too many times. */
+      /** @description `wrong_or_expired_code`: The code is wrong or no longer works. Check the numbers or ask for another. */
       400: {
         headers: {
           [name: string]: unknown
@@ -847,7 +847,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResource']
         }
       }
-      /** @description The sign-up does not exist, or is more than a day old. */
+      /** @description `sign_up_not_found`: This sign-up no longer works. Start again to get another code. */
       404: {
         headers: {
           [name: string]: unknown
@@ -856,7 +856,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResource']
         }
       }
-      /** @description The email address already has an account. */
+      /** @description `email_in_use`: This email already has an account. */
       409: {
         headers: {
           [name: string]: unknown
@@ -865,7 +865,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResource']
         }
       }
-      /** @description Some fields are not valid. */
+      /** @description `invalid_request`: Some fields are not valid. */
       422: {
         headers: {
           [name: string]: unknown
@@ -874,7 +874,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResource']
         }
       }
-      /** @description Too many attempts. The Retry-After header says how many seconds to wait. */
+      /** @description `too_many_attempts`: Too many attempts. The Retry-After header says how many seconds to wait. */
       429: {
         headers: {
           /** @description In seconds. */
@@ -905,7 +905,7 @@ export interface operations {
           'application/json': components['schemas']['DeviceResource'][]
         }
       }
-      /** @description The access token is missing or expired, or the device was signed out. */
+      /** @description `unauthorized`: Authentication is required. */
       401: {
         headers: {
           [name: string]: unknown
@@ -914,7 +914,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResource']
         }
       }
-      /** @description `pin_required`: the account has a PIN on this device, and it is closed. */
+      /** @description `pin_required`: Type the PIN to open this account. */
       403: {
         headers: {
           [name: string]: unknown
@@ -947,7 +947,7 @@ export interface operations {
           'application/json': components['schemas']['SignedInResource']
         }
       }
-      /** @description The email address or the password is wrong. */
+      /** @description `wrong_credentials`: The email or the password is wrong. Check both and try again. */
       401: {
         headers: {
           [name: string]: unknown
@@ -956,7 +956,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResource']
         }
       }
-      /** @description Some fields are not valid. */
+      /** @description `invalid_request`: Some fields are not valid. */
       422: {
         headers: {
           [name: string]: unknown
@@ -965,7 +965,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResource']
         }
       }
-      /** @description Too many attempts. The Retry-After header says how many seconds to wait. */
+      /** @description `too_many_attempts`: Too many attempts. The Retry-After header says how many seconds to wait. */
       429: {
         headers: {
           /** @description In seconds. */
@@ -994,7 +994,7 @@ export interface operations {
         }
         content?: never
       }
-      /** @description The access token is missing or expired, or the device was signed out. */
+      /** @description `unauthorized`: Authentication is required. */
       401: {
         headers: {
           [name: string]: unknown
@@ -1003,7 +1003,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResource']
         }
       }
-      /** @description `pin_required`: the account has a PIN on this device, and it is closed. */
+      /** @description `pin_required`: Type the PIN to open this account. */
       403: {
         headers: {
           [name: string]: unknown
@@ -1038,7 +1038,7 @@ export interface operations {
           'application/json': components['schemas']['SignedInResource']
         }
       }
-      /** @description `session_ended`: the device is signed out of the account. */
+      /** @description `session_ended`: This device is signed out of the account. Sign in again. */
       401: {
         headers: {
           [name: string]: unknown
@@ -1047,7 +1047,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResource']
         }
       }
-      /** @description `pin_required`: the account has a PIN on this device, and it is closed. */
+      /** @description `pin_required`: Type the PIN to open this account. */
       403: {
         headers: {
           [name: string]: unknown
@@ -1056,7 +1056,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResource']
         }
       }
-      /** @description Some fields are not valid. */
+      /** @description `invalid_request`: Some fields are not valid. */
       422: {
         headers: {
           [name: string]: unknown
@@ -1091,7 +1091,11 @@ export interface operations {
           'application/json': components['schemas']['SignedInResource']
         }
       }
-      /** @description `wrong_pin`, `wrong_password`, or `pin_blocked`: after 5 wrong PINs in a row, only the password works. */
+      /**
+       * @description - `wrong_pin`: The PIN is wrong. Try again.
+       *     - `pin_blocked`: The PIN was wrong too many times. Use the password of the account.
+       *     - `wrong_password`: The password is wrong. Check it and try again.
+       */
       400: {
         headers: {
           [name: string]: unknown
@@ -1100,7 +1104,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResource']
         }
       }
-      /** @description `session_ended`: the device is signed out of the account. */
+      /** @description `session_ended`: This device is signed out of the account. Sign in again. */
       401: {
         headers: {
           [name: string]: unknown
@@ -1109,7 +1113,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResource']
         }
       }
-      /** @description Some fields are not valid. */
+      /** @description `invalid_request`: Some fields are not valid. */
       422: {
         headers: {
           [name: string]: unknown
@@ -1118,7 +1122,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResource']
         }
       }
-      /** @description Too many attempts. The Retry-After header says how many seconds to wait. */
+      /** @description `too_many_attempts`: Too many attempts. The Retry-After header says how many seconds to wait. */
       429: {
         headers: {
           /** @description In seconds. */
@@ -1149,7 +1153,7 @@ export interface operations {
         }
         content?: never
       }
-      /** @description `session_ended`: the device is signed out of the account. */
+      /** @description `session_ended`: This device is signed out of the account. Sign in again. */
       401: {
         headers: {
           [name: string]: unknown
@@ -1158,7 +1162,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResource']
         }
       }
-      /** @description Some fields are not valid. */
+      /** @description `invalid_request`: Some fields are not valid. */
       422: {
         headers: {
           [name: string]: unknown
@@ -1185,7 +1189,7 @@ export interface operations {
         }
         content?: never
       }
-      /** @description The access token is missing or expired, or the device was signed out. */
+      /** @description `unauthorized`: Authentication is required. */
       401: {
         headers: {
           [name: string]: unknown
@@ -1194,7 +1198,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResource']
         }
       }
-      /** @description `pin_required`: the account has a PIN on this device, and it is closed. */
+      /** @description `pin_required`: Type the PIN to open this account. */
       403: {
         headers: {
           [name: string]: unknown
@@ -1241,7 +1245,7 @@ export interface operations {
         }
         content?: never
       }
-      /** @description The access token is missing or expired, or the device was signed out. */
+      /** @description `unauthorized`: Authentication is required. */
       401: {
         headers: {
           [name: string]: unknown
@@ -1250,7 +1254,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResource']
         }
       }
-      /** @description `pin_required`: the account has a PIN on this device, and it is closed. */
+      /** @description `pin_required`: Type the PIN to open this account. */
       403: {
         headers: {
           [name: string]: unknown
@@ -1279,7 +1283,7 @@ export interface operations {
         }
         content?: never
       }
-      /** @description The access token is missing or expired, or the device was signed out. */
+      /** @description `unauthorized`: Authentication is required. */
       401: {
         headers: {
           [name: string]: unknown
@@ -1288,7 +1292,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResource']
         }
       }
-      /** @description `pin_required`: the account has a PIN on this device, and it is closed. */
+      /** @description `pin_required`: Type the PIN to open this account. */
       403: {
         headers: {
           [name: string]: unknown
@@ -1297,7 +1301,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResource']
         }
       }
-      /** @description No such device is signed in to the account. */
+      /** @description `device_not_found`: This device is not signed in to the account. */
       404: {
         headers: {
           [name: string]: unknown
@@ -1306,7 +1310,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResource']
         }
       }
-      /** @description Some fields are not valid. */
+      /** @description `invalid_request`: Some fields are not valid. */
       422: {
         headers: {
           [name: string]: unknown
@@ -1337,7 +1341,11 @@ export interface operations {
         }
         content?: never
       }
-      /** @description `wrong_pin`, `wrong_password`, or `pin_blocked`: after 5 wrong PINs in a row, only the password works. */
+      /**
+       * @description - `wrong_pin`: The PIN is wrong. Try again.
+       *     - `pin_blocked`: The PIN was wrong too many times. Use the password of the account.
+       *     - `wrong_password`: The password is wrong. Check it and try again.
+       */
       400: {
         headers: {
           [name: string]: unknown
@@ -1346,7 +1354,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResource']
         }
       }
-      /** @description The access token is missing or expired, or the device was signed out. */
+      /** @description `unauthorized`: Authentication is required. */
       401: {
         headers: {
           [name: string]: unknown
@@ -1355,7 +1363,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResource']
         }
       }
-      /** @description `pin_required`: the account has a PIN on this device, and it is closed. */
+      /** @description `pin_required`: Type the PIN to open this account. */
       403: {
         headers: {
           [name: string]: unknown
@@ -1364,7 +1372,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResource']
         }
       }
-      /** @description `no_pin`: the account has no PIN on this device. */
+      /** @description `no_pin`: This account has no PIN on this device. */
       409: {
         headers: {
           [name: string]: unknown
@@ -1373,7 +1381,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResource']
         }
       }
-      /** @description Some fields are not valid. */
+      /** @description `invalid_request`: Some fields are not valid. */
       422: {
         headers: {
           [name: string]: unknown
@@ -1382,7 +1390,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResource']
         }
       }
-      /** @description Too many attempts. The Retry-After header says how many seconds to wait. */
+      /** @description `too_many_attempts`: Too many attempts. The Retry-After header says how many seconds to wait. */
       429: {
         headers: {
           /** @description In seconds. */
@@ -1417,7 +1425,7 @@ export interface operations {
           'application/json': components['schemas']['SignedInResource']
         }
       }
-      /** @description The access token is missing or expired, or the device was signed out. */
+      /** @description `unauthorized`: Authentication is required. */
       401: {
         headers: {
           [name: string]: unknown
@@ -1426,7 +1434,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResource']
         }
       }
-      /** @description `pin_required`: the account has a PIN on this device, and it is closed. */
+      /** @description `pin_required`: Type the PIN to open this account. */
       403: {
         headers: {
           [name: string]: unknown
@@ -1435,7 +1443,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResource']
         }
       }
-      /** @description `pin_already_on`: the account has a PIN on this device. */
+      /** @description `pin_already_on`: This account already has a PIN on this device. */
       409: {
         headers: {
           [name: string]: unknown
@@ -1444,7 +1452,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResource']
         }
       }
-      /** @description Some fields are not valid. */
+      /** @description `invalid_request`: Some fields are not valid. */
       422: {
         headers: {
           [name: string]: unknown
@@ -1475,7 +1483,11 @@ export interface operations {
         }
         content?: never
       }
-      /** @description `wrong_pin`, `wrong_password`, or `pin_blocked`: after 5 wrong PINs in a row, only the password works. */
+      /**
+       * @description - `wrong_pin`: The PIN is wrong. Try again.
+       *     - `pin_blocked`: The PIN was wrong too many times. Use the password of the account.
+       *     - `wrong_password`: The password is wrong. Check it and try again.
+       */
       400: {
         headers: {
           [name: string]: unknown
@@ -1484,7 +1496,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResource']
         }
       }
-      /** @description The access token is missing or expired, or the device was signed out. */
+      /** @description `unauthorized`: Authentication is required. */
       401: {
         headers: {
           [name: string]: unknown
@@ -1493,7 +1505,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResource']
         }
       }
-      /** @description `pin_required`: the account has a PIN on this device, and it is closed. */
+      /** @description `pin_required`: Type the PIN to open this account. */
       403: {
         headers: {
           [name: string]: unknown
@@ -1502,7 +1514,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResource']
         }
       }
-      /** @description `no_pin`: the account has no PIN on this device. */
+      /** @description `no_pin`: This account has no PIN on this device. */
       409: {
         headers: {
           [name: string]: unknown
@@ -1511,7 +1523,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResource']
         }
       }
-      /** @description Some fields are not valid. */
+      /** @description `invalid_request`: Some fields are not valid. */
       422: {
         headers: {
           [name: string]: unknown
@@ -1520,7 +1532,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResource']
         }
       }
-      /** @description Too many attempts. The Retry-After header says how many seconds to wait. */
+      /** @description `too_many_attempts`: Too many attempts. The Retry-After header says how many seconds to wait. */
       429: {
         headers: {
           /** @description In seconds. */
@@ -1551,7 +1563,7 @@ export interface operations {
           'application/json': components['schemas']['AccountResource']
         }
       }
-      /** @description The access token is missing or expired, or the device was signed out. */
+      /** @description `unauthorized`: Authentication is required. */
       401: {
         headers: {
           [name: string]: unknown
@@ -1560,7 +1572,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResource']
         }
       }
-      /** @description `pin_required`: the account has a PIN on this device, and it is closed. */
+      /** @description `pin_required`: Type the PIN to open this account. */
       403: {
         headers: {
           [name: string]: unknown
@@ -1589,7 +1601,7 @@ export interface operations {
           'application/json': components['schemas']['SentCodeResource']
         }
       }
-      /** @description The access token is missing or expired, or the device was signed out. */
+      /** @description `unauthorized`: Authentication is required. */
       401: {
         headers: {
           [name: string]: unknown
@@ -1598,7 +1610,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResource']
         }
       }
-      /** @description `pin_required`: the account has a PIN on this device, and it is closed. */
+      /** @description `pin_required`: Type the PIN to open this account. */
       403: {
         headers: {
           [name: string]: unknown
@@ -1607,7 +1619,10 @@ export interface operations {
           'application/json': components['schemas']['ErrorResource']
         }
       }
-      /** @description The address is already confirmed, or the installation does not ask for it. */
+      /**
+       * @description - `email_already_confirmed`: The email address is already confirmed.
+       *     - `email_confirmation_off`: This installation does not ask to confirm email addresses.
+       */
       409: {
         headers: {
           [name: string]: unknown
@@ -1616,7 +1631,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResource']
         }
       }
-      /** @description Too many attempts. The Retry-After header says how many seconds to wait. */
+      /** @description `too_many_attempts`: Too many attempts. The Retry-After header says how many seconds to wait. */
       429: {
         headers: {
           /** @description In seconds. */
@@ -1627,7 +1642,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResource']
         }
       }
-      /** @description The email could not be sent. Nothing changed. */
+      /** @description `email_not_sent`: We could not send the email. Try again in a little while. */
       503: {
         headers: {
           [name: string]: unknown
@@ -1660,7 +1675,7 @@ export interface operations {
           'application/json': components['schemas']['AccountResource']
         }
       }
-      /** @description The code is wrong, expired, or was tried too many times. */
+      /** @description `wrong_or_expired_code`: The code is wrong or no longer works. Check the numbers or ask for another. */
       400: {
         headers: {
           [name: string]: unknown
@@ -1669,7 +1684,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResource']
         }
       }
-      /** @description The access token is missing or expired, or the device was signed out. */
+      /** @description `unauthorized`: Authentication is required. */
       401: {
         headers: {
           [name: string]: unknown
@@ -1678,7 +1693,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResource']
         }
       }
-      /** @description `pin_required`: the account has a PIN on this device, and it is closed. */
+      /** @description `pin_required`: Type the PIN to open this account. */
       403: {
         headers: {
           [name: string]: unknown
@@ -1687,7 +1702,10 @@ export interface operations {
           'application/json': components['schemas']['ErrorResource']
         }
       }
-      /** @description The address is already confirmed, or the installation does not ask for it. */
+      /**
+       * @description - `email_already_confirmed`: The email address is already confirmed.
+       *     - `email_confirmation_off`: This installation does not ask to confirm email addresses.
+       */
       409: {
         headers: {
           [name: string]: unknown
@@ -1696,7 +1714,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResource']
         }
       }
-      /** @description Some fields are not valid. */
+      /** @description `invalid_request`: Some fields are not valid. */
       422: {
         headers: {
           [name: string]: unknown
@@ -1705,7 +1723,7 @@ export interface operations {
           'application/json': components['schemas']['ErrorResource']
         }
       }
-      /** @description Too many attempts. The Retry-After header says how many seconds to wait. */
+      /** @description `too_many_attempts`: Too many attempts. The Retry-After header says how many seconds to wait. */
       429: {
         headers: {
           /** @description In seconds. */
@@ -1756,7 +1774,7 @@ export interface operations {
           'application/json': components['schemas']['HealthResource']
         }
       }
-      /** @description The API cannot reach its database. */
+      /** @description `service_unavailable`: The database is not reachable. */
       503: {
         headers: {
           [name: string]: unknown

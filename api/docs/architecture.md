@@ -17,7 +17,7 @@ api/
 │   │   │   ├── session.py     # the sessions and SessionDep
 │   │   │   └── discovery.py   # finds the entities of every subject
 │   │   ├── errors/
-│   │   │   ├── exceptions.py  # AppError and the errors any subject can raise
+│   │   │   ├── exceptions.py  # AppError, and one error for each kind of answer
 │   │   │   ├── handlers.py    # turns errors into answers
 │   │   │   ├── resources.py   # the body of an error
 │   │   │   └── contract.py    # how routes declare their errors in the contract
@@ -66,6 +66,8 @@ api/
 ## The three layers
 
 **`core/`** holds what is central to the application but is not part of the domain: configuration, database access, logging and error handling. Anything in `core/` may be used from anywhere.
+
+`core/` knows nothing of the domain: it never imports from `modules/` or `integrations/`, which a test checks, and it never names what is theirs either, such as an account, a PIN or an email that was not sent. What several subjects share still belongs to one of them, and the others import it from there.
 
 A topic of `core/` with one file is that file. When it needs a second one it becomes a folder, and each file in it has one job and is named after it. Import from the file itself, such as `src.core.database.session`: the `__init__.py` files are empty.
 
@@ -117,7 +119,7 @@ A specific job gets a file named after it: `limits.py` for how often something c
 2. Add the files it needs. Alembic finds `entities.py` on its own.
 3. Create the router with a prefix and one tag: `APIRouter(prefix="/tasks", tags=["Tasks"])`. Include it in `create_app()`, in `src/main.py`, and describe the tag in `TAGS`, which also sets the order of the groups.
    A path is plural for what the caller has several of, such as `/sessions`, and singular for the one they are dealing with, such as `/account` and `/sign-up`. The id of something that belongs to no account yet goes in the body, not in the path.
-4. Give each route a `summary`, and declare its errors with `errors()` from `src/core/errors/contract.py`.
+4. Give each route a `summary`, and declare the exceptions it can raise with `errors()` from `src/core/errors/contract.py`. The exceptions stay in the subject: nothing about it goes in `core/`.
 5. Test it in `tests/e2e/`, in a file with the same place and name: `tests/e2e/auth/test_sessions.py`.
 
 A second service, a second router or an entity that has nothing to do with the first is the sign of another subject.
@@ -148,7 +150,15 @@ class EmailInUseError(ConflictError):
     message = _("This email already has an account.")
 ```
 
-`ErrorResource` describes that shape. To show errors in the contract, declare them on the route: `responses=errors(ACCOUNT_IN_USE | {404: "No such task."})`. `errors()` and the ones that many routes have are in `src/core/errors/contract.py`.
+`ErrorResource` describes that shape. To show errors in the contract, declare on the route the exceptions it can raise:
+
+```python
+@router.delete("/{task_id}", responses=errors(*ACCOUNT_IN_USE, TaskNotFoundError, InvalidRequestError))
+```
+
+`errors()`, in `src/core/errors/contract.py`, takes the status, the code and the text from each class, so nothing is written twice. An error whose message depends on the case has a fixed `description` for the contract, and one that adds a header says so in `described_headers`: see `TooManyAttemptsError`.
+
+Exceptions that go together have a name where they belong: `ACCOUNT_IN_USE` in `auth/sessions/dependencies.py`, for every route that asks who is signed in, and `WRONG_PROOF` in `auth/pins/exceptions.py`, for the ones that take a PIN or a password. `InvalidRequestError`, for a request with fields that are not valid, is in `core/`, because the handler answers it.
 
 ## Messages and languages
 

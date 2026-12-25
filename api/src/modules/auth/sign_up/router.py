@@ -1,12 +1,16 @@
 from fastapi import APIRouter, Response, status
 
-from src.core.errors.contract import EMAIL_NOT_SENT, INVALID, TOO_MANY, errors
+from src.core.errors.contract import errors
+from src.core.errors.exceptions import InvalidRequestError
 from src.core.i18n.language import LanguageDep
 from src.core.network import NetworkDep
-from src.modules.auth.confirmation_codes.exceptions import WRONG_CODE
+from src.integrations.email.exceptions import EmailNotSentError
+from src.modules.accounts.exceptions import EmailInUseError
+from src.modules.auth.confirmation_codes.exceptions import WrongCodeError
 from src.modules.auth.sessions.dependencies import DeviceDep, SessionCookiesDep
 from src.modules.auth.sessions.resources import SignedInResource
 from src.modules.auth.sign_up.dependencies import SignUpServiceDep
+from src.modules.auth.sign_up.exceptions import SignUpNotFoundError
 from src.modules.auth.sign_up.requests import (
     ConfirmSignUpRequest,
     NewCodeRequest,
@@ -14,18 +18,16 @@ from src.modules.auth.sign_up.requests import (
 )
 from src.modules.auth.sign_up.resources import PendingSignUpResource, SignUpResource
 from src.modules.auth.sign_up.service import WaitingForCode
+from src.modules.rate_limits.exceptions import TooManyAttemptsError
 
 router = APIRouter(prefix="/sign-up", tags=["Sign-up"])
-
-EMAIL_IN_USE = {409: "The email address already has an account."}
-NO_SIGN_UP = {404: "The sign-up does not exist, or is more than a day old."}
 
 
 @router.post(
     "",
     summary="Sign up",
     status_code=status.HTTP_201_CREATED,
-    responses=errors(EMAIL_IN_USE | INVALID | TOO_MANY | EMAIL_NOT_SENT),
+    responses=errors(EmailInUseError, InvalidRequestError, TooManyAttemptsError, EmailNotSentError),
 )
 async def sign_up(
     data: SignUpRequest,
@@ -51,7 +53,13 @@ async def sign_up(
 @router.post(
     "/code",
     summary="Send a new code",
-    responses=errors(NO_SIGN_UP | EMAIL_IN_USE | INVALID | TOO_MANY | EMAIL_NOT_SENT),
+    responses=errors(
+        SignUpNotFoundError,
+        EmailInUseError,
+        InvalidRequestError,
+        TooManyAttemptsError,
+        EmailNotSentError,
+    ),
 )
 async def send_new_sign_up_code(
     data: NewCodeRequest,
@@ -68,7 +76,13 @@ async def send_new_sign_up_code(
     "/confirm",
     summary="Confirm the code and create the account",
     status_code=status.HTTP_201_CREATED,
-    responses=errors(WRONG_CODE | NO_SIGN_UP | EMAIL_IN_USE | INVALID | TOO_MANY),
+    responses=errors(
+        WrongCodeError,
+        SignUpNotFoundError,
+        EmailInUseError,
+        InvalidRequestError,
+        TooManyAttemptsError,
+    ),
 )
 async def confirm_sign_up(
     data: ConfirmSignUpRequest,

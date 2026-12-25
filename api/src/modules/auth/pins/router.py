@@ -1,29 +1,32 @@
 from fastapi import APIRouter, status
 
-from src.core.errors.contract import ACCOUNT_IN_USE, INVALID, TOO_MANY, errors
+from src.core.errors.contract import errors
+from src.core.errors.exceptions import InvalidRequestError
 from src.core.network import NetworkDep
 from src.modules.auth.pins.dependencies import PinsServiceDep
-from src.modules.auth.pins.exceptions import WRONG_PROOF
+from src.modules.auth.pins.exceptions import WRONG_PROOF, NoPinError, PinAlreadyOnError
 from src.modules.auth.pins.requests import (
     ChangePinRequest,
     NewPinRequest,
     PinOrPasswordRequest,
 )
-from src.modules.auth.sessions.dependencies import SignedInDep
+from src.modules.auth.sessions.dependencies import ACCOUNT_IN_USE, SignedInDep
 from src.modules.auth.sessions.resources import SignedInResource
+from src.modules.rate_limits.exceptions import TooManyAttemptsError
 
 router = APIRouter(prefix="/sessions/current/pin", tags=["PIN"])
 
-NO_PIN = {409: "`no_pin`: the account has no PIN on this device."}
+# Changing a PIN and turning it off answer the same.
+PIN_ERRORS = errors(
+    *WRONG_PROOF, *ACCOUNT_IN_USE, NoPinError, InvalidRequestError, TooManyAttemptsError
+)
 
 
 @router.post(
     "",
     summary="Turn a PIN on",
     status_code=status.HTTP_201_CREATED,
-    responses=errors(
-        ACCOUNT_IN_USE | {409: "`pin_already_on`: the account has a PIN on this device."} | INVALID
-    ),
+    responses=errors(*ACCOUNT_IN_USE, PinAlreadyOnError, InvalidRequestError),
 )
 async def turn_on_pin(
     data: NewPinRequest, signed_in: SignedInDep, service: PinsServiceDep
@@ -41,7 +44,7 @@ async def turn_on_pin(
     "",
     summary="Change the PIN",
     status_code=status.HTTP_204_NO_CONTENT,
-    responses=errors(WRONG_PROOF | ACCOUNT_IN_USE | NO_PIN | INVALID | TOO_MANY),
+    responses=PIN_ERRORS,
 )
 async def change_pin(
     data: ChangePinRequest,
@@ -58,7 +61,7 @@ async def change_pin(
     "/turn-off",
     summary="Turn the PIN off",
     status_code=status.HTTP_204_NO_CONTENT,
-    responses=errors(WRONG_PROOF | ACCOUNT_IN_USE | NO_PIN | INVALID | TOO_MANY),
+    responses=PIN_ERRORS,
 )
 async def turn_off_pin(
     data: PinOrPasswordRequest,

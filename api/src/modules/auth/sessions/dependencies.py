@@ -10,6 +10,7 @@ from src.core.errors.exceptions import UnauthorizedError
 from src.modules.accounts.entities import Account
 from src.modules.auth.passwords.dependencies import PasswordsServiceDep
 from src.modules.auth.pins.dependencies import PinsServiceDep
+from src.modules.auth.pins.exceptions import PinRequiredError
 from src.modules.auth.sessions.cookies import SessionCookies
 from src.modules.auth.sessions.exceptions import SessionEndedError
 from src.modules.auth.sessions.service import Device, SessionsService, SignedIn
@@ -63,6 +64,9 @@ async def get_signed_in(
         raise UnauthorizedError
     return signed_in
 
+
+# What a route that asks for SignedInDep or CurrentAccountDep can answer.
+ACCOUNT_IN_USE = (UnauthorizedError, PinRequiredError)
 
 SignedInDep = Annotated[SignedIn, Depends(get_signed_in)]
 

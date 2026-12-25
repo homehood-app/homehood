@@ -51,7 +51,7 @@
             }
           },
           "409": {
-            "description": "The email address already has an account.",
+            "description": "`email_in_use`: This email already has an account.",
             "content": {
               "application/json": {
                 "schema": {
@@ -61,7 +61,7 @@
             }
           },
           "422": {
-            "description": "Some fields are not valid.",
+            "description": "`invalid_request`: Some fields are not valid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -71,7 +71,7 @@
             }
           },
           "429": {
-            "description": "Too many attempts. The Retry-After header says how many seconds to wait.",
+            "description": "`too_many_attempts`: Too many attempts. The Retry-After header says how many seconds to wait.",
             "headers": {
               "Retry-After": {
                 "description": "In seconds.",
@@ -89,7 +89,7 @@
             }
           },
           "503": {
-            "description": "The email could not be sent. Nothing changed.",
+            "description": "`email_not_sent`: We could not send the email. Try again in a little while.",
             "content": {
               "application/json": {
                 "schema": {
@@ -131,7 +131,7 @@
             }
           },
           "404": {
-            "description": "The sign-up does not exist, or is more than a day old.",
+            "description": "`sign_up_not_found`: This sign-up no longer works. Start again to get another code.",
             "content": {
               "application/json": {
                 "schema": {
@@ -141,7 +141,7 @@
             }
           },
           "409": {
-            "description": "The email address already has an account.",
+            "description": "`email_in_use`: This email already has an account.",
             "content": {
               "application/json": {
                 "schema": {
@@ -151,7 +151,7 @@
             }
           },
           "422": {
-            "description": "Some fields are not valid.",
+            "description": "`invalid_request`: Some fields are not valid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -161,7 +161,7 @@
             }
           },
           "429": {
-            "description": "Too many attempts. The Retry-After header says how many seconds to wait.",
+            "description": "`too_many_attempts`: Too many attempts. The Retry-After header says how many seconds to wait.",
             "headers": {
               "Retry-After": {
                 "description": "In seconds.",
@@ -179,7 +179,7 @@
             }
           },
           "503": {
-            "description": "The email could not be sent. Nothing changed.",
+            "description": "`email_not_sent`: We could not send the email. Try again in a little while.",
             "content": {
               "application/json": {
                 "schema": {
@@ -221,7 +221,7 @@
             }
           },
           "400": {
-            "description": "The code is wrong, expired, or was tried too many times.",
+            "description": "`wrong_or_expired_code`: The code is wrong or no longer works. Check the numbers or ask for another.",
             "content": {
               "application/json": {
                 "schema": {
@@ -231,7 +231,7 @@
             }
           },
           "404": {
-            "description": "The sign-up does not exist, or is more than a day old.",
+            "description": "`sign_up_not_found`: This sign-up no longer works. Start again to get another code.",
             "content": {
               "application/json": {
                 "schema": {
@@ -241,7 +241,7 @@
             }
           },
           "409": {
-            "description": "The email address already has an account.",
+            "description": "`email_in_use`: This email already has an account.",
             "content": {
               "application/json": {
                 "schema": {
@@ -251,7 +251,7 @@
             }
           },
           "422": {
-            "description": "Some fields are not valid.",
+            "description": "`invalid_request`: Some fields are not valid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -261,7 +261,7 @@
             }
           },
           "429": {
-            "description": "Too many attempts. The Retry-After header says how many seconds to wait.",
+            "description": "`too_many_attempts`: Too many attempts. The Retry-After header says how many seconds to wait.",
             "headers": {
               "Retry-After": {
                 "description": "In seconds.",
@@ -305,7 +305,7 @@
             }
           },
           "401": {
-            "description": "The access token is missing or expired, or the device was signed out.",
+            "description": "`unauthorized`: Authentication is required.",
             "content": {
               "application/json": {
                 "schema": {
@@ -315,7 +315,7 @@
             }
           },
           "403": {
-            "description": "`pin_required`: the account has a PIN on this device, and it is closed.",
+            "description": "`pin_required`: Type the PIN to open this account.",
             "content": {
               "application/json": {
                 "schema": {
@@ -360,7 +360,7 @@
             }
           },
           "401": {
-            "description": "The email address or the password is wrong.",
+            "description": "`wrong_credentials`: The email or the password is wrong. Check both and try again.",
             "content": {
               "application/json": {
                 "schema": {
@@ -370,7 +370,7 @@
             }
           },
           "422": {
-            "description": "Some fields are not valid.",
+            "description": "`invalid_request`: Some fields are not valid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -380,7 +380,7 @@
             }
           },
           "429": {
-            "description": "Too many attempts. The Retry-After header says how many seconds to wait.",
+            "description": "`too_many_attempts`: Too many attempts. The Retry-After header says how many seconds to wait.",
             "headers": {
               "Retry-After": {
                 "description": "In seconds.",
@@ -411,7 +411,7 @@
             "description": "Successful Response"
           },
           "401": {
-            "description": "The access token is missing or expired, or the device was signed out.",
+            "description": "`unauthorized`: Authentication is required.",
             "content": {
               "application/json": {
                 "schema": {
@@ -421,7 +421,7 @@
             }
           },
           "403": {
-            "description": "`pin_required`: the account has a PIN on this device, and it is closed.",
+            "description": "`pin_required`: Type the PIN to open this account.",
             "content": {
               "application/json": {
                 "schema": {
@@ -487,7 +487,7 @@
             }
           },
           "401": {
-            "description": "`session_ended`: the device is signed out of the account.",
+            "description": "`session_ended`: This device is signed out of the account. Sign in again.",
             "content": {
               "application/json": {
                 "schema": {
@@ -497,7 +497,7 @@
             }
           },
           "403": {
-            "description": "`pin_required`: the account has a PIN on this device, and it is closed.",
+            "description": "`pin_required`: Type the PIN to open this account.",
             "content": {
               "application/json": {
                 "schema": {
@@ -507,7 +507,7 @@
             }
           },
           "422": {
-            "description": "Some fields are not valid.",
+            "description": "`invalid_request`: Some fields are not valid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -561,7 +561,7 @@
             }
           },
           "400": {
-            "description": "`wrong_pin`, `wrong_password`, or `pin_blocked`: after 5 wrong PINs in a row, only the password works.",
+            "description": "- `wrong_pin`: The PIN is wrong. Try again.\n- `pin_blocked`: The PIN was wrong too many times. Use the password of the account.\n- `wrong_password`: The password is wrong. Check it and try again.",
             "content": {
               "application/json": {
                 "schema": {
@@ -571,7 +571,7 @@
             }
           },
           "401": {
-            "description": "`session_ended`: the device is signed out of the account.",
+            "description": "`session_ended`: This device is signed out of the account. Sign in again.",
             "content": {
               "application/json": {
                 "schema": {
@@ -581,7 +581,7 @@
             }
           },
           "422": {
-            "description": "Some fields are not valid.",
+            "description": "`invalid_request`: Some fields are not valid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -591,7 +591,7 @@
             }
           },
           "429": {
-            "description": "Too many attempts. The Retry-After header says how many seconds to wait.",
+            "description": "`too_many_attempts`: Too many attempts. The Retry-After header says how many seconds to wait.",
             "headers": {
               "Retry-After": {
                 "description": "In seconds.",
@@ -636,7 +636,7 @@
             "description": "Successful Response"
           },
           "401": {
-            "description": "`session_ended`: the device is signed out of the account.",
+            "description": "`session_ended`: This device is signed out of the account. Sign in again.",
             "content": {
               "application/json": {
                 "schema": {
@@ -646,7 +646,7 @@
             }
           },
           "422": {
-            "description": "Some fields are not valid.",
+            "description": "`invalid_request`: Some fields are not valid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -671,7 +671,7 @@
             "description": "Successful Response"
           },
           "401": {
-            "description": "The access token is missing or expired, or the device was signed out.",
+            "description": "`unauthorized`: Authentication is required.",
             "content": {
               "application/json": {
                 "schema": {
@@ -681,7 +681,7 @@
             }
           },
           "403": {
-            "description": "`pin_required`: the account has a PIN on this device, and it is closed.",
+            "description": "`pin_required`: Type the PIN to open this account.",
             "content": {
               "application/json": {
                 "schema": {
@@ -737,7 +737,7 @@
             "description": "Successful Response"
           },
           "401": {
-            "description": "The access token is missing or expired, or the device was signed out.",
+            "description": "`unauthorized`: Authentication is required.",
             "content": {
               "application/json": {
                 "schema": {
@@ -747,7 +747,7 @@
             }
           },
           "403": {
-            "description": "`pin_required`: the account has a PIN on this device, and it is closed.",
+            "description": "`pin_required`: Type the PIN to open this account.",
             "content": {
               "application/json": {
                 "schema": {
@@ -794,7 +794,7 @@
             "description": "Successful Response"
           },
           "401": {
-            "description": "The access token is missing or expired, or the device was signed out.",
+            "description": "`unauthorized`: Authentication is required.",
             "content": {
               "application/json": {
                 "schema": {
@@ -804,7 +804,7 @@
             }
           },
           "403": {
-            "description": "`pin_required`: the account has a PIN on this device, and it is closed.",
+            "description": "`pin_required`: Type the PIN to open this account.",
             "content": {
               "application/json": {
                 "schema": {
@@ -814,7 +814,7 @@
             }
           },
           "404": {
-            "description": "No such device is signed in to the account.",
+            "description": "`device_not_found`: This device is not signed in to the account.",
             "content": {
               "application/json": {
                 "schema": {
@@ -824,7 +824,7 @@
             }
           },
           "422": {
-            "description": "Some fields are not valid.",
+            "description": "`invalid_request`: Some fields are not valid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -859,7 +859,7 @@
             "description": "Successful Response"
           },
           "400": {
-            "description": "`wrong_pin`, `wrong_password`, or `pin_blocked`: after 5 wrong PINs in a row, only the password works.",
+            "description": "- `wrong_pin`: The PIN is wrong. Try again.\n- `pin_blocked`: The PIN was wrong too many times. Use the password of the account.\n- `wrong_password`: The password is wrong. Check it and try again.",
             "content": {
               "application/json": {
                 "schema": {
@@ -869,7 +869,7 @@
             }
           },
           "401": {
-            "description": "The access token is missing or expired, or the device was signed out.",
+            "description": "`unauthorized`: Authentication is required.",
             "content": {
               "application/json": {
                 "schema": {
@@ -879,7 +879,7 @@
             }
           },
           "403": {
-            "description": "`pin_required`: the account has a PIN on this device, and it is closed.",
+            "description": "`pin_required`: Type the PIN to open this account.",
             "content": {
               "application/json": {
                 "schema": {
@@ -889,7 +889,7 @@
             }
           },
           "409": {
-            "description": "`no_pin`: the account has no PIN on this device.",
+            "description": "`no_pin`: This account has no PIN on this device.",
             "content": {
               "application/json": {
                 "schema": {
@@ -899,7 +899,7 @@
             }
           },
           "422": {
-            "description": "Some fields are not valid.",
+            "description": "`invalid_request`: Some fields are not valid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -909,7 +909,7 @@
             }
           },
           "429": {
-            "description": "Too many attempts. The Retry-After header says how many seconds to wait.",
+            "description": "`too_many_attempts`: Too many attempts. The Retry-After header says how many seconds to wait.",
             "headers": {
               "Retry-After": {
                 "description": "In seconds.",
@@ -962,7 +962,7 @@
             }
           },
           "401": {
-            "description": "The access token is missing or expired, or the device was signed out.",
+            "description": "`unauthorized`: Authentication is required.",
             "content": {
               "application/json": {
                 "schema": {
@@ -972,7 +972,7 @@
             }
           },
           "403": {
-            "description": "`pin_required`: the account has a PIN on this device, and it is closed.",
+            "description": "`pin_required`: Type the PIN to open this account.",
             "content": {
               "application/json": {
                 "schema": {
@@ -982,7 +982,7 @@
             }
           },
           "409": {
-            "description": "`pin_already_on`: the account has a PIN on this device.",
+            "description": "`pin_already_on`: This account already has a PIN on this device.",
             "content": {
               "application/json": {
                 "schema": {
@@ -992,7 +992,7 @@
             }
           },
           "422": {
-            "description": "Some fields are not valid.",
+            "description": "`invalid_request`: Some fields are not valid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1032,7 +1032,7 @@
             "description": "Successful Response"
           },
           "400": {
-            "description": "`wrong_pin`, `wrong_password`, or `pin_blocked`: after 5 wrong PINs in a row, only the password works.",
+            "description": "- `wrong_pin`: The PIN is wrong. Try again.\n- `pin_blocked`: The PIN was wrong too many times. Use the password of the account.\n- `wrong_password`: The password is wrong. Check it and try again.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1042,7 +1042,7 @@
             }
           },
           "401": {
-            "description": "The access token is missing or expired, or the device was signed out.",
+            "description": "`unauthorized`: Authentication is required.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1052,7 +1052,7 @@
             }
           },
           "403": {
-            "description": "`pin_required`: the account has a PIN on this device, and it is closed.",
+            "description": "`pin_required`: Type the PIN to open this account.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1062,7 +1062,7 @@
             }
           },
           "409": {
-            "description": "`no_pin`: the account has no PIN on this device.",
+            "description": "`no_pin`: This account has no PIN on this device.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1072,7 +1072,7 @@
             }
           },
           "422": {
-            "description": "Some fields are not valid.",
+            "description": "`invalid_request`: Some fields are not valid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1082,7 +1082,7 @@
             }
           },
           "429": {
-            "description": "Too many attempts. The Retry-After header says how many seconds to wait.",
+            "description": "`too_many_attempts`: Too many attempts. The Retry-After header says how many seconds to wait.",
             "headers": {
               "Retry-After": {
                 "description": "In seconds.",
@@ -1127,7 +1127,7 @@
             }
           },
           "401": {
-            "description": "The access token is missing or expired, or the device was signed out.",
+            "description": "`unauthorized`: Authentication is required.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1137,7 +1137,7 @@
             }
           },
           "403": {
-            "description": "`pin_required`: the account has a PIN on this device, and it is closed.",
+            "description": "`pin_required`: Type the PIN to open this account.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1174,7 +1174,7 @@
             }
           },
           "401": {
-            "description": "The access token is missing or expired, or the device was signed out.",
+            "description": "`unauthorized`: Authentication is required.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1184,7 +1184,7 @@
             }
           },
           "403": {
-            "description": "`pin_required`: the account has a PIN on this device, and it is closed.",
+            "description": "`pin_required`: Type the PIN to open this account.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1194,7 +1194,7 @@
             }
           },
           "409": {
-            "description": "The address is already confirmed, or the installation does not ask for it.",
+            "description": "- `email_already_confirmed`: The email address is already confirmed.\n- `email_confirmation_off`: This installation does not ask to confirm email addresses.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1204,7 +1204,7 @@
             }
           },
           "429": {
-            "description": "Too many attempts. The Retry-After header says how many seconds to wait.",
+            "description": "`too_many_attempts`: Too many attempts. The Retry-After header says how many seconds to wait.",
             "headers": {
               "Retry-After": {
                 "description": "In seconds.",
@@ -1222,7 +1222,7 @@
             }
           },
           "503": {
-            "description": "The email could not be sent. Nothing changed.",
+            "description": "`email_not_sent`: We could not send the email. Try again in a little while.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1269,7 +1269,7 @@
             }
           },
           "400": {
-            "description": "The code is wrong, expired, or was tried too many times.",
+            "description": "`wrong_or_expired_code`: The code is wrong or no longer works. Check the numbers or ask for another.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1279,7 +1279,7 @@
             }
           },
           "401": {
-            "description": "The access token is missing or expired, or the device was signed out.",
+            "description": "`unauthorized`: Authentication is required.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1289,7 +1289,7 @@
             }
           },
           "403": {
-            "description": "`pin_required`: the account has a PIN on this device, and it is closed.",
+            "description": "`pin_required`: Type the PIN to open this account.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1299,7 +1299,7 @@
             }
           },
           "409": {
-            "description": "The address is already confirmed, or the installation does not ask for it.",
+            "description": "- `email_already_confirmed`: The email address is already confirmed.\n- `email_confirmation_off`: This installation does not ask to confirm email addresses.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1309,7 +1309,7 @@
             }
           },
           "422": {
-            "description": "Some fields are not valid.",
+            "description": "`invalid_request`: Some fields are not valid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1319,7 +1319,7 @@
             }
           },
           "429": {
-            "description": "Too many attempts. The Retry-After header says how many seconds to wait.",
+            "description": "`too_many_attempts`: Too many attempts. The Retry-After header says how many seconds to wait.",
             "headers": {
               "Retry-After": {
                 "description": "In seconds.",
@@ -1386,7 +1386,7 @@
             }
           },
           "503": {
-            "description": "The API cannot reach its database.",
+            "description": "`service_unavailable`: The database is not reachable.",
             "content": {
               "application/json": {
                 "schema": {

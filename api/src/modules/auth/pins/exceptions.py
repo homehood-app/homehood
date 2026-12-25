@@ -34,8 +34,5 @@ class NoPinError(ConflictError):
     message = _("This account has no PIN on this device.")
 
 
-# For the contract of the routes that receive a PIN or a password. See core/errors/contract.py.
-WRONG_PROOF = {
-    400: "`wrong_pin`, `wrong_password`, or `pin_blocked`: after 5 wrong PINs in a row, only the "
-    "password works."
-}
+# What a route that takes the PIN or the password can answer.
+WRONG_PROOF = (WrongPinError, PinBlockedError, WrongPasswordError)

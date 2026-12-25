@@ -126,6 +126,9 @@ export const pt = {
     change: 'Trocar o PIN',
     turnOff: 'Desligar o PIN',
     turnOffText: 'Sua conta vai abrir direto neste aparelho.',
+    sharedTitle: 'Este aparelho tem mais de uma conta',
+    sharedText: 'Quem estiver com ele pode abrir a sua. Um PIN evita isso.',
+    notNow: 'Agora não',
   },
   code: {
     title: 'Digite o código',

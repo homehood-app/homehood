@@ -54,7 +54,7 @@ A **subject** is one thing the app takes care of, such as signing up. It is one 
 | `auth/sign-up`            | Signing up and its code, until there is an account                                                                    |
 | `auth/sessions`           | Signing in and out, the devices signed in, switching accounts, opening one that has a PIN, and closing it without use |
 | `auth/pins`               | Typing a PIN, or the password in its place, for `sessions` and `pin-setup`                                            |
-| `auth/pin-setup`          | Creating a PIN, changing it and turning it off                                                                        |
+| `auth/pin-setup`          | Creating a PIN, changing it and turning it off, and the notice that recommends one                                    |
 | `auth/confirmation-codes` | Typing a code, for whoever needs one                                                                                  |
 | `auth/email-confirmation` | Confirming the address of an account that already exists, and the notice about it                                     |
 | `home`                    | The home page                                                                                                         |
@@ -162,7 +162,7 @@ Those cards are placed by points of the drawing, in the units of its `viewBox`, 
 
 A page of whoever is signed in is a `TopBar`, with its title and what can be done there, and a `PageContent`. `AppLayout` puts the `Sidebar` beside them. Below 1024 px the `TopBar` has a button that opens the same sidebar over the page. The sidebar ends in `UserMenu`, with what belongs to the person rather than to the household: their account, switching to another, its PIN, the language, the theme and signing out. Its menu slides out from behind the sidebar, with `slide-from-behind` in `index.css`. The other menus only fade in, and all of them leave at once.
 
-A question that does not need a page is a `Dialog`. Each of its steps is a `DialogForm`, with a title, the fields and the buttons. It keeps the focus while it is open. When what opened it is gone after it closes, as the row of a menu, `onCloseAutoFocus` says what takes the focus.
+A question that does not need a page is a `Dialog`. Each of its steps is a `DialogForm`, with a title, the fields and the buttons. It keeps the focus while it is open. When what opened it is gone after it closes, as the row of a menu or a notice, `onCloseAutoFocus` says what takes the focus.
 
 `ComingSoon` goes around a button whose part of the product does not exist yet, such as the search. The button looks as it will and stays within reach of the keyboard, but pressing it only says "Coming soon". When the part is ready, take `ComingSoon` away.
 

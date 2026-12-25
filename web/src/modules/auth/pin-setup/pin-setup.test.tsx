@@ -1,15 +1,18 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { currentSession, openSession, startSession } from '@/session/store'
+import { currentSession, endSession, openSession, startSession } from '@/session/store'
 import {
   anAccount,
   anAccountOnDevice,
   answer,
   aSignedIn,
+  BRUNO,
   fail,
   noContent,
   ok,
+  OTHER_SESSION_ID,
   requests,
+  SESSION_ID,
   unreachable,
 } from '@/test/fake-api'
 import { justUsed, renderApp, resetDevice } from '@/test/render-app'
@@ -199,5 +202,76 @@ describe('A PIN that is on', () => {
 
     await isClosed()
     expect(openSession()?.hasPin).toBe(false)
+  })
+})
+
+describe('A device with more than one account', () => {
+  const NOTICE = 'Este aparelho tem mais de uma conta'
+
+  beforeEach(() => {
+    startSession(aSignedIn(BRUNO, OTHER_SESSION_ID))
+    startSession(aSignedIn())
+  })
+
+  it('recommends a PIN, and creating one is enough', async () => {
+    answer('POST /sessions/current/pin', ok(protectedAna, 201))
+    const { user } = renderApp('/')
+    expect(await screen.findByText(NOTICE)).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Criar um PIN' }))
+    await dialog('Criar um PIN')
+    await user.keyboard('1234{Enter}')
+    await dialog('Repita o PIN')
+    await user.keyboard('1234{Enter}')
+
+    await isClosed()
+    expect(screen.queryByText(NOTICE)).not.toBeInTheDocument()
+    // The button that opened it is gone.
+    expect(screen.getByRole('heading', { level: 1 })).toHaveFocus()
+  })
+
+  it('gives the focus back to the button of whoever gives up', async () => {
+    const { user } = renderApp('/')
+    await user.click(await screen.findByRole('button', { name: 'Criar um PIN' }))
+    await dialog('Criar um PIN')
+
+    await user.keyboard('{Escape}')
+
+    await isClosed()
+    expect(screen.getByRole('button', { name: 'Criar um PIN' })).toHaveFocus()
+  })
+
+  it('does not recommend it again to who refused, on this device', async () => {
+    const { user } = renderApp('/')
+    await user.click(await screen.findByRole('button', { name: 'Agora não' }))
+
+    expect(screen.queryByText(NOTICE)).not.toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1 })).toHaveFocus()
+
+    // Signing out and in again changes nothing. The other account still has to be told.
+    act(() => endSession(SESSION_ID, { onPurpose: true }))
+    act(() => startSession(aSignedIn(undefined, '01a2a854-0000-7000-8000-000000000009')))
+    await menuButton()
+    expect(screen.queryByText(NOTICE)).not.toBeInTheDocument()
+    answer('GET /account', ok(BRUNO))
+    act(() => startSession(aSignedIn(BRUNO, OTHER_SESSION_ID)))
+    expect(await screen.findByText(NOTICE)).toBeInTheDocument()
+  })
+
+  it('comes after the notice about the email', async () => {
+    answer('GET /account', ok(anAccount({ needs_email_confirmation: true })))
+    renderApp('/')
+
+    const email = await screen.findByText('Confirme seu e-mail')
+    const pin = screen.getByText(NOTICE)
+    expect(email.compareDocumentPosition(pin)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+  })
+
+  it('has nothing to recommend to who has a PIN', async () => {
+    startSession(protectedAna)
+    renderApp('/')
+
+    await menuButton()
+    expect(screen.queryByText(NOTICE)).not.toBeInTheDocument()
   })
 })

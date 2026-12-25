@@ -122,6 +122,9 @@ export const en: Translation = {
     change: 'Change the PIN',
     turnOff: 'Turn the PIN off',
     turnOffText: 'Your account will open right away on this device.',
+    sharedTitle: 'This device has more than one account',
+    sharedText: 'Anyone holding it can open yours. A PIN prevents that.',
+    notNow: 'Not now',
   },
   code: {
     title: 'Enter the code',

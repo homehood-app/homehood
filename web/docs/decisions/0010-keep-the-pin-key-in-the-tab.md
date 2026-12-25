@@ -17,7 +17,7 @@ A person has several tabs open, and expects them to be one app: typing the PIN i
 - **A new tab asks the others for the key**, through a `BroadcastChannel`, which reaches only the open tabs of the same address. It waits 150 ms. When none has the account open, it asks for the PIN.
 - **The time of the last use is in `localStorage`**, shared by every tab. It says nothing about the person. Each tab checks it at least every 10 seconds, when it becomes visible, and before it counts a new use, because timers stop while the computer sleeps.
 - **The app tells the API about the use** at most once a minute, and at the end of a minute that had some. Both count the 5 minutes, so the account closes even if the page is not there to do it.
-- **Which accounts have a PIN is in `localStorage`** too, beside the sessions, so the page that asks for it opens with no request before it. The API has the last word.
+- **Which accounts have a PIN is in `localStorage`** too, beside the sessions, so the page that asks for it opens with no request before it. The API has the last word. The accounts that refused the recommendation of a PIN are there as well, by id, and stay after signing out.
 
 ## Alternatives considered
 

@@ -25,6 +25,8 @@ const storedSchema = z.object({
   ),
   /** The id of the session in use. */
   current: z.uuid().nullable(),
+  /** The accounts that chose not to have a PIN here. It outlives their sessions. */
+  refusedPin: z.array(z.uuid()).default([]),
 })
 
 type Stored = z.infer<typeof storedSchema>
@@ -32,7 +34,7 @@ export type Session = Stored['sessions'][number]
 type SignedIn = components['schemas']['SignedInResource']
 type AccountOnDevice = components['schemas']['AccountOnDeviceResource']
 
-const NONE: Stored = { sessions: [], current: null }
+const NONE: Stored = { sessions: [], current: null, refusedPin: [] }
 /** Stop using an access token a little before it expires, for the time a request takes. */
 const MARGIN_MS = 30_000
 /** How long another tab has to give the key. They are in the same browser, so it is a lot. */
@@ -208,6 +210,16 @@ export function forgetPin(sessionId: string) {
     save(withSession(sessionId, { hasPin: false }))
     forgetPinKey()
   })
+}
+
+/** Does not recommend a PIN to this account again, on this device. */
+export function refusePin(accountId: string) {
+  const device = latest()
+  change(() => save({ ...device, refusedPin: [...new Set([...device.refusedPin, accountId])] }))
+}
+
+export function hasRefusedPin(accountId: string): boolean {
+  return stored.refusedPin.includes(accountId)
 }
 
 /**

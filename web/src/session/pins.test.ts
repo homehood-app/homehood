@@ -1,16 +1,25 @@
 import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { api } from '@/api/client'
-import { aSignedIn, anAccountOnDevice, BRUNO, OTHER_SESSION_ID, SESSION_ID } from '@/test/fake-api'
+import {
+  aSignedIn,
+  anAccount,
+  anAccountOnDevice,
+  BRUNO,
+  OTHER_SESSION_ID,
+  SESSION_ID,
+} from '@/test/fake-api'
 import {
   canUseSession,
   currentSession,
   endSession,
   followSessions,
   forgetPin,
+  hasRefusedPin,
   learnSessions,
   leaveSession,
   onSessionChange,
   openSession,
+  refusePin,
   requirePin,
   sessionsOnDevice,
   startSession,
@@ -240,6 +249,19 @@ describe('The accounts of the device', () => {
 
     learnSessions([])
     expect(sessionsOnDevice().map(({ id }) => id)).toEqual([SESSION_ID])
+  })
+
+  it('remember who does not want a PIN, also after signing out', () => {
+    const { id } = anAccount()
+    startSession(signedIn())
+    refusePin(id)
+    startSession(bruno())
+    learnSessions([anAccountOnDevice(), anAccountOnDevice(bruno())])
+    endSession(SESSION_ID, { onPurpose: true })
+    startSession(signedIn())
+
+    expect(hasRefusedPin(id)).toBe(true)
+    expect(hasRefusedPin(BRUNO.id)).toBe(false)
   })
 
   it('are all there when somebody leaves the one in use, and its key is gone', () => {

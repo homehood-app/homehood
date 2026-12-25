@@ -209,6 +209,7 @@ describe('The sessions of the device', () => {
     expect(storedSessions()).toEqual({
       sessions: [{ id: SESSION, accountId: ACCOUNT, hasPin: false }],
       current: SESSION,
+      refusedPin: [],
     })
   })
 

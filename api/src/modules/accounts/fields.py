@@ -26,3 +26,5 @@ Email = Annotated[EmailStr, AfterValidator(str.lower), Field(max_length=EMAIL_MA
 NewPassword = Annotated[
     SecretStr, Field(min_length=PASSWORD_MIN_LENGTH, max_length=PASSWORD_MAX_LENGTH)
 ]
+# One that has to match. Its length is not checked against the rules: a short one is just wrong.
+Password = Annotated[SecretStr, Field(max_length=PASSWORD_MAX_LENGTH)]

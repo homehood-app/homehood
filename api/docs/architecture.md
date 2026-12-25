@@ -36,6 +36,7 @@ api/
 │   │   ├── auth/          # a module with several subjects
 │   │   │   ├── confirmation_codes/
 │   │   │   ├── email_confirmation/
+│   │   │   ├── pins/
 │   │   │   ├── sessions/
 │   │   │   └── sign_up/
 │   │   ├── health/
@@ -80,6 +81,7 @@ A **subject** is one thing the API takes care of, such as the sessions of an acc
 | `accounts` | The accounts themselves | Account |
 | `auth/sign_up` | Signing up, until there is an account | Sign-up |
 | `auth/sessions` | Signing in and out, and the devices signed in | Sessions |
+| `auth/pins` | Keeping PINs and checking them, and what is open, for `sessions` | |
 | `auth/confirmation_codes` | Sending codes by email and checking them, for whoever needs one | |
 | `auth/email_confirmation` | Confirming the address of an account that already exists | Email confirmation |
 | `health` | Whether the API is running | Health |
@@ -220,6 +222,7 @@ Where the installation confirms email addresses, `POST /sign-up` returns `waitin
 | --- | --- |
 | `accounts` | The full accounts |
 | `device_sessions` | Each account signed in on each device, with the hash of its refresh token |
+| `pins` | The PIN of an account on one device, as a keyed hash, its wrong tries in a row, and whether it is open. Erased with the session |
 | `pending_sign_ups` | Sign-ups that wait for their code. Erased after a day, when somebody else signs up |
 | `confirmation_codes` | The last code sent for a sign-up or for an account, as a keyed hash |
 
@@ -250,6 +253,8 @@ These do not count attempts over time, so they do not answer 429:
 | --- | --- | --- | --- |
 | Wrong tries of one code | 5 | The code stops working, even the right one, and the person asks for another. It answers 400, the same as a wrong code | `MAX_WRONG_TRIES` in [`confirmation_codes/service.py`](../src/modules/auth/confirmation_codes/service.py) |
 | Life of a code | 15 minutes | The same. This one is a [rule of the product](../../specs/modules/accounts/rules.md) | `LIFETIME`, in the same file |
+| Wrong PINs in a row | 5 | The PIN stops working, even the right one, and the person gives the password. It answers 400 with `pin_blocked`. A [rule of the product](../../specs/modules/accounts/rules.md) | `MAX_WRONG_TRIES` in [`pins/service.py`](../src/modules/auth/pins/service.py) |
+| Time without use of an account with a PIN | 5 minutes | It closes, and answers 403 with `pin_required`. A rule of the product too | `IDLE_LIMIT`, in the same file |
 | Life of a sign-up without its code | 24 hours | It answers 404, and the person signs up again. It holds a name, an address and the hash of a password, so it is not kept for longer than somebody may need to come back | `LIFETIME` in [`sign_up/service.py`](../src/modules/auth/sign_up/service.py) |
 | Length of a password | 8 to 256 characters | It answers 422. The maximum is far beyond any real password: it only keeps somebody from sending megabytes to hash | [`accounts/fields.py`](../src/modules/accounts/fields.py) |
 | Length of a name | 1 to 100 characters, in one line | It answers 422. A name goes to lists, notifications and emails | The same file |
@@ -309,7 +314,7 @@ The settings of the accounts:
 
 | Setting | Meaning |
 | --- | --- |
-| `AUTH_SECRET` | Required, with at least 32 characters. Signs the access tokens and protects the codes. Generate one with `openssl rand -base64 48`. Changing it signs nobody out, but cancels the codes on their way |
+| `AUTH_SECRET` | Required, with at least 32 characters. Signs the access tokens and protects the codes and the PINs. Generate one with `openssl rand -base64 48`. Changing it signs nobody out, but cancels the codes on their way, and no PIN works anymore: people open their account with the password and choose another |
 | `FORWARDED_ALLOW_IPS` | The proxies whose `X-Forwarded-For` header is trusted. Read by uvicorn, not by `config.py`. See [Behind a proxy](#behind-a-proxy) |
 | `SESSION_COOKIE_SECURE` | On by default, so browsers send the session cookie only over HTTPS. Turn it off to use http on a home network. Changing it signs every browser out |
 | `EMAIL_CONFIRMATION` | Whether signing up asks to confirm the email address. By default, it does when the installation sends email |

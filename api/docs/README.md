@@ -15,3 +15,4 @@ How the Homehood API is built. For the repository as a whole, see the [root docs
 - [0006. Limit attempts in Postgres](decisions/0006-limit-attempts-in-postgres.md)
 - [0007. Organize the modules by subject](decisions/0007-organize-the-modules-by-subject.md)
 - [0008. Translate messages in the API, with gettext](decisions/0008-translate-messages-in-the-api-with-gettext.md)
+- [0009. Enforce PINs in the API](decisions/0009-enforce-pins-in-the-api.md)

@@ -1,7 +1,7 @@
 import asyncio
 from uuid import uuid7
 
-from src.core.security.codes import create_code, hash_code
+from src.core.security.codes import create_code, hash_code, hash_pin
 from src.core.security.passwords import hash_password, verify_password
 from src.core.security.tokens import create_refresh_token
 
@@ -43,6 +43,14 @@ def test_the_hash_of_a_code_belongs_to_its_owner() -> None:
 
     assert hash_code("123456", owner_id=owner) == hash_code("123456", owner_id=owner)
     assert hash_code("123456", owner_id=owner) != hash_code("123456", owner_id=uuid7())
+
+
+def test_the_hash_of_a_pin_belongs_to_its_owner() -> None:
+    owner = uuid7()
+
+    assert hash_pin("1234", owner_id=owner) == hash_pin("1234", owner_id=owner)
+    assert hash_pin("1234", owner_id=owner) != hash_pin("1234", owner_id=uuid7())
+    assert hash_pin("1234", owner_id=owner) != hash_code("1234", owner_id=owner)
 
 
 def test_refresh_tokens_are_long_and_never_repeat() -> None:

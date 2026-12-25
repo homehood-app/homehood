@@ -1,4 +1,4 @@
-"""The codes a person types, such as the ones sent by email."""
+"""The codes a person types: the ones sent by email, and PINs."""
 
 import secrets
 from uuid import UUID
@@ -13,3 +13,7 @@ def create_code() -> str:
 
 def hash_code(code: str, *, owner_id: UUID) -> str:
     return keyed_hash("code", str(owner_id), code)
+
+
+def hash_pin(pin: str, *, owner_id: UUID) -> str:
+    return keyed_hash("pin", str(owner_id), pin)

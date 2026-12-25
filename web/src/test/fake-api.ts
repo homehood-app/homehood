@@ -32,6 +32,7 @@ export function answer(route: Route, ...given: (Answer | (() => Answer | Promise
 }
 
 export const ok = (body: unknown, status = 200): Answer => ({ status, body })
+export const noContent: Answer = { status: 204 }
 
 /** An error, which the API explains in the language of the app. */
 export function fail(

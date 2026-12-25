@@ -31,6 +31,41 @@ export const pt = {
       dark: 'Escuro',
     },
   },
+  /** The errors show in the line of the label, so they are short and have no period. */
+  fields: {
+    email: 'E-mail',
+    emailPlaceholder: 'voce@exemplo.com',
+    emailRequired: 'Digite seu e-mail',
+    emailInvalid: 'E-mail inválido',
+    password: 'Senha',
+    passwordPlaceholder: 'Sua senha',
+    passwordRequired: 'Digite sua senha',
+    passwordTooLong: 'Use até {{max}} caracteres',
+    showPassword: 'Mostrar a senha',
+    hidePassword: 'Esconder a senha',
+  },
+  /** What the side of the window says before signing in. The tasks are examples. */
+  welcome: {
+    sentence: 'A casa é de todos. As tarefas também.',
+    plants: {
+      name: 'Regar as plantas',
+      detail: 'Ana, até 9h',
+    },
+    trash: {
+      name: 'Levar o lixo',
+      detail: 'Caio já fez',
+    },
+    laundry: {
+      name: 'Lavar a roupa',
+      detail: 'Bia, toda sexta',
+    },
+    routine: 'Rotina',
+  },
+  signIn: {
+    title: 'Que bom ter você de volta',
+    explanation: 'Entre para ver o que tem para hoje na sua casa.',
+    submit: 'Entrar',
+  },
   home: {
     greeting: '{{greeting}}, {{name}}',
     greetings: {
@@ -46,6 +81,7 @@ export const pt = {
   },
   account: {
     title: 'Sua conta',
+    signOut: 'Sair',
   },
   notFound: {
     title: 'Esta página não existe',

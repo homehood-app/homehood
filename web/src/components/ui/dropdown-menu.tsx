@@ -26,6 +26,10 @@ export function DropdownMenuContent({ className, ...props }: ComponentProps<type
   )
 }
 
+export function DropdownMenuItem({ className, ...props }: ComponentProps<typeof Menu.Item>) {
+  return <Menu.Item className={cn(ROW, className)} {...props} />
+}
+
 export function DropdownMenuRadioItem({
   className,
   ...props

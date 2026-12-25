@@ -9,7 +9,7 @@ web/
 ├── src/
 │   ├── main.tsx           # mounts the app
 │   ├── app.tsx            # puts the app together: router, query cache, languages, theme
-│   ├── router.tsx         # every route
+│   ├── router.tsx         # every route, and who may open it
 │   ├── index.css          # the colors, sizes and font of the design system
 │   ├── api/
 │   │   ├── client.ts      # the typed API client
@@ -20,6 +20,8 @@ web/
 │   ├── i18n/              # the texts, one file for each language
 │   ├── modules/           # the pages, one folder for each part of the product
 │   │   ├── accounts/      # the account in use
+│   │   ├── auth/          # a module with several subjects
+│   │   │   └── sessions/
 │   │   └── home/
 │   ├── layout/            # the sidebar with the user menu, and the top bar, around the pages
 │   ├── components/        # what more than one module uses
@@ -35,11 +37,45 @@ web/
 └── .prettierrc.json
 ```
 
-`@/` stands for `src/` in imports.
+`@/` stands for `src/` in imports. Inside a subject, import with `./`.
+
+## Modules and subjects
+
+A **subject** is one thing the app takes care of, such as signing in. It is one folder, with [the same name here and in the API](decisions/0009-organize-the-modules-by-subject.md). A module with one subject is that folder. A module with several holds one folder for each, and at its top only what they share, such as `WelcomeTitle`.
+
+| Subject         | What it takes care of                          |
+| --------------- | ---------------------------------------------- |
+| `accounts`      | The account in use, and what its fields accept |
+| `auth/sessions` | Signing in and out                             |
+| `home`          | The home page                                  |
+
+Every subject uses the same names, and has only the files it needs:
+
+| File                  | What it holds                                                       |
+| --------------------- | ------------------------------------------------------------------- |
+| `SignInPage.tsx`      | A page that a route opens. Its name ends in `Page`                  |
+| `WelcomeTitle.tsx`    | A component that this subject has, or that the pages of others show |
+| `queries.ts`          | The requests, as TanStack queries and mutations                     |
+| `fields.ts`           | What the fields of its forms accept, with zod                       |
+| `SignInPage.test.tsx` | The tests, beside what they test                                    |
+
+A subject may use the queries, the fields and the components of another one. What more than one module needs and belongs to no subject goes in `src/components/` or `src/lib/`.
+
+### Adding a subject
+
+1. Create its folder, `src/modules/<module>/` or `src/modules/<module>/<subject>/`, with the name it has in the API. When a second subject appears in a module that is one folder, move the first one into a folder of its own too.
+2. Write its requests in `queries.ts`, and what its forms accept in `fields.ts`. A new problem of a field is a text in `fields`, in `src/i18n/`.
+3. Write the page, and its route in `src/router.tsx`.
+4. Test the page beside it, through `renderApp`.
 
 ## Routes
 
-`src/router.tsx` holds [every route](decisions/0003-route-with-tanstack-router.md). The pages for whoever is signed in are under `signed-in`, inside `AppLayout`.
+`src/router.tsx` holds [every route](decisions/0003-route-with-tanstack-router.md), under one of two groups:
+
+- **`guest`**: signing in. Somebody who is signed in goes home.
+- **`signed-in`**: everything else, inside `AppLayout`. Somebody who is signed out goes to `/sign-in`.
+
+A page never checks by itself whether somebody is signed in, and signing in or out never navigates: when the session changes, `app.tsx` asks the router to check its routes again.
 
 Each page has one `PageTitle`. It names the browser's tab, and takes the focus when the person comes from another page, so a screen reader says where they are. When the title is not what the page is called, as the greeting of the home page, give it a `name`.
 
@@ -53,9 +89,9 @@ const { data, error } = await api.GET('/health')
 
 The client's base URL is `/api`. In development, the Vite dev server forwards `/api/*` to the API, dropping the `/api` prefix, so the browser talks to one origin and no CORS setup is needed. The target comes from the `API_PROXY_TARGET` environment variable, which `compose.yaml` sets to the `api` service.
 
-Components do not call `api` themselves. Each module wraps its requests in the queries and mutations of its `queries.ts`, with [TanStack Query](decisions/0004-keep-server-data-in-tanstack-query.md). `unwrap` gives back the data of an answer, or throws an `ApiError` with the API's code. When nobody answers, the error is the one `fetch` throws.
+Components do not call `api` themselves. Each subject wraps its requests in the queries and mutations of its `queries.ts`, with [TanStack Query](decisions/0004-keep-server-data-in-tanstack-query.md). `unwrap` gives back the data of an answer, or throws an `ApiError` with the API's code. When nobody answers, the error is the one `fetch` throws.
 
-`describeError` gives the text a person reads. [The API writes its errors](../../api/docs/decisions/0008-translate-messages-in-the-api-with-gettext.md) in the language of the app, so a new error needs no text here. The app has its own only for what does not come from the API: when nobody answers, and when something else does, such as a proxy.
+`describeError` gives the text a person reads. [The API writes its errors](../../api/docs/decisions/0008-translate-messages-in-the-api-with-gettext.md) in the language of the app, so a new error needs no text here. The app has its own only for what does not come from the API: when nobody answers, and when something else does, such as a proxy. What is wrong with a field is also a text of the app, because its forms check before they send.
 
 An error stays in the language it was asked in. When the person changes the language, `ErrorAlert` takes it away, and a page that has nothing else to show asks the API again.
 
@@ -70,6 +106,14 @@ The [access token stays in memory](decisions/0008-keep-the-access-token-in-memor
 
 `src/api/schema.d.ts` is generated from `api/openapi.json` by openapi-typescript and is never edited by hand. While the dev server runs, the `homehood:api-types` plugin in `vite.config.ts` watches `api/openapi.json` and regenerates the types whenever it changes, and once when the server starts. Outside the dev server, `make api-types` does the same. See [the root docs](../../docs/monorepo.md#the-api-contract) for the whole flow.
 
+## Forms
+
+Forms use [React Hook Form and zod](decisions/0005-validate-forms-with-react-hook-form-and-zod.md), with `TextField` and `PasswordField`, which tie the label, the hint and the error to the field. Submitting with something wrong focuses the first field that needs attention. The error of a field shows on the right of its label, and its hint stays under the input. The texts of these errors are in `fields`, short and with no period, to fit in that line on a phone: nothing on the page may move when one shows.
+
+What a field accepts is in the `fields.ts` of its subject, and `src/lib/forms.ts` has what every form uses. The message of a rule is a `problem`, the name of a text with its numbers, and `describeProblem` turns it into text when it shows. That way an error on the screen changes with the language.
+
+A button that is waiting keeps the focus and says so to screen readers (`isPending`). It is not disabled, so the form itself ignores a second submit.
+
 ## Look and themes
 
 The [design system](decisions/0006-style-with-tailwind-and-shadcn-ui.md) is in `src/index.css`: every color has a name, with its light and its dark value. Use the names (`bg-card`, `text-muted-foreground`), never a color.
@@ -80,11 +124,17 @@ Only whoever is using the keyboard sees the outline of the focus. `followFocusOu
 
 Pages are drawn for phones first. The width where most of them change is `lg:` (1024 px), where the sidebar stays on the page.
 
-A page of whoever is signed in is a `TopBar`, with its title and what can be done there, and a `PageContent`. `AppLayout` puts the `Sidebar` beside them. Below 1024 px the `TopBar` has a button that opens the same sidebar over the page. The sidebar ends in `UserMenu`, with what belongs to the person rather than to the household: the account in use, the language and the theme. Its menu slides out from behind the sidebar, with `slide-from-behind` in `index.css`. The other menus only fade in, and all of them leave at once.
+A page of whoever is signed out is a `GuestPage`. On top it has the buttons for the language and the theme, from `preferences.tsx`, which show the current choice and open the same lists as the user menu. Below 1024 px there is nothing else but the form. It is centered by the height it starts with, so it stays in place when an error makes it taller. On computers the left side is `WelcomePanel`: the brand, a sentence, and `AuthIllustration` with three example tasks around the window.
+
+Those cards are placed by points of the drawing, in the units of its `viewBox`, so they follow the window as it shrinks to fit the panel. A card that would leave the panel moves inwards. `WelcomePanel` asks for its own size, not the window's: the cards need 620 px of height, and the sentence 600 px. Cards are smaller in a panel narrower than 630 px. After changing the drawing, a card or its text, look at the page at 1024 by 650, 1280 by 650 and 1280 by 800 in both languages: nothing may cover the sun or the plant.
+
+A page of whoever is signed in is a `TopBar`, with its title and what can be done there, and a `PageContent`. `AppLayout` puts the `Sidebar` beside them. Below 1024 px the `TopBar` has a button that opens the same sidebar over the page. The sidebar ends in `UserMenu`, with what belongs to the person rather than to the household: the account in use, the language, the theme and signing out. Its menu slides out from behind the sidebar, with `slide-from-behind` in `index.css`. The other menus only fade in, and all of them leave at once.
 
 `ComingSoon` goes around a button whose part of the product does not exist yet, such as the search. The button looks as it will and stays within reach of the keyboard, but pressing it only says "Coming soon". When the part is ready, take `ComingSoon` away.
 
 The icon of the brand is a house, drawn in `LogoIcon`: green on light backgrounds, white on dark ones and on the sidebar. `public/favicon.svg` and `public/apple-touch-icon.png` have the same house, for the browser tab and the home screen of phones. Changing the house means changing the three. The one for phones is white on a green square, 180 px wide: they paint a transparent icon black, and round the corners themselves.
+
+`AuthIllustration` is the window beside sign-in, drawn in code with its colors at the top of the file.
 
 ## Loading
 
@@ -116,8 +166,8 @@ A test of a page opens the whole app at an address with `renderApp`, and uses it
 vi.mock('@/api/client', () => import('@/test/fake-api'))
 
 it('opens the home page', async () => {
-  answer('GET /account', ok(anAccount()))
-  const { user } = renderApp('/', { signedIn: true })
+  answer('POST /sessions', ok(aSignedIn(), 201))
+  const { user } = renderApp('/sign-in')
   // ...
 })
 ```

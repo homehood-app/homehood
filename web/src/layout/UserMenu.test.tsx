@@ -1,7 +1,9 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { chooseLanguage, i18n } from '@/i18n'
-import { anAccount, answer, ok } from '@/test/fake-api'
+import { currentSession } from '@/session/store'
+import { anAccount, answer, noContent, ok, unreachable } from '@/test/fake-api'
+import { GREETING } from '@/test/greeting'
 import { renderApp, resetDevice } from '@/test/render-app'
 
 vi.mock('@/api/client', () => import('@/test/fake-api'))
@@ -63,5 +65,26 @@ describe('The user menu', () => {
     expect(await screen.findByRole('link', { name: 'Home' })).toBeInTheDocument()
     expect(i18n.language).toBe('en')
     expect(localStorage.getItem('homehood.language')).toBe('en')
+  })
+
+  it('signs out', async () => {
+    answer('DELETE /sessions/current', noContent)
+    const { user, address, menu } = await openMenu()
+
+    await user.click(within(menu).getByRole('menuitem', { name: 'Sair' }))
+
+    await waitFor(() => expect(address()).toBe('/sign-in'))
+    expect(currentSession()).toBeUndefined()
+  })
+
+  it('says when it could not sign out', async () => {
+    answer('DELETE /sessions/current', unreachable)
+    const { user, menu } = await openMenu()
+
+    await user.click(within(menu).getByRole('menuitem', { name: 'Sair' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Não conseguimos falar com')
+    expect(currentSession()).toBeDefined()
+    expect(screen.getByRole('heading', { name: GREETING })).toBeInTheDocument()
   })
 })

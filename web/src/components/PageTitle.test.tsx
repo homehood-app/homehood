@@ -15,6 +15,7 @@ describe('The title of the tab', () => {
   afterEach(() => chooseLanguage('device'))
 
   it.each([
+    ['/sign-in', false, 'Entrar'],
     ['/', true, 'Início'],
     ['/nowhere', false, 'Esta página não existe'],
   ])('names the page at %s', async (address, signedIn, name) => {

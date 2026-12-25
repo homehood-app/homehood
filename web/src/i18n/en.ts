@@ -28,6 +28,40 @@ export const en: Translation = {
       dark: 'Dark',
     },
   },
+  fields: {
+    email: 'Email',
+    emailPlaceholder: 'you@example.com',
+    emailRequired: 'Enter your email',
+    emailInvalid: 'Invalid email',
+    password: 'Password',
+    passwordPlaceholder: 'Your password',
+    passwordRequired: 'Enter your password',
+    passwordTooLong: 'Use up to {{max}} characters',
+    showPassword: 'Show the password',
+    hidePassword: 'Hide the password',
+  },
+  /** What the side of the window says before signing in. The tasks are examples. */
+  welcome: {
+    sentence: "The home is everyone's. So are the chores.",
+    plants: {
+      name: 'Water the plants',
+      detail: 'Ana, by 9 am',
+    },
+    trash: {
+      name: 'Empty the trash',
+      detail: 'Caio did it',
+    },
+    laundry: {
+      name: 'Do the laundry',
+      detail: 'Bia, every Friday',
+    },
+    routine: 'Routine',
+  },
+  signIn: {
+    title: 'Good to have you back',
+    explanation: "Sign in to see what's on today at home.",
+    submit: 'Sign in',
+  },
   home: {
     greeting: '{{greeting}}, {{name}}',
     greetings: {
@@ -43,6 +77,7 @@ export const en: Translation = {
   },
   account: {
     title: 'Your account',
+    signOut: 'Sign out',
   },
   notFound: {
     title: 'This page does not exist',

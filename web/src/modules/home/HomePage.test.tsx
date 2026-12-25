@@ -1,7 +1,7 @@
 import { act, screen, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { i18n } from '@/i18n'
-import { anAccount, answer, fail, late, ok, unreachable } from '@/test/fake-api'
+import { anAccount, answer, aSignedIn, fail, late, ok, unreachable } from '@/test/fake-api'
 import { GREETING } from '@/test/greeting'
 import { renderApp, resetDevice } from '@/test/render-app'
 
@@ -36,6 +36,31 @@ describe('The home page', () => {
 
     expect(await screen.findByRole('heading', { name: GREETING })).toBe(title)
     expect(document.querySelector('[aria-busy], .skeleton')).toBeNull()
+  })
+
+  it('shows no skeleton when it already knows the account', async () => {
+    answer('POST /sessions', ok(aSignedIn()))
+    answer('GET /account', late(ok(anAccount())).answer)
+    const { user } = renderApp('/sign-in')
+    await user.type(await screen.findByLabelText('E-mail'), 'ana@example.com')
+    await user.type(screen.getByLabelText('Senha'), 'uma senha')
+    await user.click(screen.getByRole('button', { name: 'Entrar' }))
+
+    expect(await screen.findByRole('heading', { name: GREETING })).toBeInTheDocument()
+    expect(document.querySelector('.skeleton')).toBeNull()
+  })
+
+  it('never shows the layout of the app to somebody who is signed out', async () => {
+    let hasShown = false
+    const observer = new MutationObserver(() => {
+      hasShown ||= document.querySelector('[aria-label="Principal"], .skeleton') !== null
+    })
+    observer.observe(document.body, { childList: true, subtree: true })
+    renderApp('/')
+
+    expect(await screen.findByLabelText('Senha')).toBeInTheDocument()
+    observer.disconnect()
+    expect(hasShown).toBe(false)
   })
 
   it('says when it cannot load, keeps the person signed in and tries again', async () => {

@@ -78,7 +78,7 @@ A **subject** is one thing the API takes care of, such as the sessions of an acc
 | --- | --- | --- |
 | `accounts` | The accounts themselves | Account |
 | `auth/sign_up` | Signing up, until there is an account | Sign-up |
-| `auth/sessions` | The devices signed in to an account | |
+| `auth/sessions` | Signing in and out, and the devices signed in | Sessions |
 | `auth/confirmation_codes` | Sending codes by email and checking them, for whoever needs one | |
 | `health` | Whether the API is running | Health |
 | `rate_limits` | How often something can be tried | |
@@ -196,7 +196,7 @@ The tables change only through the migrations in `migrations/versions/`. To chan
 
 ## Accounts and signing in
 
-`src/modules/accounts/` holds the accounts, and `src/modules/auth/` how people get one and prove it is theirs: signing up, the devices signed in, and confirming an email address. The rules are in [the specs](../../specs/modules/accounts/rules.md), and the reasons for the design in [the decision](decisions/0005-sign-in-with-access-tokens-and-sessions.md).
+`src/modules/accounts/` holds the accounts, and `src/modules/auth/` how people get one and prove it is theirs: signing up, signing in, the devices signed in, and confirming an email address. The rules are in [the specs](../../specs/modules/accounts/rules.md), and the reasons for the design in [the decision](decisions/0005-sign-in-with-access-tokens-and-sessions.md).
 
 A route that needs somebody signed in asks for their account, and answers 401 without one:
 
@@ -207,8 +207,12 @@ async def list_tasks(
 ```
 
 - **The access token** is a JWT that lasts 10 minutes. The client keeps it in memory and sends it as `Authorization: Bearer <token>`.
-- **The refresh token** comes in a cookie that scripts cannot read, one cookie for each account signed in on the browser.
-- **A session** is a row in `device_sessions`: one account on one device. Every request checks that it still exists.
+- **The refresh token** comes in a cookie that scripts cannot read, one cookie for each account signed in on the browser. `POST /sessions/{session_id}/refresh` exchanges it for a new one, with a new access token. The client remembers the `session_id`, which is not a secret.
+- **A session** is a row in `device_sessions`: one account on one device. Every request checks that it still exists, so signing a device out takes effect at once. `DELETE /sessions` signs them all out of the account.
+
+When a request answers 401, the client refreshes and tries again. When the refresh answers 401, the device is signed out.
+
+Where the installation confirms email addresses, `POST /sign-up` returns `waiting_for_code` instead of `signed_in`, and the account exists only after `POST /sign-up/confirm`. Until then there is no account and no session, so the client keeps the `sign_up_id` of the answer and sends it to continue that sign-up. The email address would not do: several people may be signing up with the same one.
 
 | Table | What it holds |
 | --- | --- |
@@ -221,17 +225,20 @@ async def list_tasks(
 
 `src/modules/rate_limits/` counts attempts in Postgres. See [the decision](decisions/0006-limit-attempts-in-postgres.md). Whoever goes past a limit gets a 429 with the code `too_many_attempts` and a `Retry-After` header, in seconds.
 
-These are technical protections, so they are here and not in the specs. The numbers are in [`auth/confirmation_codes/limits.py`](../src/modules/auth/confirmation_codes/limits.py). Whoever changes one there changes this table too:
+These are technical protections, so they are here and not in the specs. The numbers are in [`auth/sessions/limits.py`](../src/modules/auth/sessions/limits.py) and [`auth/confirmation_codes/limits.py`](../src/modules/auth/confirmation_codes/limits.py). Whoever changes one there changes this table too:
 
 | What | For | In a row | Then one more every |
 | --- | --- | --- | --- |
+| Failing to sign in | One address, from one network | 10 | 5 minutes |
+| Failing to sign in | One address, from anywhere | 100 | 1 minute |
+| Failing to sign in | One network, to any address | 50 | 1 minute |
 | Signing up, or asking for a code | One network | 20 | 5 minutes |
 | Getting a code by email | One address | 5 | 30 minutes |
 | Trying a wrong code | One network | 20 | 5 minutes |
 
 A network is an IPv4 address or an IPv6 /64. An address is an email address, whether it has an account or not. No limit counts by account.
 
-Uses come back one at a time, never all together. Typing the right code gives its use back, and so does an email that could not be sent, to its address.
+Uses come back one at a time, never all together. Signing in or typing the right code gives its use back, and so does an email that could not be sent, to its address.
 
 ### Other limits
 
@@ -249,7 +256,7 @@ These do not count attempts over time, so they do not answer 429:
 
 ### Behind a proxy
 
-The API sees the address of whoever connects to it. Behind a reverse proxy, that is the proxy, so everybody shares the limits of one network. To avoid it, set `FORWARDED_ALLOW_IPS` to the address of the proxy, or to its network, such as `172.18.0.0/16`. The server, uvicorn, then takes the client's address from the `X-Forwarded-For` header, and only on requests from there. Separate several with commas.
+The API sees the address of whoever connects to it. Behind a reverse proxy, that is the proxy, so everybody shares the limits of one network: one person who fails 50 times stops everybody from signing in. To avoid it, set `FORWARDED_ALLOW_IPS` to the address of the proxy, or to its network, such as `172.18.0.0/16`. The server, uvicorn, then takes the client's address from the `X-Forwarded-For` header, and only on requests from there. Separate several with commas.
 
 - By default only a proxy on the same machine is trusted (`127.0.0.1`). From anywhere else the header is ignored, because anybody can send it.
 - Never set it to `*` or to a network that clients are in: they could choose their own address.

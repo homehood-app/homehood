@@ -281,6 +281,289 @@
         }
       }
     },
+    "/sessions": {
+      "get": {
+        "tags": [
+          "Sessions"
+        ],
+        "summary": "List the devices signed in",
+        "description": "List the devices signed in to the account, the last used first.",
+        "operationId": "list_devices",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/DeviceResource"
+                  },
+                  "type": "array",
+                  "title": "Response List Devices"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The access token is missing or expired, or the device was signed out.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "AccessToken": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Sessions"
+        ],
+        "summary": "Sign in",
+        "description": "Sign this device in to an account. The other accounts on it stay signed in.",
+        "operationId": "sign_in",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignInRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignedInResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The email address or the password is wrong.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Some fields are not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many attempts. The Retry-After header says how many seconds to wait.",
+            "headers": {
+              "Retry-After": {
+                "description": "In seconds.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Sessions"
+        ],
+        "summary": "Sign out of every device",
+        "description": "Sign every device out of the account, this one too. Other accounts stay signed in.",
+        "operationId": "sign_out_everywhere",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "The access token is missing or expired, or the device was signed out.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "AccessToken": []
+          }
+        ]
+      }
+    },
+    "/sessions/{session_id}/refresh": {
+      "post": {
+        "tags": [
+          "Sessions"
+        ],
+        "summary": "Get a new access token",
+        "description": "Get a new access token, with the cookie that signing in left on this device.",
+        "operationId": "refresh_session",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignedInResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The device is signed out of the account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Some fields are not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sessions/current": {
+      "delete": {
+        "tags": [
+          "Sessions"
+        ],
+        "summary": "Sign out of this device",
+        "description": "Sign this device out of the account. The other accounts on it stay signed in.",
+        "operationId": "sign_out",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "The access token is missing or expired, or the device was signed out.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "AccessToken": []
+          }
+        ]
+      }
+    },
+    "/sessions/{session_id}": {
+      "delete": {
+        "tags": [
+          "Sessions"
+        ],
+        "summary": "Sign out of another device",
+        "description": "Sign another device out of the account, such as a phone that was lost.",
+        "operationId": "sign_out_device",
+        "security": [
+          {
+            "AccessToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "The access token is missing or expired, or the device was signed out.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such device is signed in to the account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Some fields are not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/account": {
       "get": {
         "tags": [
@@ -420,6 +703,52 @@
         ],
         "title": "ConfirmSignUpRequest"
       },
+      "DeviceResource": {
+        "properties": {
+          "session_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Session Id"
+          },
+          "user_agent": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User Agent",
+            "description": "What the browser or app says it is."
+          },
+          "signed_in_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Signed In At"
+          },
+          "last_used_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Last Used At",
+            "description": "Precise to about 10 minutes."
+          },
+          "is_current": {
+            "type": "boolean",
+            "title": "Is Current"
+          }
+        },
+        "type": "object",
+        "required": [
+          "session_id",
+          "user_agent",
+          "signed_in_at",
+          "last_used_at",
+          "is_current"
+        ],
+        "title": "DeviceResource",
+        "description": "A device signed in to the account."
+      },
       "ErrorDetail": {
         "properties": {
           "code": {
@@ -530,6 +859,29 @@
         "title": "PendingSignUpResource",
         "description": "A sign-up that waits for its confirmation code. There is no account yet."
       },
+      "SignInRequest": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "format": "email",
+            "title": "Email"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 256,
+            "format": "password",
+            "title": "Password",
+            "writeOnly": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "email",
+          "password"
+        ],
+        "title": "SignInRequest"
+      },
       "SignUpRequest": {
         "properties": {
           "name": {
@@ -573,7 +925,8 @@
           "session_id": {
             "type": "string",
             "format": "uuid",
-            "title": "Session Id"
+            "title": "Session Id",
+            "description": "What to refresh, once the access token expires."
           },
           "access_token": {
             "type": "string",
@@ -610,6 +963,10 @@
     {
       "name": "Sign-up",
       "description": "Create an account and confirm its email address."
+    },
+    {
+      "name": "Sessions",
+      "description": "Sign in and out, and manage the devices signed in."
     },
     {
       "name": "Account",

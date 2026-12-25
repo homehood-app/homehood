@@ -1,17 +1,19 @@
 """The cookies that keep a browser signed in: one per session, so one per account."""
 
+from collections.abc import Mapping
 from datetime import timedelta
+from uuid import UUID
 
 from fastapi import Response
 
 from src.modules.auth.sessions.service import OpenedSession
 
-# The longest browsers accept.
+# The longest browsers accept. Every refresh starts it again.
 LIFETIME = timedelta(days=400)
 
 
 class SessionCookies:
-    """Writes the session cookies.
+    """Reads and writes the session cookies.
 
     The name holds the session's id and the value its refresh token, so the accounts signed in
     on a browser never overwrite each other. Scripts cannot read them, and browsers send them
@@ -24,12 +26,35 @@ class SessionCookies:
         # subdomain can plant one.
         self.prefix = "__Host-homehood-session-" if secure else "homehood-session-"
 
+    def read(self, cookies: Mapping[str, str]) -> dict[UUID, str]:
+        """Give the refresh token of each session in a request's cookies."""
+        tokens: dict[UUID, str] = {}
+        for name, value in cookies.items():
+            if name.startswith(self.prefix):
+                try:
+                    tokens[UUID(name.removeprefix(self.prefix))] = value
+                except ValueError:
+                    continue
+        return tokens
+
     def keep(self, response: Response, opened: OpenedSession) -> None:
-        """Leave the device with what it needs once a session is opened."""
+        """Leave the device with what it needs once a session is opened or refreshed."""
+        for session_id in opened.replaced:
+            self.delete(response, session_id)
+        if opened.refresh_token is not None:
+            self.set(response, opened.session.id, opened.refresh_token)
+
+    def set(self, response: Response, session_id: UUID, refresh_token: str) -> None:
+        self._write(response, session_id, refresh_token, LIFETIME)
+
+    def delete(self, response: Response, session_id: UUID) -> None:
+        self._write(response, session_id, "", timedelta(0))
+
+    def _write(self, response: Response, session_id: UUID, value: str, lifetime: timedelta) -> None:
         response.set_cookie(
-            f"{self.prefix}{opened.session.id}",
-            opened.refresh_token,
-            max_age=int(LIFETIME.total_seconds()),
+            f"{self.prefix}{session_id}",
+            value,
+            max_age=int(lifetime.total_seconds()),
             path="/",
             secure=self.secure,
             httponly=True,

@@ -1,3 +1,4 @@
+import asyncio
 from datetime import timedelta
 
 import pytest
@@ -5,16 +6,20 @@ from httpx import AsyncClient, Response
 from sqlmodel import col, select, update
 from sqlmodel.ext.asyncio.session import AsyncSession
 
+from src.core import network
 from src.modules.auth.confirmation_codes import limits as code_limits
+from src.modules.auth.sessions import limits as session_limits
 from src.modules.rate_limits.entities import RateLimit
 from src.modules.rate_limits.exceptions import TooManyAttemptsError
 from src.modules.rate_limits.service import Limit, RateLimitsService
 from tests.e2e.conftest import NewDevice
 from tests.e2e.helpers import (
+    EMAIL,
     Inbox,
     ask_for_new_code,
     confirm,
     error_code,
+    sign_in,
     sign_up,
     wrong,
 )
@@ -89,12 +94,108 @@ async def test_finished_limits_are_erased(session: AsyncSession) -> None:
     assert len((await session.exec(select(RateLimit))).all()) == 1
 
 
-async def test_no_address_is_stored(session: AsyncSession) -> None:
-    await RateLimitsService(session).use(LIMIT.of("ana@example.com"))
+async def test_no_address_is_stored(client: AsyncClient, session: AsyncSession) -> None:
+    await sign_in(client)
 
-    key = (await session.exec(select(RateLimit.key))).one()
-    assert len(key) == 64
-    assert int(key, 16)
+    keys = (await session.exec(select(RateLimit.key))).all()
+    assert len(keys) == 3
+    assert all(len(key) == 64 and int(key, 16) for key in keys)
+
+
+# --- Signing in ---
+
+
+async def test_guessing_a_password_is_stopped(client: AsyncClient, session: AsyncSession) -> None:
+    await sign_up(client)
+    for _ in range(10):
+        assert (await sign_in(client, password="wrong")).status_code == 401
+
+    # Not even the right one, or the answer would tell a guess apart.
+    assert_too_many(await sign_in(client), at_most=timedelta(minutes=5))
+
+    await time_passes(session, timedelta(minutes=5))
+    assert (await sign_in(client)).status_code == 201
+
+
+async def test_the_limit_does_not_tell_whether_an_account_exists(client: AsyncClient) -> None:
+    await sign_up(client)
+
+    answers = {}
+    for email in (EMAIL, "nobody@example.com"):
+        responses = [await sign_in(client, email=email, password="wrong") for _ in range(12)]
+        answers[email] = [(response.status_code, response.json()) for response in responses]
+
+    assert answers[EMAIL] == answers["nobody@example.com"]
+    assert [status for status, _ in answers[EMAIL]] == [401] * 10 + [429] * 2
+
+
+async def test_capital_letters_are_no_way_around_the_limit(client: AsyncClient) -> None:
+    for email in ("ana@example.com", "ANA@example.com") * 5:
+        await sign_in(client, email=email)
+
+    assert (await sign_in(client, email="Ana@Example.com")).status_code == 429
+
+
+async def test_signing_in_does_not_use_the_limit(client: AsyncClient) -> None:
+    await sign_up(client)
+
+    for _ in range(60):
+        assert (await sign_in(client)).status_code == 201
+
+
+async def test_somebody_elsewhere_cannot_lock_a_person_out(
+    client: AsyncClient, new_device: NewDevice
+) -> None:
+    await sign_up(client)
+    attacker = new_device(ip="203.0.113.9")
+    for _ in range(15):
+        response = await sign_in(attacker, password="wrong")
+    assert response.status_code == 429
+
+    assert (await sign_in(client)).status_code == 201
+
+
+async def test_guesses_from_many_networks_are_stopped(
+    client: AsyncClient, new_device: NewDevice
+) -> None:
+    await sign_up(client)
+    for n in range(10):
+        attacker = new_device(ip=f"203.0.113.{n}")
+        for _ in range(10):
+            assert (await sign_in(attacker, password="wrong")).status_code == 401
+
+    response = await sign_in(new_device(ip="203.0.113.99"), password="wrong")
+
+    assert_too_many(response, at_most=timedelta(minutes=1))
+
+
+async def test_trying_one_password_on_many_addresses_is_stopped(client: AsyncClient) -> None:
+    for n in range(50):
+        assert (await sign_in(client, email=f"{n}@example.com")).status_code == 401
+
+    assert_too_many(await sign_in(client, email="51@example.com"), at_most=timedelta(minutes=1))
+
+
+async def test_guesses_at_the_same_time_do_not_get_past_the_limit(
+    parallel_client: AsyncClient,
+) -> None:
+    responses = await asyncio.gather(
+        *(sign_in(parallel_client, password="wrong") for _ in range(30))
+    )
+
+    statuses = [response.status_code for response in responses]
+    assert (statuses.count(401), statuses.count(429)) == (10, 20)
+
+
+async def test_different_people_at_the_same_time_do_not_block_each_other(
+    parallel_client: AsyncClient,
+) -> None:
+    # Each one uses three limits, and they share one of them.
+    responses = await asyncio.gather(
+        *(sign_in(parallel_client, email=f"{n % 8}@example.com") for n in range(40))
+    )
+
+    assert [response.status_code for response in responses] == [401] * 40
 
 
 # --- Codes ---
@@ -158,8 +259,27 @@ async def test_trying_codes_is_stopped(client: AsyncClient, inbox: Inbox) -> Non
     assert_too_many(await confirm(client, last, codes[last]), at_most=timedelta(minutes=5))
 
 
-def test_no_limit_makes_a_person_wait_longer_than_half_an_hour() -> None:
-    all_limits = [limit for limit in vars(code_limits).values() if isinstance(limit, Limit)]
+# --- Where a request comes from ---
 
-    assert len(all_limits) == 3
+
+async def test_a_header_cannot_change_where_a_request_comes_from(
+    client: AsyncClient, caplog: pytest.LogCaptureFixture
+) -> None:
+    network._warn_about_proxy.cache_clear()
+    for n in range(10):
+        client.headers["X-Forwarded-For"] = f"203.0.113.{n}"
+        await sign_in(client, password="wrong")
+
+    client.headers["X-Forwarded-For"] = "203.0.113.99"
+
+    assert (await sign_in(client, password="wrong")).status_code == 429
+    warnings = [r for r in caplog.records if "FORWARDED_ALLOW_IPS" in r.getMessage()]
+    assert len(warnings) == 1
+
+
+def test_no_limit_makes_a_person_wait_longer_than_half_an_hour() -> None:
+    everything = [*vars(code_limits).values(), *vars(session_limits).values()]
+    all_limits = [limit for limit in everything if isinstance(limit, Limit)]
+
+    assert len(all_limits) == 6
     assert max(limit.every for limit in all_limits) == timedelta(minutes=30)

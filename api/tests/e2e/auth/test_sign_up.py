@@ -24,6 +24,7 @@ from tests.e2e.helpers import (
     confirm,
     error_code,
     get_account,
+    sign_in,
     sign_up,
     wrong,
 )
@@ -355,6 +356,7 @@ async def test_any_8_characters_make_a_password(client: AsyncClient) -> None:
     assert len(password) == 8
 
     assert (await sign_up(client, password=password)).status_code == 201
+    assert (await sign_in(client, password=password)).status_code == 201
 
 
 async def test_nothing_personal_or_secret_is_logged(
@@ -370,6 +372,7 @@ async def test_nothing_personal_or_secret_is_logged(
     await confirm(client, sign_up_id, wrong(code))
     await ask_for_new_code(client, sign_up_id, email="not an address")
     signed_in = (await confirm(client, sign_up_id, code)).json()
+    await sign_in(client, password="not the password")
 
     # httpx and httpcore are the test's own client.
     logged = "\n".join(

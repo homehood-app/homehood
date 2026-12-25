@@ -59,5 +59,13 @@ async def ask_for_new_code(client: AsyncClient, sign_up_id: str, **changes: Any)
     return await client.post("/sign-up/code", json={"sign_up_id": sign_up_id, **changes})
 
 
+async def sign_in(client: AsyncClient, **changes: Any) -> Response:
+    return await client.post("/sessions", json={"email": EMAIL, "password": PASSWORD, **changes})
+
+
+async def refresh(client: AsyncClient, signed_in: dict[str, Any]) -> Response:
+    return await client.post(f"/sessions/{signed_in['session_id']}/refresh")
+
+
 async def get_account(client: AsyncClient, signed_in: dict[str, Any]) -> Response:
     return await client.get("/account", headers=bearer(signed_in))

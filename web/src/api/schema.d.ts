@@ -67,6 +67,94 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/sessions': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * List the devices signed in
+     * @description List the devices signed in to the account, the last used first.
+     */
+    get: operations['list_devices']
+    put?: never
+    /**
+     * Sign in
+     * @description Sign this device in to an account. The other accounts on it stay signed in.
+     */
+    post: operations['sign_in']
+    /**
+     * Sign out of every device
+     * @description Sign every device out of the account, this one too. Other accounts stay signed in.
+     */
+    delete: operations['sign_out_everywhere']
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/sessions/{session_id}/refresh': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Get a new access token
+     * @description Get a new access token, with the cookie that signing in left on this device.
+     */
+    post: operations['refresh_session']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/sessions/current': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post?: never
+    /**
+     * Sign out of this device
+     * @description Sign this device out of the account. The other accounts on it stay signed in.
+     */
+    delete: operations['sign_out']
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/sessions/{session_id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post?: never
+    /**
+     * Sign out of another device
+     * @description Sign another device out of the account, such as a phone that was lost.
+     */
+    delete: operations['sign_out_device']
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/account': {
     parameters: {
       query?: never
@@ -156,6 +244,35 @@ export interface components {
        */
       sign_up_id: string
     }
+    /**
+     * DeviceResource
+     * @description A device signed in to the account.
+     */
+    DeviceResource: {
+      /**
+       * Session Id
+       * Format: uuid
+       */
+      session_id: string
+      /**
+       * User Agent
+       * @description What the browser or app says it is.
+       */
+      user_agent: string | null
+      /**
+       * Signed In At
+       * Format: date-time
+       */
+      signed_in_at: string
+      /**
+       * Last Used At
+       * Format: date-time
+       * @description Precise to about 10 minutes.
+       */
+      last_used_at: string
+      /** Is Current */
+      is_current: boolean
+    }
     /** ErrorDetail */
     ErrorDetail: {
       /**
@@ -226,6 +343,19 @@ export interface components {
        */
       sign_up_id: string
     }
+    /** SignInRequest */
+    SignInRequest: {
+      /**
+       * Email
+       * Format: email
+       */
+      email: string
+      /**
+       * Password
+       * Format: password
+       */
+      password: string
+    }
     /** SignUpRequest */
     SignUpRequest: {
       /** Name */
@@ -254,6 +384,7 @@ export interface components {
       /**
        * Session Id
        * Format: uuid
+       * @description What to refresh, once the access token expires.
        */
       session_id: string
       /** Access Token */
@@ -472,6 +603,229 @@ export interface operations {
         headers: {
           /** @description In seconds. */
           'Retry-After'?: number
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResource']
+        }
+      }
+    }
+  }
+  list_devices: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['DeviceResource'][]
+        }
+      }
+      /** @description The access token is missing or expired, or the device was signed out. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResource']
+        }
+      }
+    }
+  }
+  sign_in: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SignInRequest']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['SignedInResource']
+        }
+      }
+      /** @description The email address or the password is wrong. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResource']
+        }
+      }
+      /** @description Some fields are not valid. */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResource']
+        }
+      }
+      /** @description Too many attempts. The Retry-After header says how many seconds to wait. */
+      429: {
+        headers: {
+          /** @description In seconds. */
+          'Retry-After'?: number
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResource']
+        }
+      }
+    }
+  }
+  sign_out_everywhere: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description The access token is missing or expired, or the device was signed out. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResource']
+        }
+      }
+    }
+  }
+  refresh_session: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        session_id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['SignedInResource']
+        }
+      }
+      /** @description The device is signed out of the account. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResource']
+        }
+      }
+      /** @description Some fields are not valid. */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResource']
+        }
+      }
+    }
+  }
+  sign_out: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description The access token is missing or expired, or the device was signed out. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResource']
+        }
+      }
+    }
+  }
+  sign_out_device: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        session_id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description The access token is missing or expired, or the device was signed out. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResource']
+        }
+      }
+      /** @description No such device is signed in to the account. */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResource']
+        }
+      }
+      /** @description Some fields are not valid. */
+      422: {
+        headers: {
           [name: string]: unknown
         }
         content: {

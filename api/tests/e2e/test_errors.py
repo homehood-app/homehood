@@ -14,19 +14,23 @@ PORTUGUESE = {"Accept-Language": "pt-BR,pt;q=0.9,en;q=0.8"}
 @pytest.mark.parametrize(
     ("header", "language", "message"),
     [
-        ("pt-BR,pt;q=0.9,en;q=0.8", "pt", "Entre na sua conta para continuar."),
-        ("en-US", "en", "Authentication is required."),
-        ("fr", "en", "Authentication is required."),
+        ("pt-BR,pt;q=0.9,en;q=0.8", "pt", "O e-mail ou a senha está errado."),
+        ("en-US", "en", "The email or the password is wrong."),
+        ("fr", "en", "The email or the password is wrong."),
     ],
 )
 async def test_an_error_is_in_the_language_of_the_person(
     client: AsyncClient, header: str, language: str, message: str
 ) -> None:
-    response = await client.get("/account", headers={"Accept-Language": header})
+    response = await client.post(
+        "/sessions",
+        json={"email": "nobody@example.com", "password": "x"},
+        headers={"Accept-Language": header},
+    )
 
     error = response.json()["error"]
-    assert error["code"] == "unauthorized"
-    assert error["message"] == message
+    assert error["code"] == "wrong_credentials"
+    assert error["message"].startswith(message)
     assert response.headers["Content-Language"] == language
     assert response.headers["Vary"] == "Accept-Language"
 
@@ -94,7 +98,7 @@ async def test_a_body_that_cannot_be_read_is_explained(
     client: AsyncClient, content: bytes, status: int, message: str
 ) -> None:
     response = await client.post(
-        "/sign-up", content=content, headers={**PORTUGUESE, "Content-Type": "application/json"}
+        "/sessions", content=content, headers={**PORTUGUESE, "Content-Type": "application/json"}
     )
 
     assert response.status_code == status

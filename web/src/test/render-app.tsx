@@ -6,21 +6,28 @@ import { createApp } from '@/app'
 import { i18n, type Language } from '@/i18n'
 import { waitingAccount } from '@/modules/auth/email-confirmation/waiting-account'
 import { waitingSignUp } from '@/modules/auth/sign-up/waiting-sign-up'
-import { currentSession, endSession, startSession } from '@/session/store'
+import { endSession, startSession } from '@/session/store'
 import { chooseTheme } from '@/theme/theme'
-import { aSignedIn, resetFakeApi } from './fake-api'
+import { aSignedIn, resetFakeApi, SESSION_ID } from './fake-api'
 
 /** Leaves the device as new: signed out, following its own theme, and in Portuguese. */
 export async function resetDevice(language: Language = 'pt-BR') {
   resetFakeApi()
-  const session = currentSession()
-  if (session) endSession(session.id, { onPurpose: false })
+  // The store also remembers in memory, so it has to see the empty device.
+  startSession(aSignedIn())
+  localStorage.setItem('homehood.sessions', '{"sessions":[],"current":null}')
+  endSession(SESSION_ID, { onPurpose: false })
   waitingSignUp.clear()
   waitingAccount.clear()
   chooseTheme('device')
   localStorage.clear()
   sessionStorage.clear()
   await i18n.changeLanguage(language)
+}
+
+/** Says that somebody was using the device a moment ago, so an account with a PIN is still open. */
+export function justUsed() {
+  localStorage.setItem('homehood.last-use', String(Date.now()))
 }
 
 /** Opens the whole app at an address, as a person would. */

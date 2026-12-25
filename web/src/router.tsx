@@ -14,12 +14,29 @@ import { returnAddress } from '@/lib/return-address'
 import { AccountPage } from '@/modules/accounts/AccountPage'
 import { ConfirmEmailPage } from '@/modules/auth/email-confirmation/ConfirmEmailPage'
 import { waitingAccount } from '@/modules/auth/email-confirmation/waiting-account'
+import { ChooseAccountPage } from '@/modules/auth/sessions/ChooseAccountPage'
+import { OpenAccountPage } from '@/modules/auth/sessions/OpenAccountPage'
 import { SignInPage } from '@/modules/auth/sessions/SignInPage'
 import { SignUpCodePage } from '@/modules/auth/sign-up/SignUpCodePage'
 import { SignUpPage } from '@/modules/auth/sign-up/SignUpPage'
 import { waitingSignUp } from '@/modules/auth/sign-up/waiting-sign-up'
 import { HomePage } from '@/modules/home/HomePage'
-import { currentSession, hasLeftOnPurpose } from '@/session/store'
+import {
+  canUseSession,
+  currentSession,
+  hasLeftOnPurpose,
+  isSignedIn,
+  openSession,
+  sessionsOnDevice,
+} from '@/session/store'
+
+/** The page the person wanted. */
+type ReturnSearch = { redirect?: string }
+
+// A refused address has to be there as undefined: left out, the router keeps the original.
+const validateReturn = (search: Record<string, unknown>): ReturnSearch => ({
+  redirect: returnAddress(search.redirect),
+})
 
 const rootRoute = createRootRoute({
   component: Outlet,
@@ -27,14 +44,11 @@ const rootRoute = createRootRoute({
   errorComponent: BrokenPage,
 })
 
-/** The pages for whoever is signed out. Signing in leads to the page the person wanted. */
+/** The pages for while no account is in use. Signing in leads to the page the person wanted. */
 const guestRoute = createRoute({
   getParentRoute: () => rootRoute,
   id: 'guest',
-  // A refused address has to be there as undefined: left out, the router keeps the original.
-  validateSearch: (search: Record<string, unknown>): { redirect?: string } => ({
-    redirect: returnAddress(search.redirect),
-  }),
+  validateSearch: validateReturn,
   // Going from sign-in to sign-up does not lose it.
   search: { middlewares: [retainSearchParams(['redirect'])] },
   beforeLoad: ({ search }) => {
@@ -63,14 +77,57 @@ const signUpCodeRoute = createRoute({
   component: SignUpCodePage,
 })
 
+const chooseAccountRoute = createRoute({
+  getParentRoute: () => guestRoute,
+  path: '/choose-account',
+  beforeLoad: () => {
+    if (!sessionsOnDevice().length) throw redirect({ to: '/sign-in', replace: true })
+  },
+  component: ChooseAccountPage,
+})
+
+/**
+ * Asks for the PIN of an account of this device: the one in use, when it closed, or one that the
+ * person picked while none is in use.
+ */
+const openAccountRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/open-account/$sessionId',
+  validateSearch: validateReturn,
+  beforeLoad: async ({ params, search }) => {
+    const session = currentSession()
+    const isAnotherInUse = session && session.id !== params.sessionId
+    if (!isSignedIn(params.sessionId) || isAnotherInUse || (await canUseSession())) {
+      throw redirect({ href: search.redirect ?? '/', replace: true })
+    }
+  },
+  component: OpenAccountPage,
+})
+
 /** The pages for whoever is signed in. */
 const signedInRoute = createRoute({
   getParentRoute: () => rootRoute,
   id: 'signed-in',
-  beforeLoad: ({ location }) => {
-    if (currentSession()) return
-    const wanted = location.href === '/' || hasLeftOnPurpose() ? undefined : location.href
-    throw redirect({ to: '/sign-in', search: { redirect: wanted }, replace: true })
+  beforeLoad: async ({ location }) => {
+    // Without waiting for anything, unless there is a reason to.
+    if (openSession() || (await canUseSession())) return
+    const wanted = location.href === '/' ? undefined : location.href
+    const session = currentSession()
+    if (session) {
+      throw redirect({
+        to: '/open-account/$sessionId',
+        params: { sessionId: session.id },
+        search: { redirect: wanted },
+        replace: true,
+      })
+    }
+    // Whoever picks an account starts at home: the page may not be there for every one of them.
+    if (sessionsOnDevice().length) throw redirect({ to: '/choose-account', replace: true })
+    throw redirect({
+      to: '/sign-in',
+      search: { redirect: hasLeftOnPurpose() ? undefined : wanted },
+      replace: true,
+    })
   },
   component: AppLayout,
 })
@@ -99,7 +156,8 @@ const confirmEmailRoute = createRoute({
 })
 
 const routeTree = rootRoute.addChildren([
-  guestRoute.addChildren([signInRoute, signUpRoute, signUpCodeRoute]),
+  guestRoute.addChildren([signInRoute, signUpRoute, signUpCodeRoute, chooseAccountRoute]),
+  openAccountRoute,
   signedInRoute.addChildren([homeRoute, accountRoute, confirmEmailRoute]),
 ])
 

@@ -7,6 +7,9 @@
 export const pt = {
   common: {
     back: 'Voltar',
+    cancel: 'Cancelar',
+    close: 'Fechar',
+    continue: 'Continuar',
     loading: 'Carregando…',
     tryAgain: 'Tentar de novo',
     comingSoon: 'Em breve',
@@ -25,6 +28,9 @@ export const pt = {
   },
   userMenu: {
     settings: 'Configurações da conta',
+    pin: 'PIN deste aparelho',
+    pinOn: 'Ligado',
+    pinOff: 'Desligado',
   },
   /** Before signing in they are on the top of the page, and after it in the user menu. */
   preferences: {
@@ -54,11 +60,15 @@ export const pt = {
     passwordRequired: 'Digite sua senha',
     passwordHint: 'Pelo menos {{min}} caracteres',
     passwordTooShort: 'Senha muito curta',
+    passwordWrong: 'Senha incorreta',
     passwordTooLong: 'Use até {{max}} caracteres',
     showPassword: 'Mostrar a senha',
     hidePassword: 'Esconder a senha',
     code: 'Código',
     codeInvalid: 'Digite os {{length}} números',
+    currentPin: 'PIN atual',
+    pinWrong: 'PIN incorreto',
+    pinsDiffer: 'Os PINs não são iguais',
   },
   /** What the side of the window says before signing in. The tasks are examples. */
   welcome: {
@@ -90,6 +100,35 @@ export const pt = {
     submit: 'Criar conta',
     hasAccount: 'Já tem conta?',
     signIn: 'Entrar',
+  },
+  /** Where the device asks for the PIN of an account. */
+  openAccount: {
+    switch: 'Trocar de conta',
+    pinTitle: 'Digite seu PIN',
+    usePassword: 'Usar a senha',
+    passwordTitle: 'Digite sua senha',
+    pinBlocked: 'PIN bloqueado depois de 5 erros.',
+    submit: 'Abrir a conta',
+    usePin: 'Usar o PIN',
+  },
+  /** The accounts of the device. */
+  chooseAccount: {
+    title: 'Quem vai usar agora?',
+    hasPin: 'Pede o PIN',
+    another: 'Entrar com outra conta',
+  },
+  pin: {
+    createTitle: 'Criar um PIN',
+    createText: 'Proteja sua conta neste aparelho.',
+    repeatTitle: 'Repita o PIN',
+    repeatText: 'Digite os mesmos 4 números.',
+    turnOn: 'Ligar o PIN',
+    change: 'Trocar o PIN',
+    turnOff: 'Desligar o PIN',
+    turnOffText: 'Sua conta vai abrir direto neste aparelho.',
+    sharedTitle: 'Este aparelho tem mais de uma conta',
+    sharedText: 'Quem estiver com ele pode abrir a sua. Um PIN evita isso.',
+    notNow: 'Agora não',
   },
   code: {
     title: 'Digite o código',

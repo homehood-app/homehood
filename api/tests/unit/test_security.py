@@ -1,9 +1,6 @@
 import asyncio
-from uuid import uuid7
 
-from src.core.security.codes import create_code, hash_code
 from src.core.security.passwords import hash_password, verify_password
-from src.core.security.tokens import create_refresh_token
 
 
 async def test_a_password_matches_only_its_own_hash() -> None:
@@ -29,22 +26,3 @@ async def test_hashing_does_not_block_the_event_loop() -> None:
         turns += 1
 
     assert turns > 1
-
-
-def test_codes_have_6_digits() -> None:
-    codes = {create_code() for _ in range(200)}
-
-    assert len(codes) > 150
-    assert all(len(code) == 6 and code.isdecimal() for code in codes)
-
-
-def test_the_hash_of_a_code_belongs_to_its_owner() -> None:
-    owner = uuid7()
-
-    assert hash_code("123456", owner_id=owner) == hash_code("123456", owner_id=owner)
-    assert hash_code("123456", owner_id=owner) != hash_code("123456", owner_id=uuid7())
-
-
-def test_refresh_tokens_are_long_and_never_repeat() -> None:
-    assert len(create_refresh_token()) == 43
-    assert create_refresh_token() != create_refresh_token()

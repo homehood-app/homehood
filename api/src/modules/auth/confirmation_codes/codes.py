@@ -1,5 +1,3 @@
-"""The codes a person types, such as the ones sent by email."""
-
 import secrets
 from uuid import UUID
 

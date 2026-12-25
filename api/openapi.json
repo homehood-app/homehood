@@ -51,7 +51,7 @@
             }
           },
           "409": {
-            "description": "The email address already has an account.",
+            "description": "`email_in_use`: This email already has an account.",
             "content": {
               "application/json": {
                 "schema": {
@@ -61,7 +61,7 @@
             }
           },
           "422": {
-            "description": "Some fields are not valid.",
+            "description": "`invalid_request`: Some fields are not valid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -71,7 +71,7 @@
             }
           },
           "429": {
-            "description": "Too many attempts. The Retry-After header says how many seconds to wait.",
+            "description": "`too_many_attempts`: Too many attempts. The Retry-After header says how many seconds to wait.",
             "headers": {
               "Retry-After": {
                 "description": "In seconds.",
@@ -89,7 +89,7 @@
             }
           },
           "503": {
-            "description": "The email could not be sent. Nothing changed.",
+            "description": "`email_not_sent`: We could not send the email. Try again in a little while.",
             "content": {
               "application/json": {
                 "schema": {
@@ -131,7 +131,7 @@
             }
           },
           "404": {
-            "description": "The sign-up does not exist, or is more than a day old.",
+            "description": "`sign_up_not_found`: This sign-up no longer works. Start again to get another code.",
             "content": {
               "application/json": {
                 "schema": {
@@ -141,7 +141,7 @@
             }
           },
           "409": {
-            "description": "The email address already has an account.",
+            "description": "`email_in_use`: This email already has an account.",
             "content": {
               "application/json": {
                 "schema": {
@@ -151,7 +151,7 @@
             }
           },
           "422": {
-            "description": "Some fields are not valid.",
+            "description": "`invalid_request`: Some fields are not valid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -161,7 +161,7 @@
             }
           },
           "429": {
-            "description": "Too many attempts. The Retry-After header says how many seconds to wait.",
+            "description": "`too_many_attempts`: Too many attempts. The Retry-After header says how many seconds to wait.",
             "headers": {
               "Retry-After": {
                 "description": "In seconds.",
@@ -179,7 +179,7 @@
             }
           },
           "503": {
-            "description": "The email could not be sent. Nothing changed.",
+            "description": "`email_not_sent`: We could not send the email. Try again in a little while.",
             "content": {
               "application/json": {
                 "schema": {
@@ -221,7 +221,7 @@
             }
           },
           "400": {
-            "description": "The code is wrong, expired, or was tried too many times.",
+            "description": "`wrong_or_expired_code`: The code is wrong or no longer works. Check the numbers or ask for another.",
             "content": {
               "application/json": {
                 "schema": {
@@ -231,7 +231,7 @@
             }
           },
           "404": {
-            "description": "The sign-up does not exist, or is more than a day old.",
+            "description": "`sign_up_not_found`: This sign-up no longer works. Start again to get another code.",
             "content": {
               "application/json": {
                 "schema": {
@@ -241,7 +241,7 @@
             }
           },
           "409": {
-            "description": "The email address already has an account.",
+            "description": "`email_in_use`: This email already has an account.",
             "content": {
               "application/json": {
                 "schema": {
@@ -251,7 +251,7 @@
             }
           },
           "422": {
-            "description": "Some fields are not valid.",
+            "description": "`invalid_request`: Some fields are not valid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -261,7 +261,7 @@
             }
           },
           "429": {
-            "description": "Too many attempts. The Retry-After header says how many seconds to wait.",
+            "description": "`too_many_attempts`: Too many attempts. The Retry-After header says how many seconds to wait.",
             "headers": {
               "Retry-After": {
                 "description": "In seconds.",
@@ -305,7 +305,17 @@
             }
           },
           "401": {
-            "description": "The access token is missing or expired, or the device was signed out.",
+            "description": "`unauthorized`: Authentication is required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`pin_required`: Type the PIN to open this account.",
             "content": {
               "application/json": {
                 "schema": {
@@ -350,7 +360,7 @@
             }
           },
           "401": {
-            "description": "The email address or the password is wrong.",
+            "description": "`wrong_credentials`: The email or the password is wrong. Check both and try again.",
             "content": {
               "application/json": {
                 "schema": {
@@ -360,7 +370,7 @@
             }
           },
           "422": {
-            "description": "Some fields are not valid.",
+            "description": "`invalid_request`: Some fields are not valid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -370,7 +380,7 @@
             }
           },
           "429": {
-            "description": "Too many attempts. The Retry-After header says how many seconds to wait.",
+            "description": "`too_many_attempts`: Too many attempts. The Retry-After header says how many seconds to wait.",
             "headers": {
               "Retry-After": {
                 "description": "In seconds.",
@@ -401,7 +411,17 @@
             "description": "Successful Response"
           },
           "401": {
-            "description": "The access token is missing or expired, or the device was signed out.",
+            "description": "`unauthorized`: Authentication is required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`pin_required`: Type the PIN to open this account.",
             "content": {
               "application/json": {
                 "schema": {
@@ -424,7 +444,7 @@
           "Sessions"
         ],
         "summary": "Get a new access token",
-        "description": "Get a new access token, with the cookie that signing in left on this device.",
+        "description": "Get a new access token, with the cookie that signing in left on this device.\n\nWhen the account has a PIN on this device, it also takes the key it was opened with.",
         "operationId": "refresh_session",
         "parameters": [
           {
@@ -438,6 +458,23 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/RefreshRequest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Data"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -450,7 +487,17 @@
             }
           },
           "401": {
-            "description": "The device is signed out of the account.",
+            "description": "`session_ended`: This device is signed out of the account. Sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`pin_required`: Type the PIN to open this account.",
             "content": {
               "application/json": {
                 "schema": {
@@ -460,11 +507,216 @@
             }
           },
           "422": {
-            "description": "Some fields are not valid.",
+            "description": "`invalid_request`: Some fields are not valid.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sessions/{session_id}/open": {
+      "post": {
+        "tags": [
+          "Sessions"
+        ],
+        "summary": "Open an account that has a PIN",
+        "description": "Open an account signed in on this device, with its PIN or its password.\n\nIt stays open until it is closed, or for 5 minutes after the person last used it.",
+        "operationId": "open_session",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Session Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PinOrPasswordRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignedInResource"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "- `wrong_pin`: The PIN is wrong. Try again.\n- `pin_blocked`: The PIN was wrong too many times. Use the password of the account.\n- `wrong_password`: The password is wrong. Check it and try again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`session_ended`: This device is signed out of the account. Sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`invalid_request`: Some fields are not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`too_many_attempts`: Too many attempts. The Retry-After header says how many seconds to wait.",
+            "headers": {
+              "Retry-After": {
+                "description": "In seconds.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sessions/{session_id}/close": {
+      "post": {
+        "tags": [
+          "Sessions"
+        ],
+        "summary": "Close an account that has a PIN",
+        "description": "Ask for the PIN again, in every tab. The account stays signed in on this device.\n\nCall it when another account comes into use, and when the person stops using this one. It\nchanges nothing when the account has no PIN here, or is closed already.",
+        "operationId": "close_session",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "`session_ended`: This device is signed out of the account. Sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`invalid_request`: Some fields are not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sessions/current/activity": {
+      "post": {
+        "tags": [
+          "Sessions"
+        ],
+        "summary": "Say that the person is using the account",
+        "description": "Keep an account that has a PIN open for 5 more minutes.\n\nNo other request does it, because pages make requests on their own. Call it at most once a\nminute, and only when the person did something since the last time.",
+        "operationId": "report_activity",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "`unauthorized`: Authentication is required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`pin_required`: Type the PIN to open this account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "AccessToken": []
+          }
+        ]
+      }
+    },
+    "/sessions/on-this-device": {
+      "get": {
+        "tags": [
+          "Sessions"
+        ],
+        "summary": "List the accounts signed in on this device",
+        "description": "List the accounts that somebody holding this device can switch to, by its cookies.\n\nIt needs no access token and replaces no cookie. The cookies of sessions that ended go away.",
+        "operationId": "list_accounts_on_device",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AccountOnDeviceResource"
+                  },
+                  "type": "array",
+                  "title": "Response List Accounts On Device"
                 }
               }
             }
@@ -485,7 +737,17 @@
             "description": "Successful Response"
           },
           "401": {
-            "description": "The access token is missing or expired, or the device was signed out.",
+            "description": "`unauthorized`: Authentication is required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`pin_required`: Type the PIN to open this account.",
             "content": {
               "application/json": {
                 "schema": {
@@ -532,7 +794,17 @@
             "description": "Successful Response"
           },
           "401": {
-            "description": "The access token is missing or expired, or the device was signed out.",
+            "description": "`unauthorized`: Authentication is required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`pin_required`: Type the PIN to open this account.",
             "content": {
               "application/json": {
                 "schema": {
@@ -542,7 +814,7 @@
             }
           },
           "404": {
-            "description": "No such device is signed in to the account.",
+            "description": "`device_not_found`: This device is not signed in to the account.",
             "content": {
               "application/json": {
                 "schema": {
@@ -552,7 +824,7 @@
             }
           },
           "422": {
-            "description": "Some fields are not valid.",
+            "description": "`invalid_request`: Some fields are not valid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -562,6 +834,277 @@
             }
           }
         }
+      }
+    },
+    "/sessions/current/pin": {
+      "put": {
+        "tags": [
+          "PIN"
+        ],
+        "summary": "Change the PIN",
+        "description": "Change the PIN of the account in use, with the current one or the password.",
+        "operationId": "change_pin",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangePinRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "400": {
+            "description": "- `wrong_pin`: The PIN is wrong. Try again.\n- `pin_blocked`: The PIN was wrong too many times. Use the password of the account.\n- `wrong_password`: The password is wrong. Check it and try again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthorized`: Authentication is required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`pin_required`: Type the PIN to open this account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`no_pin`: This account has no PIN on this device.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`invalid_request`: Some fields are not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`too_many_attempts`: Too many attempts. The Retry-After header says how many seconds to wait.",
+            "headers": {
+              "Retry-After": {
+                "description": "In seconds.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "AccessToken": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "PIN"
+        ],
+        "summary": "Turn a PIN on",
+        "description": "Protect the account in use with a PIN, on this device and no other.\n\nThe account stays open with the key and the access token of the answer. The access tokens from\nbefore stop working.",
+        "operationId": "turn_on_pin",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewPinRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignedInResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthorized`: Authentication is required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`pin_required`: Type the PIN to open this account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`pin_already_on`: This account already has a PIN on this device.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`invalid_request`: Some fields are not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "AccessToken": []
+          }
+        ]
+      }
+    },
+    "/sessions/current/pin/turn-off": {
+      "post": {
+        "tags": [
+          "PIN"
+        ],
+        "summary": "Turn the PIN off",
+        "description": "Remove the PIN of the account in use, with the current one or the password.",
+        "operationId": "turn_off_pin",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PinOrPasswordRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "400": {
+            "description": "- `wrong_pin`: The PIN is wrong. Try again.\n- `pin_blocked`: The PIN was wrong too many times. Use the password of the account.\n- `wrong_password`: The password is wrong. Check it and try again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthorized`: Authentication is required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`pin_required`: Type the PIN to open this account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`no_pin`: This account has no PIN on this device.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "`invalid_request`: Some fields are not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "`too_many_attempts`: Too many attempts. The Retry-After header says how many seconds to wait.",
+            "headers": {
+              "Retry-After": {
+                "description": "In seconds.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "AccessToken": []
+          }
+        ]
       }
     },
     "/account": {
@@ -584,7 +1127,17 @@
             }
           },
           "401": {
-            "description": "The access token is missing or expired, or the device was signed out.",
+            "description": "`unauthorized`: Authentication is required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`pin_required`: Type the PIN to open this account.",
             "content": {
               "application/json": {
                 "schema": {
@@ -621,7 +1174,17 @@
             }
           },
           "401": {
-            "description": "The access token is missing or expired, or the device was signed out.",
+            "description": "`unauthorized`: Authentication is required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`pin_required`: Type the PIN to open this account.",
             "content": {
               "application/json": {
                 "schema": {
@@ -631,7 +1194,7 @@
             }
           },
           "409": {
-            "description": "The address is already confirmed, or the installation does not ask for it.",
+            "description": "- `email_already_confirmed`: The email address is already confirmed.\n- `email_confirmation_off`: This installation does not ask to confirm email addresses.",
             "content": {
               "application/json": {
                 "schema": {
@@ -641,7 +1204,7 @@
             }
           },
           "429": {
-            "description": "Too many attempts. The Retry-After header says how many seconds to wait.",
+            "description": "`too_many_attempts`: Too many attempts. The Retry-After header says how many seconds to wait.",
             "headers": {
               "Retry-After": {
                 "description": "In seconds.",
@@ -659,7 +1222,7 @@
             }
           },
           "503": {
-            "description": "The email could not be sent. Nothing changed.",
+            "description": "`email_not_sent`: We could not send the email. Try again in a little while.",
             "content": {
               "application/json": {
                 "schema": {
@@ -706,7 +1269,7 @@
             }
           },
           "400": {
-            "description": "The code is wrong, expired, or was tried too many times.",
+            "description": "`wrong_or_expired_code`: The code is wrong or no longer works. Check the numbers or ask for another.",
             "content": {
               "application/json": {
                 "schema": {
@@ -716,7 +1279,17 @@
             }
           },
           "401": {
-            "description": "The access token is missing or expired, or the device was signed out.",
+            "description": "`unauthorized`: Authentication is required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`pin_required`: Type the PIN to open this account.",
             "content": {
               "application/json": {
                 "schema": {
@@ -726,7 +1299,7 @@
             }
           },
           "409": {
-            "description": "The address is already confirmed, or the installation does not ask for it.",
+            "description": "- `email_already_confirmed`: The email address is already confirmed.\n- `email_confirmation_off`: This installation does not ask to confirm email addresses.",
             "content": {
               "application/json": {
                 "schema": {
@@ -736,7 +1309,7 @@
             }
           },
           "422": {
-            "description": "Some fields are not valid.",
+            "description": "`invalid_request`: Some fields are not valid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -746,7 +1319,7 @@
             }
           },
           "429": {
-            "description": "Too many attempts. The Retry-After header says how many seconds to wait.",
+            "description": "`too_many_attempts`: Too many attempts. The Retry-After header says how many seconds to wait.",
             "headers": {
               "Retry-After": {
                 "description": "In seconds.",
@@ -813,7 +1386,7 @@
             }
           },
           "503": {
-            "description": "The API cannot reach its database.",
+            "description": "`service_unavailable`: The database is not reachable.",
             "content": {
               "application/json": {
                 "schema": {
@@ -828,6 +1401,49 @@
   },
   "components": {
     "schemas": {
+      "AccountOnDeviceResource": {
+        "properties": {
+          "session_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Session Id",
+            "description": "What to refresh or open, to put the account in use."
+          },
+          "account_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Account Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "email": {
+            "type": "string",
+            "title": "Email"
+          },
+          "has_pin": {
+            "type": "boolean",
+            "title": "Has Pin"
+          },
+          "is_open": {
+            "type": "boolean",
+            "title": "Is Open",
+            "description": "False when only the PIN or the password opens the account. True does not mean that this tab can use it: when the account has a PIN, refreshing needs the key."
+          }
+        },
+        "type": "object",
+        "required": [
+          "session_id",
+          "account_id",
+          "name",
+          "email",
+          "has_pin",
+          "is_open"
+        ],
+        "title": "AccountOnDeviceResource",
+        "description": "An account signed in on this device, for whoever chooses which one to use."
+      },
       "AccountResource": {
         "properties": {
           "id": {
@@ -858,6 +1474,48 @@
         ],
         "title": "AccountResource",
         "description": "The account in use, as its holder sees it."
+      },
+      "ChangePinRequest": {
+        "properties": {
+          "pin": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9]{4}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pin",
+            "description": "The current one."
+          },
+          "password": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 256,
+                "format": "password",
+                "writeOnly": true
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Password"
+          },
+          "new_pin": {
+            "type": "string",
+            "pattern": "^[0-9]{4}$",
+            "title": "New Pin"
+          }
+        },
+        "type": "object",
+        "required": [
+          "new_pin"
+        ],
+        "title": "ChangePinRequest",
+        "description": "The new PIN, with the current one or the password."
       },
       "CodeRequest": {
         "properties": {
@@ -1016,6 +1674,20 @@
         ],
         "title": "NewCodeRequest"
       },
+      "NewPinRequest": {
+        "properties": {
+          "pin": {
+            "type": "string",
+            "pattern": "^[0-9]{4}$",
+            "title": "Pin"
+          }
+        },
+        "type": "object",
+        "required": [
+          "pin"
+        ],
+        "title": "NewPinRequest"
+      },
       "PendingSignUpResource": {
         "properties": {
           "email": {
@@ -1048,6 +1720,60 @@
         ],
         "title": "PendingSignUpResource",
         "description": "A sign-up that waits for its confirmation code. There is no account yet."
+      },
+      "PinOrPasswordRequest": {
+        "properties": {
+          "pin": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9]{4}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pin"
+          },
+          "password": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 256,
+                "format": "password",
+                "writeOnly": true
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Password"
+          }
+        },
+        "type": "object",
+        "title": "PinOrPasswordRequest",
+        "description": "What shows that it is the holder of the account: the PIN or the password, never both."
+      },
+      "RefreshRequest": {
+        "properties": {
+          "pin_key": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64,
+                "format": "password",
+                "writeOnly": true
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pin Key",
+            "description": "The one the account was opened with, when it has a PIN on this device."
+          }
+        },
+        "type": "object",
+        "title": "RefreshRequest"
       },
       "SentCodeResource": {
         "properties": {
@@ -1150,6 +1876,18 @@
           },
           "account": {
             "$ref": "#/components/schemas/AccountResource"
+          },
+          "pin_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pin Key",
+            "description": "Only when the account has a PIN on this device. Send it to refresh, and forget it when the tab closes, so that Homehood asks for the PIN when it is opened."
           }
         },
         "type": "object",
@@ -1177,7 +1915,11 @@
     },
     {
       "name": "Sessions",
-      "description": "Sign in and out, and manage the devices signed in."
+      "description": "Sign in and out, switch accounts, and manage the devices signed in."
+    },
+    {
+      "name": "PIN",
+      "description": "Protect the account in use with a PIN, on this device."
     },
     {
       "name": "Account",

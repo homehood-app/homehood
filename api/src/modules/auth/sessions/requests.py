@@ -1,11 +1,16 @@
-from typing import Annotated
-
 from pydantic import BaseModel, Field, SecretStr
 
-from src.modules.accounts.fields import PASSWORD_MAX_LENGTH, Email
+from src.modules.accounts.fields import Email, Password
 
 
 class SignInRequest(BaseModel):
     email: Email
-    # Its length is not checked against the rules of a new one: a short one is just wrong.
-    password: Annotated[SecretStr, Field(max_length=PASSWORD_MAX_LENGTH)]
+    password: Password
+
+
+class RefreshRequest(BaseModel):
+    pin_key: SecretStr | None = Field(
+        default=None,
+        max_length=64,
+        description="The one the account was opened with, when it has a PIN on this device.",
+    )

@@ -7,6 +7,12 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
+msgid "The PIN is wrong. Try again."
+msgstr "O PIN está errado. Tente de novo."
+
+msgid "The PIN was wrong too many times. Use the password of the account."
+msgstr "Foram muitos PINs errados. Use a senha da conta."
+
 msgid ""
 "The code is wrong or no longer works. Check the numbers or ask for "
 "another."
@@ -17,6 +23,15 @@ msgstr "Esse e-mail já está confirmado."
 
 msgid "The email or the password is wrong. Check both and try again."
 msgstr "O e-mail ou a senha está errado. Confira os dois e tente de novo."
+
+msgid "The password is wrong. Check it and try again."
+msgstr "A senha está errada. Confira e tente de novo."
+
+msgid "This account already has a PIN on this device."
+msgstr "Esta conta já tem um PIN neste aparelho."
+
+msgid "This account has no PIN on this device."
+msgstr "Esta conta não tem PIN neste aparelho."
 
 msgid "This device is not signed in to the account."
 msgstr "Esse aparelho não está conectado à conta."
@@ -29,6 +44,9 @@ msgstr "Esta instalação não pede para confirmar o e-mail."
 
 msgid "This sign-up no longer works. Start again to get another code."
 msgstr "Esse cadastro não vale mais. Comece de novo para receber outro código."
+
+msgid "Type the PIN to open this account."
+msgstr "Digite o PIN para abrir esta conta."
 
 msgid "Your Homehood confirmation code"
 msgstr "Seu código de confirmação do Homehood"

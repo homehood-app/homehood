@@ -1,15 +1,16 @@
 import {
-  faCheck,
   faChevronRight,
   faChevronUp,
   faGear,
   faLanguage,
+  faLock,
+  faRightLeft,
   faRightFromBracket,
   type IconDefinition,
 } from '@fortawesome/free-solid-svg-icons'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { useRef, type ReactNode } from 'react'
+import { useRef, useState, type ComponentProps, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Avatar } from '@/components/Avatar'
 import { ErrorAlert } from '@/components/ErrorAlert'
@@ -29,7 +30,10 @@ import { LANGUAGE_NAMES, type Language } from '@/i18n'
 import { Skeleton, SkeletonLine } from '@/components/ui/skeleton'
 import { useHasSidebar } from '@/lib/use-media-query'
 import { accountQuery } from '@/modules/accounts/queries'
+import { PinDialog, type PinAction } from '@/modules/auth/pin-setup/PinDialog'
+import { leaveAccount } from '@/modules/auth/sessions/close-account'
 import { useSignOut } from '@/modules/auth/sessions/queries'
+import { useOpenSession } from '@/session/store'
 import { THEME_ICONS } from '@/theme/icons'
 import { useTheme } from '@/theme/theme'
 
@@ -39,6 +43,9 @@ export function UserMenu({ onNavigate }: { onNavigate?: () => void }) {
   const theme = useTheme()
   const { data: account, isPending } = useQuery(accountQuery)
   const signOut = useSignOut()
+  const hasPin = useOpenSession()?.hasPin ?? false
+  const [pinAction, setPinAction] = useState<PinAction>()
+  const button = useRef<HTMLButtonElement>(null)
   const hasSidebar = useHasSidebar()
   const hasNavigated = useRef(false)
 
@@ -56,6 +63,7 @@ export function UserMenu({ onNavigate }: { onNavigate?: () => void }) {
         }}
       >
         <DropdownMenuTrigger
+          ref={button}
           aria-busy={isPending || undefined}
           className="flex min-h-14 w-full items-center gap-2.5 rounded-md px-3 py-2 text-left text-[13px] leading-[1.35] hover:bg-sidebar-active focus-visible:outline-sidebar-foreground data-[state=open]:bg-sidebar-active"
         >
@@ -94,32 +102,30 @@ export function UserMenu({ onNavigate }: { onNavigate?: () => void }) {
           onCloseAutoFocus={(event) => hasNavigated.current && event.preventDefault()}
         >
           {isPending && (
-            <>
-              <div className="flex min-h-11 items-center gap-3 px-3 py-1.5" aria-busy="true">
-                <Skeleton className="size-7 rounded-full" />
-                <div className="min-w-0 flex-1">
-                  <SkeletonLine className="w-28" />
-                  <div className="text-[13px]">
-                    <SkeletonLine className="w-40" />
-                  </div>
+            <div className="flex min-h-11 items-center gap-3 px-3 py-1.5" aria-busy="true">
+              <Skeleton className="size-7 rounded-full" />
+              <div className="min-w-0 flex-1">
+                <SkeletonLine className="w-28" />
+                <div className="text-[13px]">
+                  <SkeletonLine className="w-40" />
                 </div>
               </div>
-              <DropdownMenuSeparator />
-            </>
+            </div>
           )}
           {account && (
-            <>
-              <div className="flex min-h-11 items-center gap-3 px-3 py-1.5">
-                <Avatar name={account.name} size="sm" />
-                <div className="min-w-0 flex-1 wrap-anywhere">
-                  <p className="font-medium">{account.name}</p>
-                  <p className="text-[13px] text-muted-foreground">{account.email}</p>
-                </div>
-                <Icon icon={faCheck} className="size-3.5 text-primary" />
-              </div>
-              <DropdownMenuSeparator />
-            </>
+            <div className="flex min-h-11 items-center gap-3 px-3 py-1.5">
+              <Avatar name={account.name} size="sm" />
+              <span className="min-w-0 flex-1 wrap-anywhere">
+                <span className="block font-medium">{account.name}</span>
+                <span className="block text-[13px] text-muted-foreground">{account.email}</span>
+              </span>
+            </div>
           )}
+          <DropdownMenuItem onSelect={leaveAccount}>
+            <ItemIcon icon={faRightLeft} />
+            {t('openAccount.switch')}
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
           <DropdownMenuItem asChild>
             <Link
               to="/account"
@@ -132,20 +138,34 @@ export function UserMenu({ onNavigate }: { onNavigate?: () => void }) {
               {t('userMenu.settings')}
             </Link>
           </DropdownMenuItem>
-          <PreferenceMenu
+          {hasPin ? (
+            <SettingMenu icon={faLock} label={t('userMenu.pin')} current={t('userMenu.pinOn')}>
+              <DropdownMenuItem onSelect={() => setPinAction('change')}>
+                {t('pin.change')}
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => setPinAction('turn-off')}>
+                {t('pin.turnOff')}
+              </DropdownMenuItem>
+            </SettingMenu>
+          ) : (
+            <DropdownMenuItem onSelect={() => setPinAction('create')}>
+              <SettingRow icon={faLock} label={t('userMenu.pin')} current={t('userMenu.pinOff')} />
+            </DropdownMenuItem>
+          )}
+          <SettingMenu
             icon={faLanguage}
             label={t('preferences.language')}
             current={LANGUAGE_NAMES[i18n.language as Language]}
           >
             <LanguageOptions />
-          </PreferenceMenu>
-          <PreferenceMenu
+          </SettingMenu>
+          <SettingMenu
             icon={THEME_ICONS[theme]}
             label={t('preferences.theme')}
             current={t(`preferences.themes.${theme}`)}
           >
             <ThemeOptions />
-          </PreferenceMenu>
+          </SettingMenu>
           <DropdownMenuSeparator />
           <DropdownMenuItem onSelect={() => signOut.mutate()}>
             <ItemIcon icon={faRightFromBracket} />
@@ -153,6 +173,15 @@ export function UserMenu({ onNavigate }: { onNavigate?: () => void }) {
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
+      <PinDialog
+        action={pinAction}
+        onClose={() => setPinAction(undefined)}
+        // The row of the menu that opened it is gone.
+        onCloseAutoFocus={(event) => {
+          event.preventDefault()
+          button.current?.focus()
+        }}
+      />
     </>
   )
 }
@@ -166,26 +195,36 @@ function ItemIcon({ icon }: { icon: IconDefinition }) {
   )
 }
 
-/** A preference with its current choice, which opens the list of the others. */
-function PreferenceMenu({
+/** A setting with its current choice. */
+function SettingRow({
   icon,
   label,
   current,
-  children,
 }: {
   icon: IconDefinition
   label: string
   current: string
-  children: ReactNode
 }) {
+  return (
+    <>
+      <ItemIcon icon={icon} />
+      <span className="flex-1">{label}</span>
+      <span className="font-normal text-muted-foreground">{current}</span>
+      <Icon icon={faChevronRight} className="size-3 text-muted-foreground" />
+    </>
+  )
+}
+
+/** A setting that opens the list of what it can be. */
+function SettingMenu({
+  children,
+  ...setting
+}: ComponentProps<typeof SettingRow> & { children: ReactNode }) {
   const hasSidebar = useHasSidebar()
   return (
     <DropdownMenuSub>
       <DropdownMenuSubTrigger>
-        <ItemIcon icon={icon} />
-        <span className="flex-1">{label}</span>
-        <span className="font-normal text-muted-foreground">{current}</span>
-        <Icon icon={faChevronRight} className="size-3 text-muted-foreground" />
+        <SettingRow {...setting} />
       </DropdownMenuSubTrigger>
       {/* On a phone there is no room beside the menu, so it goes over it. */}
       <DropdownMenuSubContent className="w-50" sideOffset={hasSidebar ? 12 : -200}>

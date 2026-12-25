@@ -13,6 +13,7 @@ from src.core.i18n.catalogs import load_catalogs
 from src.core.logging import setup_logging
 from src.modules.accounts.router import router as accounts_router
 from src.modules.auth.email_confirmation.router import router as email_confirmation_router
+from src.modules.auth.pins.router import router as pins_router
 from src.modules.auth.sessions.router import router as sessions_router
 from src.modules.auth.sign_up.router import router as sign_up_router
 from src.modules.health.router import router as health_router
@@ -28,7 +29,11 @@ Portuguese (`pt`). Without it, or with others, they are in English.
 # The groups of the contract, one per router, in the order the docs show them.
 TAGS = [
     {"name": "Sign-up", "description": "Create an account and confirm its email address."},
-    {"name": "Sessions", "description": "Sign in and out, and manage the devices signed in."},
+    {
+        "name": "Sessions",
+        "description": "Sign in and out, switch accounts, and manage the devices signed in.",
+    },
+    {"name": "PIN", "description": "Protect the account in use with a PIN, on this device."},
     {"name": "Account", "description": "The account in use."},
     {
         "name": "Email confirmation",
@@ -65,6 +70,7 @@ def create_app() -> FastAPI:
 
     app.include_router(sign_up_router)
     app.include_router(sessions_router)
+    app.include_router(pins_router)
     app.include_router(accounts_router)
     app.include_router(email_confirmation_router)
     app.include_router(health_router)

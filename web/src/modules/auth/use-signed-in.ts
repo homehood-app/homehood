@@ -4,7 +4,10 @@ import { accountQuery } from '@/modules/accounts/queries'
 import { waitingSignUp } from '@/modules/auth/sign-up/waiting-sign-up'
 import { startSession } from '@/session/store'
 
-/** What happens when the API signs this device in: the router then leaves the signed-out pages. */
+/**
+ * Puts in use the account that the API answered with, because somebody signed in to it or picked it
+ * from the ones of the device. The router then leaves the page that led to it.
+ */
 export function useSignedIn() {
   const queryClient = useQueryClient()
   return (signedIn: components['schemas']['SignedInResource']) => {

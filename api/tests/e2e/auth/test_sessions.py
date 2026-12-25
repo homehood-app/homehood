@@ -17,11 +17,13 @@ from tests.e2e.conftest import NewDevice
 from tests.e2e.helpers import (
     EMAIL,
     bearer,
+    close_account,
     error_code,
     get_account,
     refresh,
     sign_in,
     sign_up,
+    sign_up_with_pin,
 )
 
 
@@ -381,6 +383,81 @@ async def test_the_devices_of_somebody_else_cannot_be_signed_out(
     assert (await get_account(other_device, eva)).status_code == 200
 
 
+# --- The accounts on the device ---
+
+
+async def test_the_accounts_on_a_device_are_listed(
+    client: AsyncClient, new_device: NewDevice
+) -> None:
+    ana = (await sign_up(client)).json()
+    eva = await sign_up_with_pin(client, name="Eva", email="eva@example.com")
+    bia = await sign_up_with_pin(client, name="Bia", email="bia@example.com")
+    await close_account(client, bia)
+    await sign_up(new_device(), name="Léo", email="leo@example.com")
+    before = dict(client.cookies)
+
+    response = await client.get("/sessions/on-this-device")
+
+    assert response.status_code == 200
+    expected = [
+        (ana, "Ana", "ana@example.com", False, True),
+        (eva, "Eva", "eva@example.com", True, True),
+        (bia, "Bia", "bia@example.com", True, False),
+    ]
+    assert response.json() == [
+        {
+            "session_id": signed_in["session_id"],
+            "account_id": signed_in["account"]["id"],
+            "name": name,
+            "email": email,
+            "has_pin": has_pin,
+            "is_open": is_open,
+        }
+        for signed_in, name, email, has_pin, is_open in expected
+    ]
+    # Nothing was replaced or erased, and no proxy may keep the answer.
+    assert "set-cookie" not in response.headers
+    assert dict(client.cookies) == before
+    assert response.headers["cache-control"] == "no-store"
+
+
+async def test_listing_the_accounts_erases_the_cookies_of_sessions_that_ended(
+    client: AsyncClient, new_device: NewDevice
+) -> None:
+    ana = (await sign_up(client)).json()
+    eva = (await sign_up(client, name="Eva", email="eva@example.com")).json()
+    phone = new_device()
+    on_phone = (await sign_in(phone)).json()
+    await phone.delete(f"/sessions/{ana['session_id']}", headers=bearer(on_phone))
+
+    response = await client.get("/sessions/on-this-device")
+
+    assert [account["name"] for account in response.json()] == ["Eva"]
+    assert list(client.cookies) == [cookie_name(eva)]
+
+
+async def test_a_session_is_not_listed_for_whoever_only_knows_its_id(
+    client: AsyncClient, new_device: NewDevice
+) -> None:
+    ana = (await sign_up(client)).json()
+
+    response = await new_device().get(
+        "/sessions/on-this-device", headers={"Cookie": f"{cookie_name(ana)}=guess"}
+    )
+
+    assert response.json() == []
+    # Not erased: another tab may have just replaced the token. Refreshing decides.
+    assert "set-cookie" not in response.headers
+    assert (await refresh(client, ana)).status_code == 200
+
+
+async def test_a_device_without_accounts_lists_none(client: AsyncClient) -> None:
+    response = await client.get("/sessions/on-this-device")
+
+    assert response.status_code == 200
+    assert response.json() == []
+
+
 @pytest.mark.parametrize(
     ("method", "path"),
     [
@@ -389,6 +466,10 @@ async def test_the_devices_of_somebody_else_cannot_be_signed_out(
         ("DELETE", "/sessions"),
         ("DELETE", "/sessions/current"),
         ("DELETE", "/sessions/0198c0de-0000-7000-8000-000000000000"),
+        ("POST", "/sessions/current/activity"),
+        ("POST", "/sessions/current/pin"),
+        ("PUT", "/sessions/current/pin"),
+        ("POST", "/sessions/current/pin/turn-off"),
         ("POST", "/account/email-confirmation/code"),
         ("POST", "/account/email-confirmation"),
     ],
@@ -399,6 +480,18 @@ async def test_the_cookie_alone_opens_no_route(client: AsyncClient, method: str,
     response = await client.request(method, path, json={"code": "123456"})
 
     assert response.status_code == 401
+
+
+async def test_a_form_from_another_site_cannot_open_an_account(client: AsyncClient) -> None:
+    ana = await sign_up_with_pin(client)
+
+    response = await client.post(
+        f"/sessions/{ana['session_id']}/open",
+        content='{"pin": "2580"}',
+        headers={"Content-Type": "text/plain"},
+    )
+
+    assert response.status_code == 422
 
 
 async def test_a_form_from_another_site_cannot_sign_in(client: AsyncClient) -> None:

@@ -18,17 +18,22 @@ ACCESS_TOKEN_ALGORITHM = "HS256"
 class AccessToken:
     account_id: UUID
     session_id: UUID
+    # When the account has a PIN on the device: the opening the token belongs to, and ends with.
+    opening_id: UUID | None = None
 
 
 def create_access_token(token: AccessToken) -> str:
     now = datetime.now(UTC)
+    claims = {
+        "sub": str(token.account_id),
+        "sid": str(token.session_id),
+        "iat": now,
+        "exp": now + ACCESS_TOKEN_LIFETIME,
+    }
+    if token.opening_id is not None:
+        claims["opening"] = str(token.opening_id)
     return jwt.encode(
-        {
-            "sub": str(token.account_id),
-            "sid": str(token.session_id),
-            "iat": now,
-            "exp": now + ACCESS_TOKEN_LIFETIME,
-        },
+        claims,
         settings.auth_secret.get_secret_value(),
         algorithm=ACCESS_TOKEN_ALGORITHM,
     )
@@ -43,7 +48,12 @@ def read_access_token(encoded: str) -> AccessToken | None:
             algorithms=[ACCESS_TOKEN_ALGORITHM],
             options={"require": ["sub", "sid", "iat", "exp"]},
         )
-        return AccessToken(account_id=UUID(claims["sub"]), session_id=UUID(claims["sid"]))
+        opening = claims.get("opening")
+        return AccessToken(
+            account_id=UUID(claims["sub"]),
+            session_id=UUID(claims["sid"]),
+            opening_id=UUID(opening) if opening else None,
+        )
     except jwt.InvalidTokenError, ValueError:
         return None
 

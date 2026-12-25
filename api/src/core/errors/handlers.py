@@ -11,6 +11,7 @@ from starlette.exceptions import HTTPException
 from src.core.errors.exceptions import (
     AppError,
     BadRequestError,
+    InvalidRequestError,
     MethodNotAllowedError,
     NotFoundError,
 )
@@ -20,8 +21,6 @@ from src.core.i18n.texts import Text, _, ngettext
 from src.core.logging import get_logger
 
 logger = get_logger(__name__)
-
-INVALID_REQUEST = _("Some fields are not valid.")
 
 
 def _describe_invalid(kind: str, context: Mapping[str, Any]) -> Text:
@@ -98,9 +97,9 @@ async def _validation_error_handler(request: Request, exc: Exception) -> JSONRes
     ]
     return _respond(
         request,
-        status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-        code="invalid_request",
-        message=INVALID_REQUEST,
+        status_code=InvalidRequestError.status_code,
+        code=InvalidRequestError.code,
+        message=InvalidRequestError.message,
         details=details,
     )
 

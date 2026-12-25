@@ -1,7 +1,8 @@
-from fastapi import APIRouter, status
+from fastapi import APIRouter
 
-from src.core.errors.resources import ErrorResource
+from src.core.errors.contract import errors
 from src.modules.health.dependencies import HealthServiceDep
+from src.modules.health.exceptions import DatabaseUnavailableError
 from src.modules.health.resources import HealthResource
 
 router = APIRouter(prefix="/health", tags=["Health"])
@@ -16,12 +17,7 @@ async def get_health() -> HealthResource:
 @router.get(
     "/ready",
     summary="Check that the API can serve requests",
-    responses={
-        status.HTTP_503_SERVICE_UNAVAILABLE: {
-            "model": ErrorResource,
-            "description": "The API cannot reach its database.",
-        }
-    },
+    responses=errors(DatabaseUnavailableError),
 )
 async def get_readiness(service: HealthServiceDep) -> HealthResource:
     """Report that the API is ready to serve requests: it is up and reaches its database."""

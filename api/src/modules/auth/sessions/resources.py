@@ -4,10 +4,14 @@ from uuid import UUID
 
 from pydantic import BaseModel, Field
 
-from src.core.security.tokens import ACCESS_TOKEN_LIFETIME, AccessToken, create_access_token
 from src.modules.accounts.resources import AccountResource
 from src.modules.auth.sessions.entities import DeviceSession
-from src.modules.auth.sessions.service import OpenedSession
+from src.modules.auth.sessions.service import AccountOnDevice, OpenedSession
+from src.modules.auth.sessions.tokens import (
+    ACCESS_TOKEN_LIFETIME,
+    AccessToken,
+    create_access_token,
+)
 
 
 class SignedInResource(BaseModel):
@@ -18,14 +22,22 @@ class SignedInResource(BaseModel):
     access_token: str
     access_token_expires_in: int = Field(description="In seconds.")
     account: AccountResource
+    pin_key: str | None = Field(
+        default=None,
+        description="Only when the account has a PIN on this device. Send it to refresh, and "
+        "forget it when the tab closes, so that Homehood asks for the PIN when it is opened.",
+    )
 
     @classmethod
     def of(cls, opened: OpenedSession) -> Self:
+        opening = opened.opening
+        token = AccessToken(opened.account.id, opened.session.id, opening.id if opening else None)
         return cls(
             session_id=opened.session.id,
-            access_token=create_access_token(AccessToken(opened.account.id, opened.session.id)),
+            access_token=create_access_token(token),
             access_token_expires_in=int(ACCESS_TOKEN_LIFETIME.total_seconds()),
             account=AccountResource.of(opened.account),
+            pin_key=opening.key if opening else None,
         )
 
 
@@ -46,4 +58,29 @@ class DeviceResource(BaseModel):
             signed_in_at=session.created_at,
             last_used_at=session.last_used_at,
             is_current=session.id == current_id,
+        )
+
+
+class AccountOnDeviceResource(BaseModel):
+    """An account signed in on this device, for whoever chooses which one to use."""
+
+    session_id: UUID = Field(description="What to refresh or open, to put the account in use.")
+    account_id: UUID
+    name: str
+    email: str
+    has_pin: bool
+    is_open: bool = Field(
+        description="False when only the PIN or the password opens the account. True does not "
+        "mean that this tab can use it: when the account has a PIN, refreshing needs the key."
+    )
+
+    @classmethod
+    def of(cls, on_device: AccountOnDevice) -> Self:
+        return cls(
+            session_id=on_device.session.id,
+            account_id=on_device.account.id,
+            name=on_device.account.name,
+            email=on_device.account.email,
+            has_pin=on_device.pin is not None,
+            is_open=on_device.is_open,
         )

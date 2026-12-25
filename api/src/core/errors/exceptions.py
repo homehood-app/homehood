@@ -1,4 +1,5 @@
-from typing import Any
+from collections.abc import Mapping
+from typing import Any, ClassVar
 
 from fastapi import status
 
@@ -11,6 +12,10 @@ class AppError(Exception):
     status_code: int = status.HTTP_500_INTERNAL_SERVER_ERROR
     code: str = "internal_error"
     message: Text = _("Something went wrong on our side. Try again in a little while.")
+    # For the contract, when the message is only known once the error happens.
+    description: str | None = None
+    # What the contract says about the headers it adds to the answer, as OpenAPI describes them.
+    described_headers: ClassVar[Mapping[str, Any]] = {}
 
     def __init__(self, *, details: Any = None) -> None:
         self.details = details
@@ -22,6 +27,14 @@ class BadRequestError(AppError):
     status_code = status.HTTP_400_BAD_REQUEST
     code = "bad_request"
     message = _("The request is invalid.")
+
+
+class InvalidRequestError(AppError):
+    """What the framework finds wrong in a request. The handler answers it: nobody raises it."""
+
+    status_code = status.HTTP_422_UNPROCESSABLE_CONTENT
+    code = "invalid_request"
+    message = _("Some fields are not valid.")
 
 
 class UnauthorizedError(AppError):

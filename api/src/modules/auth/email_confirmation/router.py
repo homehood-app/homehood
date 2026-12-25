@@ -1,26 +1,31 @@
 from fastapi import APIRouter
 
-from src.core.errors.contract import EMAIL_NOT_SENT, INVALID, SIGNED_OUT, TOO_MANY, errors
+from src.core.errors.contract import errors
+from src.core.errors.exceptions import InvalidRequestError
 from src.core.i18n.language import LanguageDep
 from src.core.network import NetworkDep
+from src.integrations.email.exceptions import EmailNotSentError
 from src.modules.accounts.resources import AccountResource
-from src.modules.auth.confirmation_codes.exceptions import WRONG_CODE
+from src.modules.auth.confirmation_codes.exceptions import WrongCodeError
 from src.modules.auth.confirmation_codes.requests import CodeRequest
 from src.modules.auth.email_confirmation.dependencies import EmailConfirmationServiceDep
+from src.modules.auth.email_confirmation.exceptions import (
+    EmailAlreadyConfirmedError,
+    EmailConfirmationOffError,
+)
 from src.modules.auth.email_confirmation.resources import SentCodeResource
-from src.modules.auth.sessions.dependencies import CurrentAccountDep
+from src.modules.auth.sessions.dependencies import ACCOUNT_IN_USE, CurrentAccountDep
+from src.modules.rate_limits.exceptions import TooManyAttemptsError
 
 router = APIRouter(prefix="/account/email-confirmation", tags=["Email confirmation"])
 
-NOTHING_TO_CONFIRM = {
-    409: "The address is already confirmed, or the installation does not ask for it."
-}
+NOTHING_TO_CONFIRM = (EmailAlreadyConfirmedError, EmailConfirmationOffError)
 
 
 @router.post(
     "/code",
     summary="Send a code to the account's address",
-    responses=errors(SIGNED_OUT | NOTHING_TO_CONFIRM | TOO_MANY | EMAIL_NOT_SENT),
+    responses=errors(*ACCOUNT_IN_USE, *NOTHING_TO_CONFIRM, TooManyAttemptsError, EmailNotSentError),
 )
 async def send_email_confirmation_code(
     account: CurrentAccountDep,
@@ -35,7 +40,13 @@ async def send_email_confirmation_code(
 @router.post(
     "",
     summary="Confirm the account's address",
-    responses=errors(WRONG_CODE | SIGNED_OUT | NOTHING_TO_CONFIRM | INVALID | TOO_MANY),
+    responses=errors(
+        WrongCodeError,
+        *ACCOUNT_IN_USE,
+        *NOTHING_TO_CONFIRM,
+        InvalidRequestError,
+        TooManyAttemptsError,
+    ),
 )
 async def confirm_email(
     data: CodeRequest,

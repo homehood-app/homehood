@@ -13,6 +13,7 @@ import { TopBar } from '@/layout/TopBar'
 import { useNow } from '@/lib/use-now'
 import { accountQuery } from '@/modules/accounts/queries'
 import { ConfirmEmailNotice } from '@/modules/auth/email-confirmation/ConfirmEmailNotice'
+import { SharedDeviceNotice } from '@/modules/auth/pin-setup/SharedDeviceNotice'
 import { describeToday, greetingAt } from './greeting'
 
 export function HomePage() {
@@ -48,6 +49,7 @@ export function HomePage() {
         {account ? (
           <>
             {account.needs_email_confirmation && <ConfirmEmailNotice email={account.email} />}
+            <SharedDeviceNotice />
             <Card className="flex flex-col items-center gap-3 py-10 text-center">
               <IconChip icon={faHouse} size="lg" />
               <h2 className="text-xl font-semibold">{t('home.emptyTitle')}</h2>

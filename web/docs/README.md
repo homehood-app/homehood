@@ -16,3 +16,4 @@ How the Homehood web app is built. For the repository as a whole, see the [root 
 - [0007. Translate with i18next](decisions/0007-translate-with-i18next.md)
 - [0008. Keep the access token in memory](decisions/0008-keep-the-access-token-in-memory.md)
 - [0009. Organize the modules by subject](decisions/0009-organize-the-modules-by-subject.md)
+- [0010. Keep the key of a PIN in the tab](decisions/0010-keep-the-pin-key-in-the-tab.md)

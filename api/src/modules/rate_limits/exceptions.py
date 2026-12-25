@@ -1,5 +1,6 @@
 import math
 from datetime import timedelta
+from typing import ClassVar
 
 from fastapi import status
 
@@ -10,6 +11,10 @@ from src.core.i18n.texts import Text, ngettext
 class TooManyAttemptsError(AppError):
     status_code = status.HTTP_429_TOO_MANY_REQUESTS
     code = "too_many_attempts"
+    description = "Too many attempts. The Retry-After header says how many seconds to wait."
+    described_headers: ClassVar = {
+        "Retry-After": {"description": "In seconds.", "schema": {"type": "integer"}}
+    }
 
     def __init__(self, wait: timedelta) -> None:
         super().__init__()

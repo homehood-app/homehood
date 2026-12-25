@@ -15,7 +15,7 @@ web/
 │   │   ├── client.ts      # the typed API client
 │   │   ├── errors.ts      # what the API answers when something fails
 │   │   └── schema.d.ts    # API types, generated from api/openapi.json
-│   ├── session/           # the accounts signed in on this device, and their access tokens
+│   ├── session/           # the accounts signed in on this device, their access tokens and PIN keys
 │   ├── theme/
 │   ├── i18n/              # the texts, one file for each language
 │   ├── modules/           # the pages, one folder for each part of the product
@@ -23,6 +23,8 @@ web/
 │   │   ├── auth/          # a module with several subjects
 │   │   │   ├── confirmation-codes/
 │   │   │   ├── email-confirmation/
+│   │   │   ├── pin-setup/
+│   │   │   ├── pins/
 │   │   │   ├── sessions/
 │   │   │   └── sign-up/
 │   │   └── home/
@@ -46,14 +48,16 @@ web/
 
 A **subject** is one thing the app takes care of, such as signing up. It is one folder, with [the same name here and in the API](decisions/0009-organize-the-modules-by-subject.md): `auth/sign_up` there is `auth/sign-up` here. A module with one subject is that folder. A module with several holds one folder for each, and at its top only what they share, such as `WelcomeTitle`.
 
-| Subject                   | What it takes care of                                                             |
-| ------------------------- | --------------------------------------------------------------------------------- |
-| `accounts`                | The account in use, what its fields accept, and the page Your account             |
-| `auth/sign-up`            | Signing up and its code, until there is an account                                |
-| `auth/sessions`           | Signing in and out, and the devices signed in                                     |
-| `auth/confirmation-codes` | Typing a code, for whoever needs one                                              |
-| `auth/email-confirmation` | Confirming the address of an account that already exists, and the notice about it |
-| `home`                    | The home page                                                                     |
+| Subject                   | What it takes care of                                                                                                 |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `accounts`                | The account in use, what its fields accept, and the page Your account                                                 |
+| `auth/sign-up`            | Signing up and its code, until there is an account                                                                    |
+| `auth/sessions`           | Signing in and out, the devices signed in, switching accounts, opening one that has a PIN, and closing it without use |
+| `auth/pins`               | Typing a PIN, or the password in its place, for `sessions` and `pin-setup`                                            |
+| `auth/pin-setup`          | Creating a PIN, changing it and turning it off, and the notice that recommends one                                    |
+| `auth/confirmation-codes` | Typing a code, for whoever needs one                                                                                  |
+| `auth/email-confirmation` | Confirming the address of an account that already exists, and the notice about it                                     |
+| `home`                    | The home page                                                                                                         |
 
 Every subject uses the same names, and has only the files it needs:
 
@@ -79,10 +83,15 @@ A subject may use the queries, the fields and the components of another one. Wha
 
 `src/router.tsx` holds [every route](decisions/0003-route-with-tanstack-router.md), under one of two groups:
 
-- **`guest`**: signing in and signing up. Somebody who is signed in goes to the page they wanted, or home.
-- **`signed-in`**: everything else, inside `AppLayout`. Somebody who is signed out goes to `/sign-in`, with the page they wanted in `redirect`.
+- **`guest`**: signing in, signing up, and choosing an account of the device. They are for while no account is in use. Somebody who has one goes to the page they wanted, or home.
+- **`signed-in`**: everything else, inside `AppLayout`. Without an open account, the person goes to one of these:
+  - `/open-account/$sessionId`, when the account in use has a PIN and is closed, with the page they wanted in `redirect`
+  - `/choose-account`, when no account is in use and the device has some. Whoever picks one starts at home, because another account may not have the same pages
+  - `/sign-in`, when it has none, with the page they wanted in `redirect`
 
-`redirect` comes from the address bar, so `returnAddress` accepts only addresses inside the app. A page never checks by itself whether somebody is signed in, and signing in or out never navigates: when the session changes, `app.tsx` asks the router to check its routes again.
+`/open-account/$sessionId` is in neither group. It asks for the PIN of the account in use, or of one that the person picked while none is.
+
+`redirect` comes from the address bar, so `returnAddress` accepts only addresses inside the app. A page never checks by itself whether somebody is signed in, and signing in or out never navigates: when the session changes, or closes, `app.tsx` asks the router to check its routes again.
 
 Each page has one `PageTitle`. It names the browser's tab, and takes the focus when the person comes from another page, so a screen reader says where they are. When the title is not what the page is called, as the greeting of the home page, give it a `name`.
 
@@ -108,6 +117,18 @@ The [access token stays in memory](decisions/0008-keep-the-access-token-in-memor
 
 - `store.ts` holds the sessions of this device and tells who asks when the one in use changes, in this tab or in another.
 - `fetch.ts` is the `fetch` the client uses. It adds the access token, and gets a new one when needed.
+- `pin-key.ts` keeps the key of an account with a PIN, and `tabs.ts` passes it to the other tabs.
+
+What the device asks for, and not an account, goes through `deviceApi`, the same client without an access token: signing up, signing in, and listing, opening and closing the accounts of the device.
+
+### Several accounts and PINs
+
+A device can be signed in to several accounts, and at most one of them is in use. `currentSession` is that one, and `openSession` is the same when this tab can use it: it has no PIN, or [the tab has the key](decisions/0010-keep-the-pin-key-in-the-tab.md).
+
+- **Switching** starts by leaving the account in use, in every tab (`leaveAccount`), and closes it in the API when it has a PIN. No account is in use until the person picks one, the same or another: it opens at once, or after its PIN.
+- **Closing** an account does not sign it out. It happens 5 minutes after the last use (`idle.ts`), in every tab, or when the API answers `pin_required` and a refresh does not help.
+- **Nothing of one account shows in another.** When the session in use changes or closes, `app.tsx` empties the query cache, and `AppLayout` shows nothing until there is an open account, with a new page for each one. A mutation that writes in the cache by itself has to check that its account is still the one in use.
+- **The API knows the accounts of the device better** than what is stored. Whenever their list comes, `learnSessions` corrects the store. Only a refresh or the person ends the session in use.
 
 ### The generated types
 
@@ -118,6 +139,8 @@ The [access token stays in memory](decisions/0008-keep-the-access-token-in-memor
 Forms use [React Hook Form and zod](decisions/0005-validate-forms-with-react-hook-form-and-zod.md), with `TextField`, `PasswordField` and `CodeField`, which tie the label, the hint and the error to the field. Submitting with something wrong focuses the first field that needs attention. The error of a field shows on the right of its label, and its hint stays under the input. The texts of these errors are in `fields`, short and with no period, to fit in that line on a phone: nothing on the page may move when one shows.
 
 What a field accepts is in the `fields.ts` of its subject, and `src/lib/forms.ts` has what every form uses. The message of a rule is a `problem`, the name of a text with its numbers, and `describeProblem` turns it into text when it shows. That way an error on the screen changes with the language.
+
+A PIN shows as dots. When the title already says what to type, it is a `PinBoxes`, with the line of its error always under it. When it is one more field, it is a `CodeField` with `isSecret`.
 
 A button that is waiting keeps the focus and says so to screen readers (`isPending`). It is not disabled, so the form itself ignores a second submit.
 
@@ -137,7 +160,9 @@ A page of whoever is signed out is a `GuestPage`. On top it has the buttons for 
 
 Those cards are placed by points of the drawing, in the units of its `viewBox`, so they follow the window as it shrinks to fit the panel. A card that would leave the panel moves inwards. `WelcomePanel` asks for its own size, not the window's: the cards need 620 px of height, and the sentence 600 px. Cards are smaller in a panel narrower than 630 px. After changing the drawing, a card or its text, look at the page at 1024 by 650, 1280 by 650 and 1280 by 800 in both languages: nothing may cover the sun or the plant.
 
-A page of whoever is signed in is a `TopBar`, with its title and what can be done there, and a `PageContent`. `AppLayout` puts the `Sidebar` beside them. Below 1024 px the `TopBar` has a button that opens the same sidebar over the page. The sidebar ends in `UserMenu`, with what belongs to the person rather than to the household: their account, the language, the theme and signing out. Its menu slides out from behind the sidebar, with `slide-from-behind` in `index.css`. The other menus only fade in, and all of them leave at once.
+A page of whoever is signed in is a `TopBar`, with its title and what can be done there, and a `PageContent`. `AppLayout` puts the `Sidebar` beside them. Below 1024 px the `TopBar` has a button that opens the same sidebar over the page. The sidebar ends in `UserMenu`, with what belongs to the person rather than to the household: their account, switching to another, its PIN, the language, the theme and signing out. Its menu slides out from behind the sidebar, with `slide-from-behind` in `index.css`. The other menus only fade in, and all of them leave at once.
+
+A question that does not need a page is a `Dialog`. Each of its steps is a `DialogForm`, with a title, the fields and the buttons. It keeps the focus while it is open. When what opened it is gone after it closes, as the row of a menu or a notice, `onCloseAutoFocus` says what takes the focus.
 
 `ComingSoon` goes around a button whose part of the product does not exist yet, such as the search. The button looks as it will and stays within reach of the keyboard, but pressing it only says "Coming soon". When the part is ready, take `ComingSoon` away.
 
@@ -181,7 +206,7 @@ it('opens the home page', async () => {
 })
 ```
 
-A request the test did not expect fails it. Only `src/session/session.test.ts` replaces `fetch` itself, because what it tests is below the client.
+A request the test did not expect fails it. Only the tests in `src/session/` replace `fetch` itself, because what they test is below the client.
 
 ## Code quality
 

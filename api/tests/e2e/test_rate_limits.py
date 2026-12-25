@@ -9,7 +9,7 @@ from sqlmodel.ext.asyncio.session import AsyncSession
 from src.core import network
 from src.core.config import settings
 from src.modules.auth.confirmation_codes import limits as code_limits
-from src.modules.auth.sessions import limits as session_limits
+from src.modules.auth.passwords import limits as password_limits
 from src.modules.rate_limits.entities import RateLimit
 from src.modules.rate_limits.exceptions import TooManyAttemptsError
 from src.modules.rate_limits.service import Limit, RateLimitsService
@@ -302,7 +302,7 @@ async def test_a_header_cannot_change_where_a_request_comes_from(
 
 
 def test_no_limit_makes_a_person_wait_longer_than_half_an_hour() -> None:
-    everything = [*vars(code_limits).values(), *vars(session_limits).values()]
+    everything = [*vars(code_limits).values(), *vars(password_limits).values()]
     all_limits = [limit for limit in everything if isinstance(limit, Limit)]
 
     assert len(all_limits) == 6

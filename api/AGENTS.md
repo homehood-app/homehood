@@ -9,7 +9,7 @@ Python 3.14 and FastAPI, with uv, ruff, ty and pytest ([decision](docs/decisions
 ## Rules
 
 - `src/` is the application package: import with `from src.<...> import ...`.
-- Put central infrastructure in `src/core/`, domain code in `src/modules/`, and clients for outside services in `src/integrations/`. A topic of `src/core/` becomes a folder when it needs a second file. Integrations never import from modules.
+- Put central infrastructure in `src/core/`, domain code in `src/modules/`, and clients for outside services in `src/integrations/`. A topic of `src/core/` becomes a folder when it needs a second file. Core never imports from modules or integrations, nor names what is theirs. Integrations never import from modules.
 - Divide `src/modules/` by subject ([decision](docs/decisions/0007-organize-the-modules-by-subject.md)): one package per subject, with one router, one service and usually one entity. A module with several subjects holds one package for each, as `auth` does. When a subject wants a second service or router, make another subject.
 - Use the file names in [docs/architecture.md](docs/architecture.md#modules-and-subjects): `router.py`, `requests.py`, `resources.py`, `service.py`, `entities.py`, `exceptions.py`, `dependencies.py`, and a file named after any other specific job. Name the service after the subject: `SessionsService`.
 - Keep routes thin: the rules go in the subject's `service.py`.
@@ -18,11 +18,11 @@ Python 3.14 and FastAPI, with uv, ruff, ty and pytest ([decision](docs/decisions
 - Every route returns a Pydantic model, so the contract is fully typed.
 - A route function's name becomes its operation id, so keep route function names unique across the API.
 - Raise an `AppError` subclass from `src.core.errors.exceptions` for an error the client should see.
-- Give each error a `code` of its own, for clients to decide by, and a `message` for the person to read.
+- Give each error a `code` of its own, for clients to decide by, and a `message` for the person to read. Each route declares the ones it can raise: `responses=errors(TaskNotFoundError, ...)`.
 - Write what people read in English, marked with `_` or `ngettext` from `src.core.i18n.texts`, then run `make messages` and translate it in the file of its module, in `src/locales/pt/`. Never write another language in the code. See [docs/architecture.md](docs/architecture.md#messages-and-languages).
 - A route that needs somebody signed in asks for `CurrentAccountDep` from `src.modules.auth.sessions.dependencies`.
 - A route that lets somebody guess a secret, or send email to an address they choose, uses a limit from `src.modules.rate_limits`. The client's address comes from `get_network` in `src.core.network`, never from a header.
-- Never log a password, code, token or email address.
+- Never log a password, PIN, code, token, key or email address.
 - Send every email in the language of the person, from `LanguageDep` in `src.core.i18n.language`.
 - Read configuration through `settings` from `src.core.config`, never from `os.environ` directly.
 - Send email through `EmailClientDep` from `src.integrations.email.dependencies`, and only when `settings.sends_email` is true.

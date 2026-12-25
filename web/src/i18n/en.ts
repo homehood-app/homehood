@@ -4,6 +4,9 @@ import type { Translation } from './translation'
 export const en: Translation = {
   common: {
     back: 'Back',
+    cancel: 'Cancel',
+    close: 'Close',
+    continue: 'Continue',
     loading: 'Loading…',
     tryAgain: 'Try again',
     comingSoon: 'Coming soon',
@@ -22,6 +25,9 @@ export const en: Translation = {
   },
   userMenu: {
     settings: 'Account settings',
+    pin: 'PIN on this device',
+    pinOn: 'On',
+    pinOff: 'Off',
   },
   /** Before signing in they are on the top of the page, and after it in the user menu. */
   preferences: {
@@ -50,11 +56,15 @@ export const en: Translation = {
     passwordRequired: 'Enter your password',
     passwordHint: 'At least {{min}} characters',
     passwordTooShort: 'Password is too short',
+    passwordWrong: 'Wrong password',
     passwordTooLong: 'Use up to {{max}} characters',
     showPassword: 'Show the password',
     hidePassword: 'Hide the password',
     code: 'Code',
     codeInvalid: 'Enter the {{length}} numbers',
+    currentPin: 'Current PIN',
+    pinWrong: 'Wrong PIN',
+    pinsDiffer: 'The PINs are not the same',
   },
   /** What the side of the window says before signing in. The tasks are examples. */
   welcome: {
@@ -86,6 +96,35 @@ export const en: Translation = {
     submit: 'Create account',
     hasAccount: 'Already have an account?',
     signIn: 'Sign in',
+  },
+  /** Where the device asks for the PIN of an account. */
+  openAccount: {
+    switch: 'Switch accounts',
+    pinTitle: 'Enter your PIN',
+    usePassword: 'Use the password',
+    passwordTitle: 'Enter your password',
+    pinBlocked: 'PIN blocked after 5 wrong tries.',
+    submit: 'Open the account',
+    usePin: 'Use the PIN',
+  },
+  /** The accounts of the device. */
+  chooseAccount: {
+    title: 'Who is using it now?',
+    hasPin: 'Asks for the PIN',
+    another: 'Use another account',
+  },
+  pin: {
+    createTitle: 'Create a PIN',
+    createText: 'Protect your account on this device.',
+    repeatTitle: 'Repeat the PIN',
+    repeatText: 'Enter the same 4 numbers.',
+    turnOn: 'Turn the PIN on',
+    change: 'Change the PIN',
+    turnOff: 'Turn the PIN off',
+    turnOffText: 'Your account will open right away on this device.',
+    sharedTitle: 'This device has more than one account',
+    sharedText: 'Anyone holding it can open yours. A PIN prevents that.',
+    notNow: 'Not now',
   },
   code: {
     title: 'Enter the code',

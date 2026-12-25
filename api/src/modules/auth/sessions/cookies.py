@@ -1,11 +1,13 @@
 """The cookies that keep a browser signed in: one per session, so one per account."""
 
-from collections.abc import Mapping
+from collections.abc import Generator, Mapping
+from contextlib import contextmanager
 from datetime import timedelta
 from uuid import UUID
 
 from fastapi import Response
 
+from src.modules.auth.sessions.exceptions import SessionEndedError
 from src.modules.auth.sessions.service import OpenedSession
 
 # The longest browsers accept. Every refresh starts it again.
@@ -38,7 +40,7 @@ class SessionCookies:
         return tokens
 
     def keep(self, response: Response, opened: OpenedSession) -> None:
-        """Leave the device with what it needs once a session is opened or refreshed."""
+        """Leave the device with what it needs once a session is started, refreshed or opened."""
         for session_id in opened.replaced:
             self.delete(response, session_id)
         if opened.refresh_token is not None:
@@ -49,6 +51,17 @@ class SessionCookies:
 
     def delete(self, response: Response, session_id: UUID) -> None:
         self._write(response, session_id, "", timedelta(0))
+
+    @contextmanager
+    def delete_if_ended(self, session_id: UUID) -> Generator[None]:
+        """Delete the cookie of a session that turns out to have ended: it is good for nothing."""
+        try:
+            yield
+        except SessionEndedError as error:
+            response = Response()
+            self.delete(response, session_id)
+            error.headers["set-cookie"] = response.headers["set-cookie"]
+            raise
 
     def _write(self, response: Response, session_id: UUID, value: str, lifetime: timedelta) -> None:
         response.set_cookie(

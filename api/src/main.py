@@ -12,6 +12,7 @@ from src.core.errors.handlers import register_exception_handlers
 from src.core.i18n.catalogs import load_catalogs
 from src.core.logging import setup_logging
 from src.modules.accounts.router import router as accounts_router
+from src.modules.auth.email_confirmation.router import router as email_confirmation_router
 from src.modules.auth.sessions.router import router as sessions_router
 from src.modules.auth.sign_up.router import router as sign_up_router
 from src.modules.health.router import router as health_router
@@ -29,6 +30,10 @@ TAGS = [
     {"name": "Sign-up", "description": "Create an account and confirm its email address."},
     {"name": "Sessions", "description": "Sign in and out, and manage the devices signed in."},
     {"name": "Account", "description": "The account in use."},
+    {
+        "name": "Email confirmation",
+        "description": "Confirm the address of an account that already exists.",
+    },
     {"name": "Health", "description": "Whether the API is running."},
 ]
 
@@ -61,6 +66,7 @@ def create_app() -> FastAPI:
     app.include_router(sign_up_router)
     app.include_router(sessions_router)
     app.include_router(accounts_router)
+    app.include_router(email_confirmation_router)
     app.include_router(health_router)
 
     return app

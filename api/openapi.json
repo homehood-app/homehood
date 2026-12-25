@@ -601,6 +601,176 @@
         ]
       }
     },
+    "/account/email-confirmation/code": {
+      "post": {
+        "tags": [
+          "Email confirmation"
+        ],
+        "summary": "Send a code to the account's address",
+        "description": "Send a code to the address of the account. The last one stops working.",
+        "operationId": "send_email_confirmation_code",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SentCodeResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The access token is missing or expired, or the device was signed out.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The address is already confirmed, or the installation does not ask for it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many attempts. The Retry-After header says how many seconds to wait.",
+            "headers": {
+              "Retry-After": {
+                "description": "In seconds.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The email could not be sent. Nothing changed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "AccessToken": []
+          }
+        ]
+      }
+    },
+    "/account/email-confirmation": {
+      "post": {
+        "tags": [
+          "Email confirmation"
+        ],
+        "summary": "Confirm the account's address",
+        "description": "Confirm the address of the account with the code that was sent to it.",
+        "operationId": "confirm_email",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CodeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountResource"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The code is wrong, expired, or was tried too many times.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The access token is missing or expired, or the device was signed out.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The address is already confirmed, or the installation does not ask for it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Some fields are not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many attempts. The Retry-After header says how many seconds to wait.",
+            "headers": {
+              "Retry-After": {
+                "description": "In seconds.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResource"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "AccessToken": []
+          }
+        ]
+      }
+    },
     "/health": {
       "get": {
         "tags": [
@@ -672,16 +842,36 @@
           "email": {
             "type": "string",
             "title": "Email"
+          },
+          "needs_email_confirmation": {
+            "type": "boolean",
+            "title": "Needs Email Confirmation",
+            "description": "Whether to show the notice that the email address is not confirmed. Always false when the installation does not ask for confirmation."
           }
         },
         "type": "object",
         "required": [
           "id",
           "name",
-          "email"
+          "email",
+          "needs_email_confirmation"
         ],
         "title": "AccountResource",
         "description": "The account in use, as its holder sees it."
+      },
+      "CodeRequest": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^[0-9]{6}$",
+            "title": "Code"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code"
+        ],
+        "title": "CodeRequest"
       },
       "ConfirmSignUpRequest": {
         "properties": {
@@ -859,6 +1049,27 @@
         "title": "PendingSignUpResource",
         "description": "A sign-up that waits for its confirmation code. There is no account yet."
       },
+      "SentCodeResource": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "title": "Email",
+            "description": "Where the code was sent."
+          },
+          "code_expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Code Expires At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "email",
+          "code_expires_at"
+        ],
+        "title": "SentCodeResource",
+        "description": "A confirmation code on its way."
+      },
       "SignInRequest": {
         "properties": {
           "email": {
@@ -971,6 +1182,10 @@
     {
       "name": "Account",
       "description": "The account in use."
+    },
+    {
+      "name": "Email confirmation",
+      "description": "Confirm the address of an account that already exists."
     },
     {
       "name": "Health",

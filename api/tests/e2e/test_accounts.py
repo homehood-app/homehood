@@ -13,4 +13,5 @@ async def test_the_account_in_use_is_shown_to_its_holder(client: AsyncClient) ->
         "id": signed_in["account"]["id"],
         "name": "Ana",
         "email": EMAIL,
+        "needs_email_confirmation": False,
     }

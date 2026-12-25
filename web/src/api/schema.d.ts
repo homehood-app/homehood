@@ -175,6 +175,46 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/account/email-confirmation/code': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Send a code to the account's address
+     * @description Send a code to the address of the account. The last one stops working.
+     */
+    post: operations['send_email_confirmation_code']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/account/email-confirmation': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Confirm the account's address
+     * @description Confirm the address of the account with the code that was sent to it.
+     */
+    post: operations['confirm_email']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/health': {
     parameters: {
       query?: never
@@ -233,6 +273,16 @@ export interface components {
       name: string
       /** Email */
       email: string
+      /**
+       * Needs Email Confirmation
+       * @description Whether to show the notice that the email address is not confirmed. Always false when the installation does not ask for confirmation.
+       */
+      needs_email_confirmation: boolean
+    }
+    /** CodeRequest */
+    CodeRequest: {
+      /** Code */
+      code: string
     }
     /** ConfirmSignUpRequest */
     ConfirmSignUpRequest: {
@@ -342,6 +392,22 @@ export interface components {
        * Format: uuid
        */
       sign_up_id: string
+    }
+    /**
+     * SentCodeResource
+     * @description A confirmation code on its way.
+     */
+    SentCodeResource: {
+      /**
+       * Email
+       * @description Where the code was sent.
+       */
+      email: string
+      /**
+       * Code Expires At
+       * Format: date-time
+       */
+      code_expires_at: string
     }
     /** SignInRequest */
     SignInRequest: {
@@ -855,6 +921,135 @@ export interface operations {
       /** @description The access token is missing or expired, or the device was signed out. */
       401: {
         headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResource']
+        }
+      }
+    }
+  }
+  send_email_confirmation_code: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['SentCodeResource']
+        }
+      }
+      /** @description The access token is missing or expired, or the device was signed out. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResource']
+        }
+      }
+      /** @description The address is already confirmed, or the installation does not ask for it. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResource']
+        }
+      }
+      /** @description Too many attempts. The Retry-After header says how many seconds to wait. */
+      429: {
+        headers: {
+          /** @description In seconds. */
+          'Retry-After'?: number
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResource']
+        }
+      }
+      /** @description The email could not be sent. Nothing changed. */
+      503: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResource']
+        }
+      }
+    }
+  }
+  confirm_email: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CodeRequest']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['AccountResource']
+        }
+      }
+      /** @description The code is wrong, expired, or was tried too many times. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResource']
+        }
+      }
+      /** @description The access token is missing or expired, or the device was signed out. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResource']
+        }
+      }
+      /** @description The address is already confirmed, or the installation does not ask for it. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResource']
+        }
+      }
+      /** @description Some fields are not valid. */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResource']
+        }
+      }
+      /** @description Too many attempts. The Retry-After header says how many seconds to wait. */
+      429: {
+        headers: {
+          /** @description In seconds. */
+          'Retry-After'?: number
           [name: string]: unknown
         }
         content: {

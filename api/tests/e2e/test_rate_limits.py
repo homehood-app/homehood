@@ -7,6 +7,7 @@ from sqlmodel import col, select, update
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 from src.core import network
+from src.core.config import settings
 from src.modules.auth.confirmation_codes import limits as code_limits
 from src.modules.auth.sessions import limits as session_limits
 from src.modules.rate_limits.entities import RateLimit
@@ -17,6 +18,7 @@ from tests.e2e.helpers import (
     EMAIL,
     Inbox,
     ask_for_new_code,
+    bearer,
     confirm,
     error_code,
     sign_in,
@@ -257,6 +259,28 @@ async def test_trying_codes_is_stopped(client: AsyncClient, inbox: Inbox) -> Non
     last = list(codes)[-1]
 
     assert_too_many(await confirm(client, last, codes[last]), at_most=timedelta(minutes=5))
+
+
+async def test_the_codes_of_an_account_have_the_same_limits(
+    client: AsyncClient, inbox: Inbox, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(settings, "email_confirmation", False)
+    headers = bearer((await sign_up(client)).json())
+    monkeypatch.setattr(settings, "email_confirmation", None)
+    url = "/account/email-confirmation"
+
+    for _ in range(5):
+        assert (await client.post(f"{url}/code", headers=headers)).status_code == 200
+    refused = await client.post(f"{url}/code", headers=headers)
+    assert_too_many(refused, at_most=timedelta(minutes=30))
+
+    data = {"code": wrong(inbox.last_code())}
+    for _ in range(20):
+        assert (await client.post(url, headers=headers, json=data)).status_code == 400
+    refused = await client.post(url, headers=headers, json=data)
+    assert_too_many(refused, at_most=timedelta(minutes=5))
+    # The rest of the account keeps working.
+    assert (await client.get("/account", headers=headers)).status_code == 200
 
 
 # --- Where a request comes from ---

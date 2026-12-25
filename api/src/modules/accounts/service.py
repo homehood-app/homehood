@@ -1,7 +1,10 @@
+from uuid import UUID
+
 from sqlalchemy.exc import IntegrityError
 from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
+from src.core.clock import utc_now
 from src.core.database.session import release_connection
 from src.modules.accounts.entities import Account
 from src.modules.accounts.exceptions import EmailInUseError
@@ -30,3 +33,17 @@ class AccountsService:
             # Somebody else got the address after the check. Only the database can tell.
             await self.session.rollback()
             raise EmailInUseError from None
+
+    async def lock(self, account_id: UUID) -> Account:
+        """Get an account as it is now, and keep other requests from changing it."""
+        statement = (
+            select(Account)
+            .where(Account.id == account_id)
+            .with_for_update()
+            .execution_options(populate_existing=True)
+        )
+        return (await self.session.exec(statement)).one()
+
+    def mark_email_confirmed(self, account: Account) -> None:
+        account.email_confirmed_at = utc_now()
+        self.session.add(account)

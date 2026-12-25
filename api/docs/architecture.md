@@ -35,6 +35,7 @@ api/
 │   │   ├── accounts/      # the accounts themselves
 │   │   ├── auth/          # a module with several subjects
 │   │   │   ├── confirmation_codes/
+│   │   │   ├── email_confirmation/
 │   │   │   ├── sessions/
 │   │   │   └── sign_up/
 │   │   ├── health/
@@ -80,6 +81,7 @@ A **subject** is one thing the API takes care of, such as the sessions of an acc
 | `auth/sign_up` | Signing up, until there is an account | Sign-up |
 | `auth/sessions` | Signing in and out, and the devices signed in | Sessions |
 | `auth/confirmation_codes` | Sending codes by email and checking them, for whoever needs one | |
+| `auth/email_confirmation` | Confirming the address of an account that already exists | Email confirmation |
 | `health` | Whether the API is running | Health |
 | `rate_limits` | How often something can be tried | |
 
@@ -101,7 +103,7 @@ A specific job gets a file named after it: `limits.py` for how often something c
 
 - A subject uses another one through its service. It never calls its routes.
 - Only a subject's own service writes to its tables. Another one may receive its entities, and read them in a join when that saves a query: `sessions` does it with `accounts`, on every request.
-- Dependencies go one way: `sign_up` uses `sessions`, `confirmation_codes` and `accounts`, and `sessions` uses `accounts`. The exception is the routers: any of them may ask `auth.sessions` for `CurrentAccountDep`.
+- Dependencies go one way: `sign_up` uses `sessions`, `confirmation_codes` and `accounts`, `email_confirmation` uses `confirmation_codes` and `accounts`, and `sessions` uses `accounts`. The exception is the routers: any of them may ask `auth.sessions` for `CurrentAccountDep`.
 
 ### Adding a subject
 

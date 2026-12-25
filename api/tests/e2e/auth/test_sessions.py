@@ -389,12 +389,14 @@ async def test_the_devices_of_somebody_else_cannot_be_signed_out(
         ("DELETE", "/sessions"),
         ("DELETE", "/sessions/current"),
         ("DELETE", "/sessions/0198c0de-0000-7000-8000-000000000000"),
+        ("POST", "/account/email-confirmation/code"),
+        ("POST", "/account/email-confirmation"),
     ],
 )
 async def test_the_cookie_alone_opens_no_route(client: AsyncClient, method: str, path: str) -> None:
     await sign_up(client)
 
-    response = await client.request(method, path)
+    response = await client.request(method, path, json={"code": "123456"})
 
     assert response.status_code == 401
 

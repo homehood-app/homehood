@@ -55,6 +55,7 @@ async def test_the_account_exists_once_the_code_is_confirmed(
         "id": signed_in.json()["account"]["id"],
         "name": "Ana",
         "email": EMAIL,
+        "needs_email_confirmation": False,
     }
     assert (await get_account(client, signed_in.json())).status_code == 200
     assert await count(session, PendingSignUp) == 0
@@ -283,6 +284,7 @@ async def test_without_confirmation_the_account_exists_at_once(client: AsyncClie
 
     assert response.status_code == 201
     assert response.json()["status"] == "signed_in"
+    assert response.json()["account"]["needs_email_confirmation"] is False
     assert (await get_account(client, response.json())).json() == response.json()["account"]
 
 

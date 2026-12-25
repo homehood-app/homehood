@@ -12,6 +12,9 @@ msgid ""
 "another."
 msgstr "O código está errado ou não vale mais. Confira os números ou peça outro."
 
+msgid "The email address is already confirmed."
+msgstr "Esse e-mail já está confirmado."
+
 msgid "The email or the password is wrong. Check both and try again."
 msgstr "O e-mail ou a senha está errado. Confira os dois e tente de novo."
 
@@ -20,6 +23,9 @@ msgstr "Esse aparelho não está conectado à conta."
 
 msgid "This device is signed out of the account. Sign in again."
 msgstr "Este aparelho saiu da conta. Entre de novo."
+
+msgid "This installation does not ask to confirm email addresses."
+msgstr "Esta instalação não pede para confirmar o e-mail."
 
 msgid "This sign-up no longer works. Start again to get another code."
 msgstr "Esse cadastro não vale mais. Comece de novo para receber outro código."

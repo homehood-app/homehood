@@ -1,14 +1,17 @@
 import asyncio
 
 import pytest
-from httpx import AsyncClient
+from httpx import AsyncClient, Response
 from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 from src.modules.auth.pins.entities import Pin
 from tests.e2e.conftest import NewDevice
 from tests.e2e.helpers import (
+    PASSWORD,
     PIN,
+    WRONG_PIN,
+    bearer,
     close_account,
     error_code,
     get_account,
@@ -19,6 +22,19 @@ from tests.e2e.helpers import (
     sign_up_with_pin,
     turn_on_pin,
 )
+
+
+async def change_pin(client: AsyncClient, signed_in: dict, new_pin: str, **proof: str) -> Response:
+    return await client.put(
+        "/sessions/current/pin", headers=bearer(signed_in), json={"new_pin": new_pin, **proof}
+    )
+
+
+async def turn_off_pin(client: AsyncClient, signed_in: dict, **proof: str) -> Response:
+    return await client.post(
+        "/sessions/current/pin/turn-off", headers=bearer(signed_in), json=proof
+    )
+
 
 # --- Turning on ---
 
@@ -104,3 +120,98 @@ async def test_equal_pins_do_not_look_equal_in_the_database(
     ana, eva = (await session.exec(select(Pin))).all()
 
     assert ana.pin_hash != eva.pin_hash
+
+
+# --- Changing ---
+
+
+@pytest.mark.parametrize("proof", [{"pin": PIN}, {"password": PASSWORD}])
+async def test_the_pin_or_the_password_changes_the_pin(client: AsyncClient, proof: dict) -> None:
+    ana = await sign_up_with_pin(client)
+
+    assert (await change_pin(client, ana, "1111", **proof)).status_code == 204
+
+    assert (await get_account(client, ana)).status_code == 200
+    await close_account(client, ana)
+    assert error_code(await open_account(client, ana, pin=PIN)) == "wrong_pin"
+    assert (await open_account(client, ana, pin="1111")).status_code == 200
+
+
+async def test_without_the_pin_or_the_password_the_pin_does_not_change(
+    client: AsyncClient,
+) -> None:
+    ana = await sign_up_with_pin(client)
+
+    assert (await change_pin(client, ana, "1111")).status_code == 422
+    assert error_code(await change_pin(client, ana, "1111", pin=WRONG_PIN)) == "wrong_pin"
+    wrong_password = await change_pin(client, ana, "1111", password="not the password")
+    assert error_code(wrong_password) == "wrong_password"
+
+    await close_account(client, ana)
+    assert (await open_account(client, ana, pin=PIN)).status_code == 200
+
+
+async def test_the_password_changes_a_pin_that_was_wrong_too_many_times(
+    client: AsyncClient,
+) -> None:
+    ana = await sign_up_with_pin(client)
+    for _ in range(5):
+        await change_pin(client, ana, "1111", pin=WRONG_PIN)
+    assert error_code(await change_pin(client, ana, "1111", pin=PIN)) == "pin_blocked"
+
+    assert (await change_pin(client, ana, "1111", password=PASSWORD)).status_code == 204
+
+    assert (await open_account(client, ana, pin="1111")).status_code == 200
+
+
+# --- Turning off ---
+
+
+@pytest.mark.parametrize("proof", [{"pin": PIN}, {"password": PASSWORD}])
+async def test_the_pin_or_the_password_turns_the_pin_off(client: AsyncClient, proof: dict) -> None:
+    ana = await sign_up_with_pin(client)
+
+    assert (await turn_off_pin(client, ana, **proof)).status_code == 204
+
+    assert (await get_account(client, ana)).status_code == 200
+    refreshed = await refresh(client, ana)
+    assert refreshed.status_code == 200
+    assert refreshed.json()["pin_key"] is None
+    # And on again, with another one.
+    assert (await turn_on_pin(client, refreshed.json(), "1111")).status_code == 201
+
+
+async def test_without_the_pin_or_the_password_the_pin_stays_on(client: AsyncClient) -> None:
+    ana = await sign_up_with_pin(client)
+
+    assert (await turn_off_pin(client, ana)).status_code == 422
+    assert error_code(await turn_off_pin(client, ana, pin=WRONG_PIN)) == "wrong_pin"
+    wrong_password = await turn_off_pin(client, ana, password="not the password")
+    assert error_code(wrong_password) == "wrong_password"
+
+    # The account still asks for it.
+    await close_account(client, ana)
+    assert (await refresh(client, ana)).status_code == 403
+    assert (await open_account(client, ana, pin=PIN)).status_code == 200
+
+
+async def test_the_password_turns_off_a_pin_that_was_wrong_too_many_times(
+    client: AsyncClient,
+) -> None:
+    ana = await sign_up_with_pin(client)
+    for _ in range(5):
+        await turn_off_pin(client, ana, pin=WRONG_PIN)
+    assert error_code(await turn_off_pin(client, ana, pin=PIN)) == "pin_blocked"
+
+    assert (await turn_off_pin(client, ana, password=PASSWORD)).status_code == 204
+
+
+async def test_there_has_to_be_a_pin_to_change_or_turn_off(client: AsyncClient) -> None:
+    ana = (await sign_up(client)).json()
+
+    for response in (
+        await change_pin(client, ana, "1111", pin=PIN),
+        await turn_off_pin(client, ana, password=PASSWORD),
+    ):
+        assert response.status_code == 409
+        assert error_code(response) == "no_pin"

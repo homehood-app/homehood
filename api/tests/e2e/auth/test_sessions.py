@@ -392,6 +392,8 @@ async def test_the_devices_of_somebody_else_cannot_be_signed_out(
         ("DELETE", "/sessions/0198c0de-0000-7000-8000-000000000000"),
         ("POST", "/sessions/current/activity"),
         ("POST", "/sessions/current/pin"),
+        ("PUT", "/sessions/current/pin"),
+        ("POST", "/sessions/current/pin/turn-off"),
         ("POST", "/account/email-confirmation/code"),
         ("POST", "/account/email-confirmation"),
     ],

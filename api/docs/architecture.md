@@ -83,7 +83,7 @@ A **subject** is one thing the API takes care of, such as the sessions of an acc
 | `auth/sign_up` | Signing up, until there is an account | Sign-up |
 | `auth/sessions` | Signing in and out, the devices signed in, and opening and closing the accounts of one device | Sessions |
 | `auth/pins` | Keeping PINs and checking them, and what is open, for `sessions` and `pin_setup` | |
-| `auth/pin_setup` | Turning a PIN on | PIN |
+| `auth/pin_setup` | Turning a PIN on, changing it and turning it off | PIN |
 | `auth/confirmation_codes` | Sending codes by email and checking them, for whoever needs one | |
 | `auth/email_confirmation` | Confirming the address of an account that already exists | Email confirmation |
 | `health` | Whether the API is running | Health |
@@ -240,7 +240,8 @@ An account can have a PIN on a device. The API enforces it, so the cookie alone 
 - **Several tabs** share one opening: whoever opens an account that is open already gets the same key. Closing it closes it in all of them.
 - **Without use for 5 minutes, it closes.** Requests do not count, because pages make them on their own. The client says that the person is there with `POST /sessions/current/activity`: at most once a minute, and only when they did something since the last time. It should also say so at the end of a minute that had activity, or the account could close up to a minute early.
 - **`POST /sessions/{session_id}/close`** closes it at once. The client calls it when another account comes into use, and when the page had no activity for 5 minutes in any tab.
-- **5 wrong PINs in a row** make the PIN stop working, with the code `pin_blocked`, until somebody gives the password.
+- **5 wrong PINs in a row** make the PIN stop working, with the code `pin_blocked`, until somebody gives the password. Opening, changing and turning off share the count.
+- **Changing the PIN or turning it off** takes the current one or the password, even with the account open.
 - **Signing in again** on the same device replaces the session, and the PIN moves to the new one, already open. Signing out erases it.
 
 Minor accounts do not exist in the API yet, and neither do their rules: the 5 minutes that a minor account waits after 5 wrong PINs, and the guardian who removes a PIN. They have no password, so nothing takes one in place of their PIN.

@@ -233,7 +233,11 @@ export interface paths {
       cookie?: never
     }
     get?: never
-    put?: never
+    /**
+     * Change the PIN
+     * @description Change the PIN of the account in use, with the current one or the password.
+     */
+    put: operations['change_pin']
     /**
      * Turn a PIN on
      * @description Protect the account in use with a PIN, on this device and no other.
@@ -242,6 +246,26 @@ export interface paths {
      *     before stop working.
      */
     post: operations['turn_on_pin']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/sessions/current/pin/turn-off': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Turn the PIN off
+     * @description Remove the PIN of the account in use, with the current one or the password.
+     */
+    post: operations['turn_off_pin']
     delete?: never
     options?: never
     head?: never
@@ -371,6 +395,21 @@ export interface components {
        * @description Whether to show the notice that the email address is not confirmed. Always false when the installation does not ask for confirmation.
        */
       needs_email_confirmation: boolean
+    }
+    /**
+     * ChangePinRequest
+     * @description The new PIN, with the current one or the password.
+     */
+    ChangePinRequest: {
+      /**
+       * Pin
+       * @description The current one.
+       */
+      pin?: string | null
+      /** Password */
+      password?: string | null
+      /** New Pin */
+      new_pin: string
     }
     /** CodeRequest */
     CodeRequest: {
@@ -1208,6 +1247,84 @@ export interface operations {
       }
     }
   }
+  change_pin: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ChangePinRequest']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description `wrong_pin`, `wrong_password`, or `pin_blocked`: after 5 wrong PINs in a row, only the password works. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResource']
+        }
+      }
+      /** @description The access token is missing or expired, or the device was signed out. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResource']
+        }
+      }
+      /** @description `pin_required`: the account has a PIN on this device, and it is closed. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResource']
+        }
+      }
+      /** @description `no_pin`: the account has no PIN on this device. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResource']
+        }
+      }
+      /** @description Some fields are not valid. */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResource']
+        }
+      }
+      /** @description Too many attempts. The Retry-After header says how many seconds to wait. */
+      429: {
+        headers: {
+          /** @description In seconds. */
+          'Retry-After'?: number
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResource']
+        }
+      }
+    }
+  }
   turn_on_pin: {
     parameters: {
       query?: never
@@ -1260,6 +1377,84 @@ export interface operations {
       /** @description Some fields are not valid. */
       422: {
         headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResource']
+        }
+      }
+    }
+  }
+  turn_off_pin: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['PinOrPasswordRequest']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description `wrong_pin`, `wrong_password`, or `pin_blocked`: after 5 wrong PINs in a row, only the password works. */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResource']
+        }
+      }
+      /** @description The access token is missing or expired, or the device was signed out. */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResource']
+        }
+      }
+      /** @description `pin_required`: the account has a PIN on this device, and it is closed. */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResource']
+        }
+      }
+      /** @description `no_pin`: the account has no PIN on this device. */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResource']
+        }
+      }
+      /** @description Some fields are not valid. */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResource']
+        }
+      }
+      /** @description Too many attempts. The Retry-After header says how many seconds to wait. */
+      429: {
+        headers: {
+          /** @description In seconds. */
+          'Retry-After'?: number
           [name: string]: unknown
         }
         content: {

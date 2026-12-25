@@ -71,6 +71,8 @@ async def test_the_cookie_does_not_get_past_the_pin(client: AsyncClient) -> None
         ("DELETE", "/sessions/0198c0de-0000-7000-8000-000000000000"),
         ("POST", "/sessions/current/activity"),
         ("POST", "/sessions/current/pin"),
+        ("PUT", "/sessions/current/pin"),
+        ("POST", "/sessions/current/pin/turn-off"),
         ("POST", "/account/email-confirmation/code"),
         ("POST", "/account/email-confirmation"),
     ],
@@ -269,6 +271,25 @@ async def test_a_wrong_password_does_not_bring_the_pin_back(client: AsyncClient)
     assert error_code(await open_account(client, ana, pin=PIN)) == "pin_blocked"
 
 
+async def test_the_count_is_one_for_opening_changing_and_turning_off(client: AsyncClient) -> None:
+    ana = await sign_up_with_pin(client)
+    headers = bearer(ana)
+    pin = {"pin": WRONG_PIN}
+
+    responses = [
+        await open_account(client, ana, **pin),
+        await client.put("/sessions/current/pin", headers=headers, json={**pin, "new_pin": "1111"}),
+        await open_account(client, ana, **pin),
+        await client.post("/sessions/current/pin/turn-off", headers=headers, json=pin),
+        await open_account(client, ana, **pin),
+    ]
+
+    codes = [error_code(response) for response in responses]
+    assert codes == ["wrong_pin"] * 4 + ["pin_blocked"]
+    # What is open stays open.
+    assert (await get_account(client, ana)).status_code == 200
+
+
 async def test_wrong_pins_of_one_account_do_not_count_for_another(
     client: AsyncClient, new_device: NewDevice
 ) -> None:
@@ -283,9 +304,15 @@ async def test_wrong_pins_of_one_account_do_not_count_for_another(
 
 async def test_wrong_pins_at_the_same_time_all_count(parallel_client: AsyncClient) -> None:
     ana = await sign_up_with_pin(parallel_client)
+    headers = bearer(ana)
+    change = {"pin": WRONG_PIN, "new_pin": "1111"}
 
     responses = await asyncio.gather(
-        *(open_account(parallel_client, ana, pin=WRONG_PIN) for _ in range(20))
+        *(open_account(parallel_client, ana, pin=WRONG_PIN) for _ in range(10)),
+        *(
+            parallel_client.put("/sessions/current/pin", headers=headers, json=change)
+            for _ in range(10)
+        ),
     )
 
     codes = [error_code(response) for response in responses]
@@ -456,8 +483,10 @@ async def test_no_pin_or_key_is_stored_or_logged(
     for proof in ({"pin": WRONG_PIN}, {"pin": "98765"}, {"password": "a wrong password"}):
         response = await open_account(client, ana, **proof)
         assert next(iter(proof.values())) not in response.text
+    change = {"pin": PIN, "new_pin": "7391"}
+    await client.put("/sessions/current/pin", headers=bearer(ana), json=change)
     await close_account(client, ana)
-    await open_account(client, ana, pin=PIN)
+    await open_account(client, ana, pin="7391")
 
     # httpx and httpcore are the test's own client.
     logged = "\n".join(
@@ -466,7 +495,7 @@ async def test_no_pin_or_key_is_stored_or_logged(
     stored = (await session.exec(select(Pin))).one()
     for secret in (ana["pin_key"], "a wrong password"):
         assert secret not in logged
-    for digits in (PIN, WRONG_PIN, "98765"):
+    for digits in (PIN, WRONG_PIN, "98765", "7391"):
         assert f"'{digits}'" not in logged
         assert f'"{digits}"' not in logged
     assert ana["pin_key"] not in str(stored.model_dump())

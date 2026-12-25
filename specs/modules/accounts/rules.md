@@ -39,7 +39,7 @@
 
 - A PIN is optional and has 4 digits. It belongs to one account on one device, and does nothing on any other device
 - The holder of the account turns it on, changes it and turns it off while using the account on that device. A minor does so for their own account. See [Set a PIN on a device](use-cases/05-set-a-pin-on-a-device.md)
-- When a device has more than one account, the system tells each one that has no PIN, the next time that account is in use, that the device is shared, that anybody holding it can use the account, and that a PIN is recommended. The person can ignore it
+- When a device has more than one account, the system tells each one that has no PIN, the next time that account is in use, that the device is shared, that anybody holding it can use the account, and that a PIN is recommended. The person can ignore it, and the system does not tell them again for that account on that device
 - An account with a PIN asks for it when somebody switches to the account, when Homehood is opened, and after 5 minutes without use
 - A PIN never signs a device in
 - The holder of a full account can give the password instead of the PIN. After 5 wrong PINs in a row, only the password works

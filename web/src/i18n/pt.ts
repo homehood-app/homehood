@@ -54,11 +54,13 @@ export const pt = {
     passwordRequired: 'Digite sua senha',
     passwordHint: 'Pelo menos {{min}} caracteres',
     passwordTooShort: 'Senha muito curta',
+    passwordWrong: 'Senha incorreta',
     passwordTooLong: 'Use até {{max}} caracteres',
     showPassword: 'Mostrar a senha',
     hidePassword: 'Esconder a senha',
     code: 'Código',
     codeInvalid: 'Digite os {{length}} números',
+    pinWrong: 'PIN incorreto',
   },
   /** What the side of the window says before signing in. The tasks are examples. */
   welcome: {
@@ -91,12 +93,20 @@ export const pt = {
     hasAccount: 'Já tem conta?',
     signIn: 'Entrar',
   },
+  /** Where the device asks for the PIN of an account. */
   openAccount: {
     switch: 'Trocar de conta',
+    pinTitle: 'Digite seu PIN',
+    usePassword: 'Usar a senha',
+    passwordTitle: 'Digite sua senha',
+    pinBlocked: 'PIN bloqueado depois de 5 erros.',
+    submit: 'Abrir a conta',
+    usePin: 'Usar o PIN',
   },
   /** The accounts of the device. */
   chooseAccount: {
     title: 'Quem vai usar agora?',
+    hasPin: 'Pede o PIN',
     another: 'Entrar com outra conta',
   },
   code: {

@@ -3,7 +3,7 @@ import { api, deviceApi } from '@/api/client'
 import { ApiError, unwrap } from '@/api/errors'
 import type { components } from '@/api/schema'
 import { useSignedIn } from '@/modules/auth/use-signed-in'
-import { currentSession, endSession, learnSessions } from '@/session/store'
+import { currentSession, endSession, learnSessions, requirePin } from '@/session/store'
 
 type Schemas = components['schemas']
 
@@ -26,8 +26,25 @@ export const accountsOnDeviceQuery = queryOptions({
   staleTime: 0,
 })
 
+/** Opens an account that has a PIN, with the PIN or the password, and puts it in use. */
+export function useOpenAccount(sessionId: string) {
+  const onSignedIn = useSignedIn()
+  return useMutation({
+    mutationFn: (proof: Schemas['PinOrPasswordRequest']) =>
+      unwrap(
+        deviceApi.POST('/sessions/{session_id}/open', {
+          params: { path: { session_id: sessionId } },
+          body: proof,
+        }),
+      ),
+    onSuccess: onSignedIn,
+    onError: (error) => endIfEnded(sessionId, error),
+  })
+}
+
 /** Puts in use an account of this device that has no PIN. */
 export function useSwitchAccount() {
+  const queryClient = useQueryClient()
   const onSignedIn = useSignedIn()
   return useMutation({
     mutationFn: (sessionId: string) =>
@@ -37,8 +54,21 @@ export function useSwitchAccount() {
         }),
       ),
     onSuccess: onSignedIn,
-    onError: (error, sessionId) => endIfEnded(sessionId, error),
+    onError: (error, sessionId) => {
+      endIfEnded(sessionId, error)
+      if (!isPinRequired(error)) return
+      requirePin(sessionId)
+      queryClient.setQueryData(accountsOnDeviceQuery.queryKey, (accounts) =>
+        accounts?.map((account) =>
+          account.session_id === sessionId ? { ...account, has_pin: true } : account,
+        ),
+      )
+    },
   })
+}
+
+export function isPinRequired(error: unknown): boolean {
+  return error instanceof ApiError && error.code === 'pin_required'
 }
 
 /** Forgets an account that was signed out of this device from another one. */

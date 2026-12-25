@@ -21,7 +21,7 @@ import { renderApp, resetDevice } from '@/test/render-app'
 vi.mock('@/api/client', () => import('@/test/fake-api'))
 
 const bruno = aSignedIn(BRUNO, OTHER_SESSION_ID)
-const both = [anAccountOnDevice(), anAccountOnDevice(bruno)]
+const both = [anAccountOnDevice(), anAccountOnDevice(bruno, { hasPin: true })]
 const title = () => screen.findByRole('heading', { name: 'Quem vai usar agora?' })
 
 describe('Choosing an account', () => {
@@ -70,6 +70,34 @@ describe('Choosing an account', () => {
 
     expect(screen.queryByRole('heading', { name: GREETING })).not.toBeInTheDocument()
     expect(await title()).toBeInTheDocument()
+  })
+
+  it('asks for the PIN when somebody turned one on meanwhile', async () => {
+    leaveSession()
+    answer('POST /sessions/{session_id}/refresh', fail(403, 'pin_required'))
+    const { user } = renderApp('/')
+    const row = await screen.findByRole('button', { name: /Ana Ribeiro/ })
+    answer(
+      'GET /sessions/on-this-device',
+      ok([anAccountOnDevice(undefined, { hasPin: true }), both[1]]),
+    )
+
+    await user.click(row)
+
+    expect(await screen.findByLabelText('Digite seu PIN')).toHaveFocus()
+  })
+
+  it('says which ones have a PIN, and asks for it', async () => {
+    endSession(SESSION_ID, { onPurpose: true })
+    const { user, address } = renderApp('/')
+
+    const row = await screen.findByRole('button', { name: /Bruno Lima/ })
+    expect(row).toHaveAccessibleName(/Pede o PIN/)
+    expect(screen.getByRole('button', { name: /Ana Ribeiro/ })).not.toHaveAccessibleName(/PIN/)
+    await user.click(row)
+
+    expect(await screen.findByLabelText('Digite seu PIN')).toHaveFocus()
+    expect(address()).toBe(`/open-account/${OTHER_SESSION_ID}`)
   })
 
   it('keeps the place of the accounts while they load', async () => {

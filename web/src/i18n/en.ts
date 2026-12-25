@@ -50,11 +50,13 @@ export const en: Translation = {
     passwordRequired: 'Enter your password',
     passwordHint: 'At least {{min}} characters',
     passwordTooShort: 'Password is too short',
+    passwordWrong: 'Wrong password',
     passwordTooLong: 'Use up to {{max}} characters',
     showPassword: 'Show the password',
     hidePassword: 'Hide the password',
     code: 'Code',
     codeInvalid: 'Enter the {{length}} numbers',
+    pinWrong: 'Wrong PIN',
   },
   /** What the side of the window says before signing in. The tasks are examples. */
   welcome: {
@@ -87,12 +89,20 @@ export const en: Translation = {
     hasAccount: 'Already have an account?',
     signIn: 'Sign in',
   },
+  /** Where the device asks for the PIN of an account. */
   openAccount: {
     switch: 'Switch accounts',
+    pinTitle: 'Enter your PIN',
+    usePassword: 'Use the password',
+    passwordTitle: 'Enter your password',
+    pinBlocked: 'PIN blocked after 5 wrong tries.',
+    submit: 'Open the account',
+    usePin: 'Use the PIN',
   },
   /** The accounts of the device. */
   chooseAccount: {
     title: 'Who is using it now?',
+    hasPin: 'Asks for the PIN',
     another: 'Use another account',
   },
   code: {

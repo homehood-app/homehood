@@ -12,6 +12,8 @@ import {
   noContent,
   ok,
   OTHER_SESSION_ID,
+  requests,
+  SESSION_ID,
   unreachable,
 } from '@/test/fake-api'
 import { GREETING } from '@/test/greeting'
@@ -54,9 +56,28 @@ describe('The user menu', () => {
     expect(address()).toBe('/choose-account')
     expect(currentSession()).toBeUndefined()
     expect(screen.queryByRole('link', { name: 'Voltar' })).not.toBeInTheDocument()
+    // It has no PIN, so there is nothing to close.
+    expect(requests.map(({ route }) => route)).not.toContain('POST /sessions/{session_id}/close')
 
     await user.click(await screen.findByRole('button', { name: /Ana Ribeiro/ }))
     expect(await screen.findByRole('heading', { name: GREETING })).toBeInTheDocument()
+  })
+
+  it('closes in the API the account that is left, when it has a PIN', async () => {
+    startSession(aSignedIn(undefined, undefined, 'key'))
+    answer('GET /sessions/on-this-device', ok([anAccountOnDevice(undefined, { hasPin: true })]))
+    answer('POST /sessions/{session_id}/close', noContent)
+    const { user } = renderApp('/account')
+    answer('GET /sessions', ok([aDevice()]))
+    await user.click(await screen.findByRole('button', { name: /^Ana Ribeiro/ }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Trocar de conta' }))
+
+    // The only account of the device is there too, and asks for its PIN.
+    await user.click(await screen.findByRole('button', { name: /Ana Ribeiro.*Pede o PIN/ }))
+    expect(await screen.findByLabelText('Digite seu PIN')).toHaveFocus()
+    expect(requests.find(({ route }) => route.endsWith('/close'))?.path).toBe(
+      `/sessions/${SESSION_ID}/close`,
+    )
   })
 
   it('leads to Your account, whose title takes the focus', async () => {

@@ -6,7 +6,7 @@ const TONES: Record<AvatarTone, string> = {
   accent: 'bg-accent-strong text-accent-strong-foreground',
   muted: 'bg-muted text-foreground',
 }
-const SIZES = { sm: 'size-7 text-xs', md: 'size-9 text-[15px]' }
+const SIZES = { sm: 'size-7 text-xs', md: 'size-9 text-[15px]', lg: 'size-18 text-[28px]' }
 
 /** The first letter of a name. The name itself is always near it, or in a label. */
 export function Avatar({

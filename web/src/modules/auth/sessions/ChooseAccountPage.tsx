@@ -1,4 +1,4 @@
-import { faChevronRight, faPlus } from '@fortawesome/free-solid-svg-icons'
+import { faChevronRight, faLock, faPlus } from '@fortawesome/free-solid-svg-icons'
 import { useQuery } from '@tanstack/react-query'
 import { Link, Navigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -51,6 +51,12 @@ export function ChooseAccountPage() {
                     <span className={`block ${NAME}`}>{account.name}</span>
                     <span className={`block ${EMAIL}`}>{account.email}</span>
                   </span>
+                  {account.has_pin && (
+                    <>
+                      <span className="sr-only">{t('chooseAccount.hasPin')}</span>
+                      <Icon icon={faLock} className="size-3.5 text-muted-foreground" />
+                    </>
+                  )}
                   <Icon icon={faChevronRight} className="size-3 text-muted-foreground" />
                 </button>
               </li>

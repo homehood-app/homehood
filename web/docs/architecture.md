@@ -23,6 +23,7 @@ web/
 │   │   ├── auth/          # a module with several subjects
 │   │   │   ├── confirmation-codes/
 │   │   │   ├── email-confirmation/
+│   │   │   ├── pins/
 │   │   │   ├── sessions/
 │   │   │   └── sign-up/
 │   │   └── home/
@@ -46,14 +47,15 @@ web/
 
 A **subject** is one thing the app takes care of, such as signing up. It is one folder, with [the same name here and in the API](decisions/0009-organize-the-modules-by-subject.md): `auth/sign_up` there is `auth/sign-up` here. A module with one subject is that folder. A module with several holds one folder for each, and at its top only what they share, such as `WelcomeTitle`.
 
-| Subject                   | What it takes care of                                                             |
-| ------------------------- | --------------------------------------------------------------------------------- |
-| `accounts`                | The account in use, what its fields accept, and the page Your account             |
-| `auth/sign-up`            | Signing up and its code, until there is an account                                |
-| `auth/sessions`           | Signing in and out, the devices signed in, and switching accounts                 |
-| `auth/confirmation-codes` | Typing a code, for whoever needs one                                              |
-| `auth/email-confirmation` | Confirming the address of an account that already exists, and the notice about it |
-| `home`                    | The home page                                                                     |
+| Subject                   | What it takes care of                                                                         |
+| ------------------------- | --------------------------------------------------------------------------------------------- |
+| `accounts`                | The account in use, what its fields accept, and the page Your account                         |
+| `auth/sign-up`            | Signing up and its code, until there is an account                                            |
+| `auth/sessions`           | Signing in and out, the devices signed in, switching accounts, and opening one that has a PIN |
+| `auth/pins`               | Typing a PIN, or the password in its place, for `sessions`                                    |
+| `auth/confirmation-codes` | Typing a code, for whoever needs one                                                          |
+| `auth/email-confirmation` | Confirming the address of an account that already exists, and the notice about it             |
+| `home`                    | The home page                                                                                 |
 
 Every subject uses the same names, and has only the files it needs:
 
@@ -80,11 +82,14 @@ A subject may use the queries, the fields and the components of another one. Wha
 `src/router.tsx` holds [every route](decisions/0003-route-with-tanstack-router.md), under one of two groups:
 
 - **`guest`**: signing in, signing up, and choosing an account of the device. They are for while no account is in use. Somebody who has one goes to the page they wanted, or home.
-- **`signed-in`**: everything else, inside `AppLayout`. Without an account in use, the person goes to one of these:
+- **`signed-in`**: everything else, inside `AppLayout`. Without an open account, the person goes to one of these:
+  - `/open-account/$sessionId`, when the account in use has a PIN and is closed, with the page they wanted in `redirect`
   - `/choose-account`, when no account is in use and the device has some. Whoever picks one starts at home, because another account may not have the same pages
   - `/sign-in`, when it has none, with the page they wanted in `redirect`
 
-`redirect` comes from the address bar, so `returnAddress` accepts only addresses inside the app. A page never checks by itself whether somebody is signed in, and signing in or out never navigates: when the session changes, `app.tsx` asks the router to check its routes again.
+`/open-account/$sessionId` is in neither group. It asks for the PIN of the account in use, or of one that the person picked while none is.
+
+`redirect` comes from the address bar, so `returnAddress` accepts only addresses inside the app. A page never checks by itself whether somebody is signed in, and signing in or out never navigates: when the session changes, or closes, `app.tsx` asks the router to check its routes again.
 
 Each page has one `PageTitle`. It names the browser's tab, and takes the focus when the person comes from another page, so a screen reader says where they are. When the title is not what the page is called, as the greeting of the home page, give it a `name`.
 
@@ -118,7 +123,7 @@ What the device asks for, and not an account, goes through `deviceApi`, the same
 
 A device can be signed in to several accounts, and at most one of them is in use. `currentSession` is that one, and `openSession` is the same when this tab can use it: it has no PIN, or [the tab has the key](decisions/0010-keep-the-pin-key-in-the-tab.md).
 
-- **Switching** starts by leaving the account in use, in every tab (`leaveAccount`). No account is in use until the person picks one, the same or another.
+- **Switching** starts by leaving the account in use, in every tab (`leaveAccount`), and closes it in the API when it has a PIN. No account is in use until the person picks one, the same or another: it opens at once, or after its PIN.
 - **Closing** an account does not sign it out. It happens in every tab, when the API answers `pin_required` and a refresh does not help.
 - **Nothing of one account shows in another.** When the session in use changes or closes, `app.tsx` empties the query cache, and `AppLayout` shows nothing until there is an open account, with a new page for each one. A mutation that writes in the cache by itself has to check that its account is still the one in use.
 - **The API knows the accounts of the device better** than what is stored. Whenever their list comes, `learnSessions` corrects the store. Only a refresh or the person ends the session in use.
@@ -132,6 +137,8 @@ A device can be signed in to several accounts, and at most one of them is in use
 Forms use [React Hook Form and zod](decisions/0005-validate-forms-with-react-hook-form-and-zod.md), with `TextField`, `PasswordField` and `CodeField`, which tie the label, the hint and the error to the field. Submitting with something wrong focuses the first field that needs attention. The error of a field shows on the right of its label, and its hint stays under the input. The texts of these errors are in `fields`, short and with no period, to fit in that line on a phone: nothing on the page may move when one shows.
 
 What a field accepts is in the `fields.ts` of its subject, and `src/lib/forms.ts` has what every form uses. The message of a rule is a `problem`, the name of a text with its numbers, and `describeProblem` turns it into text when it shows. That way an error on the screen changes with the language.
+
+A PIN shows as dots. When the title already says what to type, it is a `PinBoxes`, with the line of its error always under it.
 
 A button that is waiting keeps the focus and says so to screen readers (`isPending`). It is not disabled, so the form itself ignores a second submit.
 

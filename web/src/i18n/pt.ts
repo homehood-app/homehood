@@ -21,6 +21,10 @@ export const pt = {
     noHousehold: 'Nenhuma ainda',
     open: 'Abrir o menu',
     close: 'Fechar o menu',
+    breadcrumbs: 'Você está em',
+  },
+  userMenu: {
+    settings: 'Configurações da conta',
   },
   /** Before signing in they are on the top of the page, and after it in the user menu. */
   preferences: {
@@ -116,7 +120,21 @@ export const pt = {
   },
   account: {
     title: 'Sua conta',
+    devices: 'Aparelhos conectados',
+    devicesExplanation: 'Onde a sua conta está aberta agora.',
+    device: '{{browser}} no {{system}}',
+    unknownDevice: 'Aparelho desconhecido',
+    thisDevice: 'Este aparelho',
+    usedRecently: 'Usado há poucos minutos',
+    usedAgo: 'Usado {{ago}}',
+    usedOn: 'Usado em {{date}}',
     signOut: 'Sair',
+    signOutLabel: 'Sair deste aparelho',
+    signOutEverywhere: 'Sair de todos',
+    signOutEverywhereHint: 'Você também sai deste aparelho.',
+    disconnect: 'Desconectar',
+    disconnectLabel: 'Desconectar: {{device}}',
+    disconnected: 'Pronto. {{device}} não entra mais na sua conta.',
   },
   notFound: {
     title: 'Esta página não existe',

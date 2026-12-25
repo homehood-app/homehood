@@ -4,17 +4,20 @@ import {
   createRouter,
   Outlet,
   redirect,
+  retainSearchParams,
   type RouterHistory,
 } from '@tanstack/react-router'
 import { BrokenPage } from '@/components/BrokenPage'
 import { NotFoundPage } from '@/components/NotFoundPage'
 import { AppLayout } from '@/layout/AppLayout'
+import { returnAddress } from '@/lib/return-address'
+import { AccountPage } from '@/modules/accounts/AccountPage'
 import { SignInPage } from '@/modules/auth/sessions/SignInPage'
 import { SignUpCodePage } from '@/modules/auth/sign-up/SignUpCodePage'
 import { SignUpPage } from '@/modules/auth/sign-up/SignUpPage'
 import { waitingSignUp } from '@/modules/auth/sign-up/waiting-sign-up'
 import { HomePage } from '@/modules/home/HomePage'
-import { currentSession } from '@/session/store'
+import { currentSession, hasLeftOnPurpose } from '@/session/store'
 
 const rootRoute = createRootRoute({
   component: Outlet,
@@ -22,12 +25,18 @@ const rootRoute = createRootRoute({
   errorComponent: BrokenPage,
 })
 
-/** The pages for whoever is signed out. */
+/** The pages for whoever is signed out. Signing in leads to the page the person wanted. */
 const guestRoute = createRoute({
   getParentRoute: () => rootRoute,
   id: 'guest',
-  beforeLoad: () => {
-    if (currentSession()) throw redirect({ to: '/', replace: true })
+  // A refused address has to be there as undefined: left out, the router keeps the original.
+  validateSearch: (search: Record<string, unknown>): { redirect?: string } => ({
+    redirect: returnAddress(search.redirect),
+  }),
+  // Going from sign-in to sign-up does not lose it.
+  search: { middlewares: [retainSearchParams(['redirect'])] },
+  beforeLoad: ({ search }) => {
+    if (currentSession()) throw redirect({ href: search.redirect ?? '/', replace: true })
   },
 })
 
@@ -56,8 +65,10 @@ const signUpCodeRoute = createRoute({
 const signedInRoute = createRoute({
   getParentRoute: () => rootRoute,
   id: 'signed-in',
-  beforeLoad: () => {
-    if (!currentSession()) throw redirect({ to: '/sign-in', replace: true })
+  beforeLoad: ({ location }) => {
+    if (currentSession()) return
+    const wanted = location.href === '/' || hasLeftOnPurpose() ? undefined : location.href
+    throw redirect({ to: '/sign-in', search: { redirect: wanted }, replace: true })
   },
   component: AppLayout,
 })
@@ -68,9 +79,15 @@ const homeRoute = createRoute({
   component: HomePage,
 })
 
+const accountRoute = createRoute({
+  getParentRoute: () => signedInRoute,
+  path: '/account',
+  component: AccountPage,
+})
+
 const routeTree = rootRoute.addChildren([
   guestRoute.addChildren([signInRoute, signUpRoute, signUpCodeRoute]),
-  signedInRoute.addChildren([homeRoute]),
+  signedInRoute.addChildren([homeRoute, accountRoute]),
 ])
 
 export function createAppRouter(history?: RouterHistory) {

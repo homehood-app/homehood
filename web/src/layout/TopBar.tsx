@@ -1,4 +1,5 @@
-import { faBars, faXmark } from '@fortawesome/free-solid-svg-icons'
+import { faBars, faChevronRight, faXmark } from '@fortawesome/free-solid-svg-icons'
+import { Link } from '@tanstack/react-router'
 import { useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Icon } from '@/components/Icon'
@@ -8,7 +9,7 @@ import { Sheet, SheetClose, SheetContent, SheetTrigger } from '@/components/ui/s
 import { useHasSidebar } from '@/lib/use-media-query'
 import { Sidebar } from './Sidebar'
 
-/** The top of a page: its title, a line above it, and on the right what can be done there. */
+/** The top of a page: where it sits, its title, and on the right what can be done there. */
 export function TopBar({
   title,
   name,
@@ -21,7 +22,7 @@ export function TopBar({
   name?: string
   /** The title depends on the API, which did not answer yet. */
   isTitleLoading?: boolean
-  /** The line above the title. */
+  /** The line above the title: `Breadcrumbs`, or a text. */
   above: ReactNode
   children?: ReactNode
 }) {
@@ -91,5 +92,25 @@ function SidebarButton() {
         />
       </SheetContent>
     </Sheet>
+  )
+}
+
+/** Where a page sits: under the home page. */
+export function Breadcrumbs({ current }: { current: string }) {
+  const { t } = useTranslation()
+  return (
+    <nav aria-label={t('navigation.breadcrumbs')}>
+      <ol className="flex items-center gap-2">
+        <li>
+          <Link to="/" className="rounded-xs hover:underline">
+            {t('navigation.home')}
+          </Link>
+        </li>
+        <li className="flex min-w-0 items-center gap-2" aria-current="page">
+          <Icon icon={faChevronRight} className="size-2.25" />
+          <span className="truncate">{current}</span>
+        </li>
+      </ol>
+    </nav>
   )
 }

@@ -2,12 +2,14 @@ import {
   faCheck,
   faChevronRight,
   faChevronUp,
+  faGear,
   faLanguage,
   faRightFromBracket,
   type IconDefinition,
 } from '@fortawesome/free-solid-svg-icons'
 import { useQuery } from '@tanstack/react-query'
-import type { ReactNode } from 'react'
+import { Link } from '@tanstack/react-router'
+import { useRef, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Avatar } from '@/components/Avatar'
 import { ErrorAlert } from '@/components/ErrorAlert'
@@ -32,12 +34,13 @@ import { THEME_ICONS } from '@/theme/icons'
 import { useTheme } from '@/theme/theme'
 
 /** The account in use, on the sidebar. It opens the menu with what belongs to the person. */
-export function UserMenu() {
+export function UserMenu({ onNavigate }: { onNavigate?: () => void }) {
   const { t, i18n } = useTranslation()
   const theme = useTheme()
   const { data: account, isPending } = useQuery(accountQuery)
   const signOut = useSignOut()
   const hasSidebar = useHasSidebar()
+  const hasNavigated = useRef(false)
 
   return (
     <>
@@ -46,7 +49,12 @@ export function UserMenu() {
           <ErrorAlert error={signOut.error} />
         </div>
       )}
-      <DropdownMenu modal={false}>
+      <DropdownMenu
+        modal={false}
+        onOpenChange={(isOpen) => {
+          if (isOpen) hasNavigated.current = false
+        }}
+      >
         <DropdownMenuTrigger
           aria-busy={isPending || undefined}
           className="flex min-h-14 w-full items-center gap-2.5 rounded-md px-3 py-2 text-left text-[13px] leading-[1.35] hover:bg-sidebar-active focus-visible:outline-sidebar-foreground data-[state=open]:bg-sidebar-active"
@@ -82,6 +90,8 @@ export function UserMenu() {
           align={hasSidebar ? 'end' : 'start'}
           sideOffset={hasSidebar ? 20 : 8}
           className="slide-from-behind w-88"
+          // The title of the new page takes the focus, not the button that opened this.
+          onCloseAutoFocus={(event) => hasNavigated.current && event.preventDefault()}
         >
           {isPending && (
             <>
@@ -110,6 +120,18 @@ export function UserMenu() {
               <DropdownMenuSeparator />
             </>
           )}
+          <DropdownMenuItem asChild>
+            <Link
+              to="/account"
+              onClick={() => {
+                hasNavigated.current = true
+                onNavigate?.()
+              }}
+            >
+              <ItemIcon icon={faGear} />
+              {t('userMenu.settings')}
+            </Link>
+          </DropdownMenuItem>
           <PreferenceMenu
             icon={faLanguage}
             label={t('preferences.language')}

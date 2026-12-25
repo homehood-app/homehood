@@ -48,6 +48,19 @@ describe('Signing up', () => {
     expect(await screen.findByRole('heading', { name: GREETING })).toBeInTheDocument()
   })
 
+  it('keeps the page the person wanted, through the code page too', async () => {
+    answer('GET /sessions', ok([]))
+    answer('POST /sign-up/confirm', ok(aSignedIn(), 201))
+    const { user, address } = renderApp('/account')
+
+    await user.click(await screen.findByRole('link', { name: 'Criar conta' }))
+    await signUp(user)
+    await typeCode(user, '482913')
+
+    expect(await screen.findByRole('heading', { name: 'Sua conta' })).toBeInTheDocument()
+    expect(address()).toBe('/account')
+  })
+
   it('says what is wrong with each field, and focuses the first', async () => {
     const { user } = renderApp('/sign-up')
 

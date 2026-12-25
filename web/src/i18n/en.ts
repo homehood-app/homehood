@@ -18,6 +18,10 @@ export const en: Translation = {
     noHousehold: 'None yet',
     open: 'Open the menu',
     close: 'Close the menu',
+    breadcrumbs: 'You are at',
+  },
+  userMenu: {
+    settings: 'Account settings',
   },
   /** Before signing in they are on the top of the page, and after it in the user menu. */
   preferences: {
@@ -112,7 +116,21 @@ export const en: Translation = {
   },
   account: {
     title: 'Your account',
+    devices: 'Connected devices',
+    devicesExplanation: 'Where your account is open now.',
+    device: '{{browser}} on {{system}}',
+    unknownDevice: 'Unknown device',
+    thisDevice: 'This device',
+    usedRecently: 'Used a few minutes ago',
+    usedAgo: 'Used {{ago}}',
+    usedOn: 'Used on {{date}}',
     signOut: 'Sign out',
+    signOutLabel: 'Sign out of this device',
+    signOutEverywhere: 'Sign out of all',
+    signOutEverywhereHint: 'You also sign out of this device.',
+    disconnect: 'Disconnect',
+    disconnectLabel: 'Disconnect: {{device}}',
+    disconnected: 'Done. {{device}} can no longer reach your account.',
   },
   notFound: {
     title: 'This page does not exist',

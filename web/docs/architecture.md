@@ -19,7 +19,7 @@ web/
 │   ├── theme/
 │   ├── i18n/              # the texts, one file for each language
 │   ├── modules/           # the pages, one folder for each part of the product
-│   │   ├── accounts/      # the account in use
+│   │   ├── accounts/      # the account itself, and the page Your account
 │   │   ├── auth/          # a module with several subjects
 │   │   │   ├── confirmation-codes/
 │   │   │   ├── sessions/
@@ -45,24 +45,24 @@ web/
 
 A **subject** is one thing the app takes care of, such as signing up. It is one folder, with [the same name here and in the API](decisions/0009-organize-the-modules-by-subject.md): `auth/sign_up` there is `auth/sign-up` here. A module with one subject is that folder. A module with several holds one folder for each, and at its top only what they share, such as `WelcomeTitle`.
 
-| Subject                   | What it takes care of                              |
-| ------------------------- | -------------------------------------------------- |
-| `accounts`                | The account in use, and what its fields accept     |
-| `auth/sign-up`            | Signing up and its code, until there is an account |
-| `auth/sessions`           | Signing in and out                                 |
-| `auth/confirmation-codes` | Typing a code, for whoever needs one               |
-| `home`                    | The home page                                      |
+| Subject                   | What it takes care of                                                 |
+| ------------------------- | --------------------------------------------------------------------- |
+| `accounts`                | The account in use, what its fields accept, and the page Your account |
+| `auth/sign-up`            | Signing up and its code, until there is an account                    |
+| `auth/sessions`           | Signing in and out, and the devices signed in                         |
+| `auth/confirmation-codes` | Typing a code, for whoever needs one                                  |
+| `home`                    | The home page                                                         |
 
 Every subject uses the same names, and has only the files it needs:
 
-| File                  | What it holds                                                       |
-| --------------------- | ------------------------------------------------------------------- |
-| `SignInPage.tsx`      | A page that a route opens. Its name ends in `Page`                  |
-| `CodeForm.tsx`        | A component that this subject has, or that the pages of others show |
-| `queries.ts`          | The requests, as TanStack queries and mutations                     |
-| `fields.ts`           | What the fields of its forms accept, with zod                       |
-| `waiting-code.ts`     | A specific job, named after it                                      |
-| `SignInPage.test.tsx` | The tests, beside what they test                                    |
+| File                            | What it holds                                                               |
+| ------------------------------- | --------------------------------------------------------------------------- |
+| `SignInPage.tsx`                | A page that a route opens. Its name ends in `Page`                          |
+| `ConnectedDevices.tsx`          | A component that only this subject has, or that a page of another one shows |
+| `queries.ts`                    | The requests, as TanStack queries and mutations                             |
+| `fields.ts`                     | What the fields of its forms accept, with zod                               |
+| `devices.ts`, `waiting-code.ts` | A specific job, named after it                                              |
+| `SignInPage.test.tsx`           | The tests, beside what they test                                            |
 
 A subject may use the queries, the fields and the components of another one. What more than one module needs and belongs to no subject goes in `src/components/` or `src/lib/`.
 
@@ -77,10 +77,10 @@ A subject may use the queries, the fields and the components of another one. Wha
 
 `src/router.tsx` holds [every route](decisions/0003-route-with-tanstack-router.md), under one of two groups:
 
-- **`guest`**: signing in and signing up. Somebody who is signed in goes home.
-- **`signed-in`**: everything else, inside `AppLayout`. Somebody who is signed out goes to `/sign-in`.
+- **`guest`**: signing in and signing up. Somebody who is signed in goes to the page they wanted, or home.
+- **`signed-in`**: everything else, inside `AppLayout`. Somebody who is signed out goes to `/sign-in`, with the page they wanted in `redirect`.
 
-A page never checks by itself whether somebody is signed in, and signing in or out never navigates: when the session changes, `app.tsx` asks the router to check its routes again.
+`redirect` comes from the address bar, so `returnAddress` accepts only addresses inside the app. A page never checks by itself whether somebody is signed in, and signing in or out never navigates: when the session changes, `app.tsx` asks the router to check its routes again.
 
 Each page has one `PageTitle`. It names the browser's tab, and takes the focus when the person comes from another page, so a screen reader says where they are. When the title is not what the page is called, as the greeting of the home page, give it a `name`.
 
@@ -135,7 +135,7 @@ A page of whoever is signed out is a `GuestPage`. On top it has the buttons for 
 
 Those cards are placed by points of the drawing, in the units of its `viewBox`, so they follow the window as it shrinks to fit the panel. A card that would leave the panel moves inwards. `WelcomePanel` asks for its own size, not the window's: the cards need 620 px of height, and the sentence 600 px. Cards are smaller in a panel narrower than 630 px. After changing the drawing, a card or its text, look at the page at 1024 by 650, 1280 by 650 and 1280 by 800 in both languages: nothing may cover the sun or the plant.
 
-A page of whoever is signed in is a `TopBar`, with its title and what can be done there, and a `PageContent`. `AppLayout` puts the `Sidebar` beside them. Below 1024 px the `TopBar` has a button that opens the same sidebar over the page. The sidebar ends in `UserMenu`, with what belongs to the person rather than to the household: the account in use, the language, the theme and signing out. Its menu slides out from behind the sidebar, with `slide-from-behind` in `index.css`. The other menus only fade in, and all of them leave at once.
+A page of whoever is signed in is a `TopBar`, with its title and what can be done there, and a `PageContent`. `AppLayout` puts the `Sidebar` beside them. Below 1024 px the `TopBar` has a button that opens the same sidebar over the page. The sidebar ends in `UserMenu`, with what belongs to the person rather than to the household: their account, the language, the theme and signing out. Its menu slides out from behind the sidebar, with `slide-from-behind` in `index.css`. The other menus only fade in, and all of them leave at once.
 
 `ComingSoon` goes around a button whose part of the product does not exist yet, such as the search. The button looks as it will and stays within reach of the keyboard, but pressing it only says "Coming soon". When the part is ready, take `ComingSoon` away.
 

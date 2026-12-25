@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { chooseLanguage, i18n } from '@/i18n'
 import { currentSession } from '@/session/store'
-import { anAccount, answer, noContent, ok, unreachable } from '@/test/fake-api'
+import { aDevice, anAccount, answer, noContent, ok, unreachable } from '@/test/fake-api'
 import { GREETING } from '@/test/greeting'
 import { renderApp, resetDevice } from '@/test/render-app'
 
@@ -26,6 +26,18 @@ describe('The user menu', () => {
 
     expect(within(menu).getByText('Ana Ribeiro')).toBeInTheDocument()
     expect(within(menu).getByText('ana@example.com')).toBeInTheDocument()
+  })
+
+  it('leads to Your account, whose title takes the focus', async () => {
+    answer('GET /sessions', ok([aDevice()]))
+    const { user, address, menu } = await openMenu()
+
+    await user.click(within(menu).getByRole('menuitem', { name: 'Configurações da conta' }))
+
+    const title = await screen.findByRole('heading', { name: 'Sua conta' })
+    expect(address()).toBe('/account')
+    await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument())
+    expect(title).toHaveFocus()
   })
 
   it('says the theme in use, changes it, and keeps it on the device', async () => {

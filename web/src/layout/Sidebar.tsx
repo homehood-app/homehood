@@ -76,7 +76,7 @@ export function Sidebar({
         ))}
       </div>
       <div className="shrink-0 border-t border-sidebar-line p-3">
-        <UserMenu />
+        <UserMenu onNavigate={onNavigate} />
       </div>
     </nav>
   )

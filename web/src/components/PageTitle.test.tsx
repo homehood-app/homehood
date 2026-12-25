@@ -1,7 +1,7 @@
 import { screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { chooseLanguage } from '@/i18n'
-import { anAccount, answer, late, ok } from '@/test/fake-api'
+import { aDevice, anAccount, answer, late, ok } from '@/test/fake-api'
 import { GREETING } from '@/test/greeting'
 import { renderApp, resetDevice } from '@/test/render-app'
 
@@ -11,6 +11,7 @@ describe('The title of the tab', () => {
   beforeEach(async () => {
     await resetDevice()
     answer('GET /account', ok(anAccount()))
+    answer('GET /sessions', ok([aDevice()]))
   })
   afterEach(() => chooseLanguage('device'))
 
@@ -18,6 +19,7 @@ describe('The title of the tab', () => {
     ['/sign-in', false, 'Entrar'],
     ['/sign-up', false, 'Crie sua conta'],
     ['/', true, 'Início'],
+    ['/account', true, 'Sua conta'],
     ['/nowhere', false, 'Esta página não existe'],
   ])('names the page at %s', async (address, signedIn, name) => {
     renderApp(address, { signedIn })

@@ -1,6 +1,15 @@
 import { screen, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { anAccount, answer, aSignedIn, fail, ok, requests, unreachable } from '@/test/fake-api'
+import {
+  aDevice,
+  anAccount,
+  answer,
+  aSignedIn,
+  fail,
+  ok,
+  requests,
+  unreachable,
+} from '@/test/fake-api'
 import { GREETING } from '@/test/greeting'
 import { renderApp, resetDevice } from '@/test/render-app'
 
@@ -18,6 +27,7 @@ describe('Signing in', () => {
   beforeEach(async () => {
     await resetDevice()
     answer('GET /account', ok(anAccount()))
+    answer('GET /sessions', ok([aDevice()]))
   })
 
   it('opens the home page', async () => {
@@ -34,6 +44,31 @@ describe('Signing in', () => {
       body: { email: 'ana@example.com', password: 'uma senha' },
     })
   })
+
+  it('leads to the page the person wanted', async () => {
+    answer('POST /sessions', ok(aSignedIn(), 201))
+    const { user, address } = renderApp('/account')
+    await screen.findByRole('heading', { name: /Que bom ter você de volta/ })
+    expect(address()).toBe('/sign-in?redirect=%2Faccount')
+
+    await signIn(user)
+
+    expect(await screen.findByRole('heading', { name: 'Sua conta' })).toBeInTheDocument()
+    expect(address()).toBe('/account')
+  })
+
+  it.each(['https://example.com', '//example.com', '/\\example.com', '/%09/example.com'])(
+    'never leads to another site: %s',
+    async (redirect) => {
+      answer('POST /sessions', ok(aSignedIn(), 201))
+      const { user, address } = renderApp(`/sign-in?redirect=${redirect}`)
+
+      await signIn(user)
+
+      await waitFor(() => expect(address()).not.toContain('sign-in'))
+      expect(new URL(address(), window.location.origin).origin).toBe(window.location.origin)
+    },
+  )
 
   it('shows what the API explains, and keeps what the person typed', async () => {
     const message = 'O e-mail ou a senha está errado.'

@@ -122,3 +122,14 @@ export function aWaitingSignUp(email = 'ana@example.com') {
     code_expires_at: new Date(Date.now() + 15 * 60_000).toISOString(),
   } satisfies Schemas['PendingSignUpResource']
 }
+
+export function aDevice(changes: Partial<Schemas['DeviceResource']> = {}) {
+  return {
+    session_id: SESSION_ID,
+    user_agent: 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/149.0.0.0 Safari/537.36',
+    signed_in_at: new Date().toISOString(),
+    last_used_at: new Date().toISOString(),
+    is_current: true,
+    ...changes,
+  } satisfies Schemas['DeviceResource']
+}

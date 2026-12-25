@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { api } from './api/client'
+import { api } from '@/api/client'
 
 type ApiStatus = 'checking' | 'up' | 'down'
 
@@ -9,7 +9,7 @@ const statusText: Record<ApiStatus, string> = {
   down: 'The API is not reachable.',
 }
 
-function App() {
+export function HomePage() {
   const [status, setStatus] = useState<ApiStatus>('checking')
 
   useEffect(() => {
@@ -26,5 +26,3 @@ function App() {
     </main>
   )
 }
-
-export default App

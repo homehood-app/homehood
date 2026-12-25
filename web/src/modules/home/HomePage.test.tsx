@@ -1,17 +1,19 @@
-import { render, screen } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
-import App from './App'
-import { api } from './api/client'
+import { screen } from '@testing-library/react'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { api } from '@/api/client'
+import { renderApp, resetDevice } from '@/test/render-app'
 
-vi.mock('./api/client', () => ({
+vi.mock('@/api/client', () => ({
   api: { GET: vi.fn() },
 }))
 
-describe('App', () => {
+describe('The home page', () => {
+  beforeEach(() => resetDevice())
+
   it('says the API is up when the health check passes', async () => {
     vi.mocked(api.GET).mockResolvedValue({ data: { status: 'ok' } } as never)
 
-    render(<App />)
+    renderApp('/')
 
     expect(await screen.findByText('The API is up.')).toBeInTheDocument()
   })
@@ -19,7 +21,7 @@ describe('App', () => {
   it('says the API is not reachable when the request fails', async () => {
     vi.mocked(api.GET).mockRejectedValue(new TypeError('Failed to fetch'))
 
-    render(<App />)
+    renderApp('/')
 
     expect(await screen.findByText('The API is not reachable.')).toBeInTheDocument()
   })

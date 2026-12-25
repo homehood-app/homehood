@@ -8,17 +8,19 @@ web/
 │   └── theme.js           # applies the chosen theme before the page is painted
 ├── src/
 │   ├── main.tsx           # mounts the app
-│   ├── App.tsx
-│   ├── App.test.tsx       # tests sit next to the file they test
+│   ├── app.tsx            # puts the app together: router, theme
+│   ├── router.tsx         # every route
 │   ├── index.css          # the colors, sizes and font of the design system
 │   ├── api/
 │   │   ├── client.ts      # the typed API client
 │   │   └── schema.d.ts    # API types, generated from api/openapi.json
 │   ├── theme/
+│   ├── modules/           # the pages, one folder for each part of the product
+│   │   └── home/
 │   ├── components/        # what more than one module uses
 │   │   └── ui/            # the basic components, copied from shadcn/ui and adapted
 │   ├── lib/               # small functions that know nothing about Homehood's screens
-│   └── test-setup.ts      # Testing Library setup for Vitest
+│   └── test/              # helpers of the tests
 ├── components.json        # settings of the shadcn command
 ├── index.html
 ├── vite.config.ts         # dev server, API proxy, type generation plugin, Vitest
@@ -30,7 +32,11 @@ web/
 
 `@/` stands for `src/` in imports.
 
-There is no router or state management library yet. They come with the first feature that needs them, each with its own decision.
+There is no library for state or for the data of the API yet. It comes with the first feature that needs it, with its own decision.
+
+## Routes
+
+`src/router.tsx` holds [every route](decisions/0003-route-with-tanstack-router.md).
 
 ## Talking to the API
 
@@ -58,9 +64,9 @@ The icon of the brand is a house, drawn in `LogoIcon`: green on light background
 
 ## Tests
 
-Tests use [Vitest](https://vitest.dev) with [Testing Library](https://testing-library.com/docs/react-testing-library/intro/) in a jsdom environment. They sit next to the file they test, as `*.test.tsx`.
+Tests use [Vitest](https://vitest.dev) with [Testing Library](https://testing-library.com/docs/react-testing-library/intro/) in a jsdom environment. They sit next to the file they test, as `*.test.ts` or `*.test.tsx`.
 
-Tests mock the API client module (`./api/client`) rather than `fetch`, so they exercise the component's behavior without depending on how the client builds requests.
+A test of a page opens the whole app at an address with `renderApp`, and uses it as a person would. Tests mock the API client module (`@/api/client`) rather than `fetch`.
 
 ## Code quality
 

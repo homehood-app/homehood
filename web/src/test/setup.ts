@@ -1,6 +1,9 @@
 import '@testing-library/jest-dom/vitest'
 import { cleanup } from '@testing-library/react'
-import { afterEach } from 'vitest'
+import { afterEach, vi } from 'vitest'
+
+// jsdom does not scroll, and the router does.
+window.scrollTo = vi.fn()
 
 afterEach(() => {
   cleanup()
